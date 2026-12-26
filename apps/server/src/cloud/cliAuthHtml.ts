@@ -11,9 +11,9 @@ function resolveLoopbackAuthorizationStage(): LoopbackAuthorizationStage {
 const template = rawAsset("cloud/cliAuth.raw.html");
 
 const stageBrands = {
-  dev: "OntoScience Code (Dev)",
-  nightly: "OntoScience Code (Nightly)",
-  latest: "OntoScience Code",
+  dev: "T3 Code (Dev)",
+  nightly: "T3 Code (Nightly)",
+  latest: "T3 Code",
 } as const satisfies Record<LoopbackAuthorizationStage, string>;
 
 export function renderLoopbackAuthorizationCompleteHtml(

@@ -192,7 +192,7 @@ export const make = Effect.fn("VendorCliInstallation.make")(function* (
       failure(
         driver,
         "verify",
-        `The ${name} installation command reported success, but OntoScience Code still cannot find the ${vendorCliBinary(driver)} command. Installation is not complete. Run the official installer in a terminal on this computer and check that ${vendorCliBinary(driver)} --version works, then retry in OntoScience Code.`,
+        `The ${name} installation command reported success, but T3 Code still cannot find the ${vendorCliBinary(driver)} command. Installation is not complete. Run the official installer in a terminal on this computer and check that ${vendorCliBinary(driver)} --version works, then retry in T3 Code.`,
       );
     const executablePath = yield* resolveCommandPath(vendorCliBinary(driver), { env }).pipe(
       Effect.provideService(FileSystem.FileSystem, fileSystem),
@@ -226,7 +226,7 @@ export const make = Effect.fn("VendorCliInstallation.make")(function* (
       return yield* failure(
         driver,
         "verify",
-        `OntoScience Code found the ${vendorCliBinary(driver)} command, but it could not run successfully. Run ${vendorCliBinary(driver)} --version in a terminal on this computer to see the error, repair the ${name} installation, then retry.`,
+        `T3 Code found the ${vendorCliBinary(driver)} command, but it could not run successfully. Run ${vendorCliBinary(driver)} --version in a terminal on this computer to see the error, repair the ${name} installation, then retry.`,
       );
     }
     return {
@@ -413,7 +413,7 @@ export const make = Effect.fn("VendorCliInstallation.make")(function* (
                 ? failure(
                     driver,
                     "install",
-                    `The ${name} installation command stopped with an error. OntoScience Code could not confirm installation. Run the official installer in a terminal on this computer to see the detailed error, then retry. Technical detail: installer exit code ${script.success}.`,
+                    `The ${name} installation command stopped with an error. T3 Code could not confirm installation. Run the official installer in a terminal on this computer to see the detailed error, then retry. Technical detail: installer exit code ${script.success}.`,
                   )
                 : undefined;
           if (scriptFailure === undefined) {

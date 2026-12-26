@@ -3,15 +3,15 @@ import type { Messages } from "./en";
 
 export const pl: Messages = {
   layout: {
-    defaultTitle: "OntoScience Code",
-    defaultDescription: "OntoScience Code. Najlepszy sposób na zarządzanie agentami.",
+    defaultTitle: "T3 Code",
+    defaultDescription: "T3 Code. Najlepszy sposób na zarządzanie agentami.",
     socialImageAlt:
-      "OntoScience Code: najlepszy sposób na zarządzanie agentami. Claude Code, Codex, OpenCode, Grok Build, Muse Code, Antigravity",
-    homeLabel: "Strona główna OntoScience Code",
+      "T3 Code: najlepszy sposób na zarządzanie agentami. Claude Code, Codex, OpenCode, Grok Build, Muse Code, Antigravity",
+    homeLabel: "Strona główna T3 Code",
     docs: "Dokumentacja",
     webApp: "Wersja webowa",
     download: "Pobierz",
-    starsLabel: "Oznacz OntoScience Code gwiazdką na GitHubie, {stars} gwiazdek",
+    starsLabel: "Oznacz T3 Code gwiazdką na GitHubie, {stars} gwiazdek",
     githubStars: "{stars} gwiazdek na GitHubie",
     language: "Język",
     mitLicensed: "Licencja MIT",
@@ -22,11 +22,11 @@ export const pl: Messages = {
     security: "Bezpieczeństwo",
   },
   home: {
-    title: "OntoScience Code | Najlepszy sposób na zarządzanie agentami",
-    description: "OntoScience Code. Najlepszy sposób na zarządzanie agentami.",
+    title: "T3 Code | Najlepszy sposób na zarządzanie agentami",
+    description: "T3 Code. Najlepszy sposób na zarządzanie agentami.",
     heroTitle: ["Najlepszy sposób", "na zarządzanie", "agentami."],
     heroSub:
-      "Stworzony dla Twoich komputerów, Twoich agentów i {subs}. OntoScience Code działa ze wszystkim.",
+      "Stworzony dla Twoich komputerów, Twoich agentów i {subs}. T3 Code działa ze wszystkim.",
     heroSubs: "Twoich subskrypcji",
     downloadForMac: "Pobierz na macOS",
     downloadForWindows: "Pobierz na Windows",
@@ -37,12 +37,12 @@ export const pl: Messages = {
     heroSource: "Ukradnij nasz kod",
     appOfTheYear: "Aplikacja roku",
     sourceLink: "Ukradnij nasz kod (legalnie)",
-    screenshotAlt: "OntoScience Code uruchamiający subagenty Claude, Codex, Muse i Gemini w jednym wątku",
+    screenshotAlt: "T3 Code uruchamiający subagenty Claude, Codex, Muse i Gemini w jednym wątku",
     endorsementsTitle: "Tolerowany przez ponad {users} programistów",
     harnessTitle: ["Przynieś własną", "subskrypcję."],
     googleSignIn: "Logowanie Google",
     browserSignIn: "Logowanie w przeglądarce",
-    phoneAlt: "OntoScience Code na telefonie z wątkami agentów z trzech maszyn",
+    phoneAlt: "T3 Code na telefonie z wątkami agentów z trzech maszyn",
     phonesTitle: ["Nasza apka zdobywa nagrody,", "ich wciąż się ładują"],
     phoneCaptions: {
       threads: "Wszyscy agenci i maszyny w jednej skrzynce.",
@@ -76,11 +76,11 @@ export const pl: Messages = {
     ctaTitle: ["Twoi agenci zasługują na coś", "lepszego niż terminal."],
   },
   download: {
-    title: "Pobierz OntoScience Code na macOS, Windows i Linux | OntoScience Code",
+    title: "Pobierz T3 Code na macOS, Windows i Linux | T3 Code",
     description:
-      "Pobierz oficjalną aplikację desktopową OntoScience Code na macOS, Windows lub Linux albo pobierz aplikacje na iOS i Androida. t3.codes to jedyna oficjalna strona pobierania.",
+      "Pobierz oficjalną aplikację desktopową T3 Code na macOS, Windows lub Linux albo pobierz aplikacje na iOS i Androida. t3.codes to jedyna oficjalna strona pobierania.",
     breadcrumb: "Pobierz",
-    heading: "Pobierz OntoScience Code",
+    heading: "Pobierz T3 Code",
     channelLabel: "Kanał wydań",
     stable: "Stabilna",
     nightly: "Nightly",

@@ -112,7 +112,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("VendorCliInsta
       assert.strictEqual(done.phase, "failed");
       assert.strictEqual(
         done.message,
-        "The Codex installation command stopped with an error. OntoScience Code could not confirm installation. Run the official installer in a terminal on this computer to see the detailed error, then retry. Technical detail: installer exit code 3.",
+        "The Codex installation command stopped with an error. T3 Code could not confirm installation. Run the official installer in a terminal on this computer to see the detailed error, then retry. Technical detail: installer exit code 3.",
       );
     }).pipe(Effect.scoped, Effect.provide(testLayer)),
   );
@@ -125,7 +125,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() === "win32")("VendorCliInsta
       assert.strictEqual(done.phase, "failed");
       assert.include(
         done.message,
-        "reported success, but OntoScience Code still cannot find the claude command",
+        "reported success, but T3 Code still cannot find the claude command",
       );
       assert.include(done.message, "Installation is not complete.");
       assert.include(done.message, "claude --version");
