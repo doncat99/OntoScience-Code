@@ -1,6 +1,6 @@
 /* One scene description, two renderers: inline SVG on screen and a 2D canvas for the PNG. */
 
-import { T3_WORDMARK_PATH } from "../t3WordmarkPath";
+import { ONTOSCIENCE_MARK_PATH } from "../ontoscienceMarkPath";
 
 /** A one-colour logo and the box its ink sits in. */
 export interface Mark {
@@ -20,7 +20,7 @@ export const T3_MARK: Mark = {
   y: 37,
   w: 94.3941,
   h: 56,
-  paths: [{ d: T3_WORDMARK_PATH }],
+  paths: [{ d: ONTOSCIENCE_MARK_PATH }],
 };
 
 export const SANS =

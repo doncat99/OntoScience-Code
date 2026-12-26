@@ -31,13 +31,13 @@ import { useAtomCommand } from "../../state/use-atom-command";
 import { useWrapped } from "../../state/wrapped";
 import { useNavigateToMainApp } from "../sidebar/mainAppLocation";
 import { UsageAccessDialog } from "../usage/UsageAccessDialog";
-import { T3_WORDMARK_PATH, T3_WORDMARK_VIEWBOX } from "../t3WordmarkPath";
+import { ONTOSCIENCE_MARK_PATH, ONTOSCIENCE_MARK_VIEWBOX } from "../ontoscienceMarkPath";
 import { Button } from "../ui/button";
 import { ENDING } from "./slides";
 import { cssVars } from "./stage";
 import { WrappedStory } from "./WrappedStory";
 
-const MARK_BOX = `${T3_WORDMARK_VIEWBOX.x} ${T3_WORDMARK_VIEWBOX.y} ${T3_WORDMARK_VIEWBOX.width} ${T3_WORDMARK_VIEWBOX.height}`;
+const MARK_BOX = `${ONTOSCIENCE_MARK_VIEWBOX.x} ${ONTOSCIENCE_MARK_VIEWBOX.y} ${ONTOSCIENCE_MARK_VIEWBOX.width} ${ONTOSCIENCE_MARK_VIEWBOX.height}`;
 
 const START_CSS = `
 .wr-mark{animation:wrMark 720ms cubic-bezier(.22,1,.36,1) both}
@@ -55,7 +55,7 @@ function Mark({ className }: { readonly className: string }) {
       aria-hidden="true"
       className={cn("block h-[clamp(132px,33vh,420px)] w-auto max-w-full fill-current", className)}
     >
-      <path d={T3_WORDMARK_PATH} />
+      <path d={ONTOSCIENCE_MARK_PATH} />
     </svg>
   );
 }
@@ -119,7 +119,7 @@ function Machine({ env }: { readonly env: EnvironmentWrappedStatus }) {
     ready: null,
     loading: gt`reading…`,
     offline: gt`offline`,
-    outdated: gt`update T3 Code there`,
+    outdated: gt`update OntoScience Code there`,
     denied: gt`no access to its history`,
     failed: gt`could not be read`,
   }[env.status];
@@ -265,7 +265,7 @@ function StartPage({
   return (
     <>
       <StartSlide
-        title={isTooFew ? <T>Not enough prompts.</T> : <T>Your year in T3 Code.</T>}
+        title={isTooFew ? <T>Not enough prompts.</T> : <T>Your year in OntoScience Code.</T>}
         machines={
           <>
             {machines.map((env) => (

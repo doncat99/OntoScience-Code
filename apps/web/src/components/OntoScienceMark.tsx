@@ -1,9 +1,9 @@
 import type { SVGProps } from "react";
 import { readWorkbenchHost } from "~/workbenchHost";
 
-import { T3_WORDMARK_PATH } from "./t3WordmarkPath";
+import { ONTOSCIENCE_MARK_PATH } from "./ontoscienceMarkPath";
 
-export function T3Wordmark(props: SVGProps<SVGSVGElement>) {
+export function OntoScienceMark(props: SVGProps<SVGSVGElement>) {
   const markUrl = readWorkbenchHost()?.branding?.markUrl;
   if (markUrl) {
     return (
@@ -11,8 +11,8 @@ export function T3Wordmark(props: SVGProps<SVGSVGElement>) {
     );
   }
   return (
-    <svg {...props} viewBox="15.5309 37 94.3941 56.96" xmlns="http://www.w3.org/2000/svg">
-      <path d={T3_WORDMARK_PATH} fill="currentColor" />
+    <svg {...props} viewBox="9.5 22 75.5 57" xmlns="http://www.w3.org/2000/svg">
+      <path d={ONTOSCIENCE_MARK_PATH} fill="currentColor" />
     </svg>
   );
 }
