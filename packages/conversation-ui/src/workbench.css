@@ -1,3 +1,11 @@
 @import "../../../apps/web/src/index.css";
 /* Extraction builds run from this package; retain every native view's utilities. */
 @source "../../../apps/web/src";
+
+.t3-native-workbench {
+  --find-match-background: var(--app-theme-search-match-background, oklch(0.915 0.11 85));
+  --find-match-foreground: var(
+    --app-theme-search-match-foreground,
+    oklch(0.216164 0.028283 77.423)
+  );
+}
