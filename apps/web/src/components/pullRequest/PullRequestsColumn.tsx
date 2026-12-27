@@ -189,7 +189,10 @@ export function PullRequestsColumn({
       >
         {titlebarControls}
         {condensed ? (
-          <WorkspaceBreadcrumb ariaLabel={gt`Pull request scope`} className="overflow-hidden">
+          <WorkspaceBreadcrumb
+            ariaLabel={gt`Pull request scope`}
+            className="overflow-hidden pl-(--workspace-titlebar-content-left)"
+          >
             <WorkspaceBreadcrumbItem current className={cn(searchExpanded && "sr-only")}>
               <h1 className="truncate">
                 <T>Pull requests</T>
@@ -221,7 +224,10 @@ export function PullRequestsColumn({
             </WorkspaceBreadcrumbItem>
           </WorkspaceBreadcrumb>
         ) : (
-          <WorkspaceBreadcrumb ariaLabel={gt`Pull requests breadcrumb`}>
+          <WorkspaceBreadcrumb
+            ariaLabel={gt`Pull requests breadcrumb`}
+            className="pl-(--workspace-titlebar-content-left)"
+          >
             <WorkspaceBreadcrumbItem current>
               <h1 className="truncate">
                 <T>Pull requests</T>
