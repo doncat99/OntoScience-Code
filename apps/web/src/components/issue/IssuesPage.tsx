@@ -569,9 +569,8 @@ export function IssuesPage() {
       updateSearch(clearedSelection);
       return;
     }
-    if (panelSurface === null) return;
     useRightPanelStore.getState().show(rightPanelRef);
-    selectSurfaceInUrl(panelSurface);
+    if (panelSurface !== null) selectSurfaceInUrl(panelSurface);
   };
 
   const readActiveCopyTarget = useActiveCopyReferenceReader({
@@ -583,11 +582,12 @@ export function IssuesPage() {
 
   const rightPanelTabsRef = useRef<RightPanelTabsHandle>(null);
   const onRightPanelKeyDown = useEffectEvent((event: KeyboardEvent) => {
-    if (event.defaultPrevented || isCommandPaletteOpen() || panelSurface === null) return;
+    if (event.defaultPrevented || isCommandPaletteOpen() || rightPanelRef === null) return;
     const command = resolveShortcutCommand(event, keybindings, {
       context: getShortcutContext(),
     });
     if (command === "thread.copyReference") {
+      if (panelSurface === null) return;
       const target = readActiveCopyTarget();
       if (target === null) return;
       event.preventDefault();
@@ -811,7 +811,7 @@ export function IssuesPage() {
                 threadPanelPresentation="inline"
                 threadPanelShortcutLabel={null}
                 onToggleThreadPanel={() => undefined}
-                rightPanelAvailable={panelSurface !== null}
+                rightPanelAvailable={rightPanelRef !== null}
                 rightPanelOpen={rightPanelState.isOpen}
                 rightPanelShortcutLabel={shortcutLabelForCommand(keybindings, "rightPanel.toggle")}
                 rightPanelUnavailableLabel={gt`Select an issue first`}
@@ -904,10 +904,7 @@ export function IssuesPage() {
           </div>
         </div>
 
-        {presence.present &&
-        renderedSurface &&
-        panelEnvironmentId !== null &&
-        rightPanelRef !== null ? (
+        {presence.present && panelEnvironmentId !== null && rightPanelRef !== null ? (
           <RightPanelTabs
             ref={rightPanelTabsRef}
             mode="inline"
@@ -918,7 +915,7 @@ export function IssuesPage() {
             defaultWidth={typeof window === "undefined" ? 640 : Math.floor(window.innerWidth / 2)}
             surfaces={presence.value?.surfaces ?? []}
             environmentId={panelEnvironmentId}
-            activeSurfaceId={renderedSurface.id}
+            activeSurfaceId={renderedSurface?.id ?? null}
             pendingSurfaceIds={EMPTY_SET}
             previewSessions={EMPTY_RECORD}
             desktopByTabId={EMPTY_RECORD}
@@ -967,7 +964,7 @@ export function IssuesPage() {
             deviceAvailable={false}
           >
             <PullRequestMarkdownPanelContext value={rightPanelRef}>
-              {renderedSurface.kind === "issue" ? (
+              {renderedSurface === null ? null : renderedSurface.kind === "issue" ? (
                 <IssueDetailPanel
                   key={`${panelEnvironmentId}:${renderedSurface.id}`}
                   environmentId={panelEnvironmentId}
