@@ -4,6 +4,7 @@ import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
 import { Rolldown } from "vite-plus/pack";
 import { isDesktopRuntimeExternalDependency } from "./lib/desktop-external-packages.ts";
+import { rawTextImportPlugin } from "./lib/raw-text-import-plugin.ts";
 const root = NodePath.resolve(import.meta.dirname, "..");
 const out = NodePath.resolve(root, "apps/desktop/dist-snapshot-host");
 await NodeFSP.rm(out, { recursive: true, force: true });
@@ -17,6 +18,7 @@ for (const [input, output] of [
   const bundle = await Rolldown.rolldown({
     input: NodePath.resolve(root, "apps/desktop/src", input),
     platform: "node",
+    plugins: [rawTextImportPlugin()],
     external: (id) =>
       id.startsWith("node:") || id === "electron" || isDesktopRuntimeExternalDependency(id),
   });

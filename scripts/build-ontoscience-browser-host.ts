@@ -4,6 +4,7 @@ import * as NodeFSP from "node:fs/promises";
 import * as NodePath from "node:path";
 import { Rolldown } from "vite-plus/pack";
 import { isDesktopRuntimeExternalDependency } from "./lib/desktop-external-packages.ts";
+import { rawTextImportPlugin } from "./lib/raw-text-import-plugin.ts";
 const root = NodePath.resolve(import.meta.dirname, "..");
 const out = NodePath.resolve(root, "apps/desktop/dist-browser-host");
 await NodeFSP.rm(out, { recursive: true, force: true });
@@ -13,16 +14,7 @@ const bundle = await Rolldown.rolldown({
   platform: "node",
   external: (id) =>
     id.startsWith("node:") || id === "electron" || isDesktopRuntimeExternalDependency(id),
-  plugins: [
-    {
-      name: "desktop-browser-host-raw-imports",
-      async load(id) {
-        if (!id.endsWith("?raw")) return null;
-        const source = await NodeFSP.readFile(id.slice(0, -"?raw".length), "utf8");
-        return `export default ${JSON.stringify(source)};`;
-      },
-    },
-  ],
+  plugins: [rawTextImportPlugin()],
 });
 try {
   await bundle.write({
