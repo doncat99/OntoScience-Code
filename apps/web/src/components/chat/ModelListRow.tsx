@@ -12,7 +12,7 @@ import { cn } from "~/lib/utils";
 import { textDirection } from "~/textDirection";
 import { modelPickerModelKey } from "./modelPickerKeys";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
-import { ModelChannelIcon } from "./ModelChannelIcon";
+import { ModelChannelFallbackIcon, ModelChannelIcon } from "./ModelChannelIcon";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 
 export const ModelListRow = memo(function ModelListRow(props: {
@@ -64,6 +64,8 @@ export const ModelListRow = memo(function ModelListRow(props: {
       {/* One row shape in every tab: the logo names the provider, so Favorites needs no second line. */}
       {props.details?.channel ? (
         <ModelChannelIcon channel={props.details.channel} />
+      ) : props.instanceId.startsWith("host") ? (
+        <ModelChannelFallbackIcon />
       ) : (
         <ProviderInstanceIcon
           driverKind={props.driverKind}
@@ -91,13 +93,6 @@ export const ModelListRow = memo(function ModelListRow(props: {
           >
             {getDisplayModelName(model)}
           </div>
-          {props.details?.channel ? (
-            <span className="min-w-0 max-w-[40%] flex-none truncate text-xs font-normal leading-snug text-muted-foreground">
-              · {props.details.channel.displayName}
-            </span>
-          ) : (
-            <span className="sr-only">, {props.providerDisplayName}</span>
-          )}
           {props.isSelected ? <CheckIcon className="size-3.5 shrink-0" aria-hidden="true" /> : null}
           {props.subProvider ? (
             <span className="min-w-0 shrink truncate text-xs text-muted-foreground/70">
@@ -129,19 +124,6 @@ export const ModelListRow = memo(function ModelListRow(props: {
       </div>
 
       <div className="flex shrink-0 items-center gap-1.5">
-        {props.details?.contextWindowTokens ? (
-          <SharedTooltipTrigger
-            render={
-              <span className="rounded bg-muted px-1 font-mono text-3xs text-muted-foreground">
-                {Intl.NumberFormat(undefined, {
-                  notation: "compact",
-                  maximumFractionDigits: 2,
-                }).format(props.details.contextWindowTokens)}
-              </span>
-            }
-            label={gt`Context length (tokens)`}
-          />
-        ) : null}
         <SharedTooltipTrigger
           render={
             <Button

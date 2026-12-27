@@ -23,7 +23,7 @@ import { ModelPickerContent, resolveModelPickerSelectedModel } from "./ModelPick
 import { retainedModelWhileProviderLocked } from "./ProviderModelPicker.logic";
 import { ChatGptSharingControl } from "./ChatGptSharingControl";
 import { ProviderInstanceIcon } from "./ProviderInstanceIcon";
-import { ModelChannelIcon } from "./ModelChannelIcon";
+import { ModelChannelFallbackIcon, ModelChannelIcon } from "./ModelChannelIcon";
 import { ModelEsque, getDisplayModelName, getTriggerDisplayModelName } from "./providerIconUtils";
 import {
   resolveProviderInstanceInitials,
@@ -421,24 +421,14 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
       ? undefined
       : selectedInstanceOptions[0]);
   const triggerTitle = selectedModel
-    ? [
-        getTriggerDisplayModelName(selectedModel, activeEntry?.driverKind),
-        selectedModel.details?.channel?.displayName,
-      ]
-        .filter(Boolean)
-        .join(" · ")
+    ? getTriggerDisplayModelName(selectedModel, activeEntry?.driverKind)
     : props.model === ANTIGRAVITY_DEFAULT_MODEL
       ? gt`Choose model`
       : props.model || gt`Choose model`;
   const withUnavailable = (model: string, isUnavailable: boolean | undefined) =>
     isUnavailable ? gt`${{ model }} (Unavailable)` : model;
   const triggerLabel = selectedModel
-    ? withUnavailable(
-        [getDisplayModelName(selectedModel), selectedModel.details?.channel?.displayName]
-          .filter(Boolean)
-          .join(" · "),
-        selectedModel.isUnavailable,
-      )
+    ? withUnavailable(getDisplayModelName(selectedModel), selectedModel.isUnavailable)
     : triggerTitle;
   const showInstanceBadge =
     activeEntry !== null && shouldShowInstanceBadge(activeEntry, props.instanceEntries);
@@ -700,6 +690,8 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
             <span data-chat-provider-model-picker-icon className="contents">
               {selectedModel?.details?.channel ? (
                 <ModelChannelIcon channel={selectedModel.details.channel} />
+              ) : activeEntry?.instanceId.startsWith("host") ? (
+                <ModelChannelFallbackIcon />
               ) : (
                 <ProviderInstanceIcon
                   driverKind={activeEntry.driverKind}
@@ -779,6 +771,23 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
                 >
                   {selectedModel?.details ? (
                     <div className="px-5 pt-3 text-sm" data-model-details>
+                      {selectedModel.details.channel ? (
+                        <div className="flex min-h-11 items-center justify-between gap-3">
+                          <span className="flex items-center gap-2 text-muted-foreground">
+                            <span
+                              aria-hidden="true"
+                              className="h-3.5 w-0.5 rounded-full bg-primary"
+                            />
+                            <T>Provider</T>
+                          </span>
+                          <span className="flex min-w-0 items-center gap-2 font-medium">
+                            <ModelChannelIcon channel={selectedModel.details.channel} />
+                            <span className="truncate">
+                              {selectedModel.details.channel.displayName}
+                            </span>
+                          </span>
+                        </div>
+                      ) : null}
                       {selectedModel.details.contextWindowTokens ? (
                         <div className="flex min-h-11 items-center justify-between gap-3">
                           <span className="flex items-center gap-2 text-muted-foreground">

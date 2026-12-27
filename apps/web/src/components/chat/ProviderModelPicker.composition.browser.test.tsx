@@ -275,14 +275,19 @@ it("shows separate equal-name channel choices with channel logos and alphabetica
   const options = Array.from(screen.container.ownerDocument.querySelectorAll('[role="option"]'));
   expect(options.map((option) => option.textContent)).toEqual([
     expect.stringContaining("Alpha"),
-    expect.stringContaining("GPT-6 Sol· OntoScience"),
-    expect.stringContaining("GPT-6 Sol· OpenCC"),
-    expect.stringContaining("GPT-6 Sol· OpenRouter"),
+    expect.stringContaining("GPT-6 Sol"),
+    expect.stringContaining("GPT-6 Sol"),
+    expect.stringContaining("GPT-6 Sol"),
     expect.stringContaining("Zulu"),
   ]);
   expect(
     options.slice(1, 4).map((option) => option.querySelector("img")?.getAttribute("src")),
   ).toEqual(["OntoScience", "OpenCC", "OpenRouter"].map(channelLogoUrl));
+  expect(options.slice(1, 4).map((option) => option.textContent)).toEqual([
+    "GPT-6 Sol",
+    "GPT-6 Sol",
+    "GPT-6 Sol",
+  ]);
 });
 
 it("shows active Model Bank channel choices in the active provider list", async () => {
@@ -301,10 +306,10 @@ it("shows active Model Bank channel choices in the active provider list", async 
   const options = Array.from(screen.container.ownerDocument.querySelectorAll('[role="option"]'));
   expect(options.map((option) => option.textContent)).toEqual([
     expect.stringContaining("Codex model"),
-    expect.stringContaining("GPT-6 Sol· OntoScience"),
-    expect.stringContaining("GPT-6 Sol· OpenCC"),
-    expect.stringContaining("GPT-6 Sol· OpenRouter"),
-    expect.stringContaining("Zulu· Ollama"),
+    expect.stringContaining("GPT-6 Sol"),
+    expect.stringContaining("GPT-6 Sol"),
+    expect.stringContaining("GPT-6 Sol"),
+    expect.stringContaining("Zulu"),
   ]);
   expect(
     options.slice(1, 4).map((option) => option.querySelector("img")?.getAttribute("src")),
