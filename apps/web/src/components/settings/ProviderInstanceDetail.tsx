@@ -192,6 +192,7 @@ export function ProviderInstanceDetail({
   instance,
   driverOption,
   provider,
+  managedExecution,
   readOnly,
   canWriteSettings,
   projectOverride,
@@ -219,6 +220,7 @@ export function ProviderInstanceDetail({
   /** Undefined for a driver this build does not know: its configuration is only preserved. */
   readonly driverOption: ProviderClientDefinition | undefined;
   readonly provider: ServerProvider | undefined;
+  readonly managedExecution: boolean;
   readonly readOnly: boolean;
   readonly canWriteSettings: boolean;
   readonly projectOverride: ProjectOverrideControl | undefined;
@@ -256,7 +258,7 @@ export function ProviderInstanceDetail({
   const gt = useGT();
   const m = useMessages();
   const { name, enabled, tone, summary, versionLabel, version, ...view } = providerInstanceView(
-    { instance, provider, projectOverride, isUpdateDispatching },
+    { instance, provider, projectOverride, isUpdateDispatching, managedExecution },
     m,
   );
   const { advisory, isReinstall, isUpdating, progress, problem, restartNotice, run } = version;

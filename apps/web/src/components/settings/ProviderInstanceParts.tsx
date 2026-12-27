@@ -7,8 +7,10 @@ import {
   withProviderEnabled,
 } from "@t3tools/client-runtime/provider-instance-settings";
 import {
+  getManagedProviderInstanceSummary,
   getProviderInstanceSummary,
   installedProviderVersion,
+  managedProviderStatusTone,
   providerStatusTone,
 } from "@t3tools/client-runtime/provider-status";
 import {
@@ -52,6 +54,7 @@ export function providerInstanceView(
     provider,
     projectOverride,
     isUpdateDispatching,
+    managedExecution,
   }: {
     readonly instance: ProviderInstanceConfig;
     readonly provider: ServerProvider | undefined;
@@ -59,6 +62,7 @@ export function providerInstanceView(
       | Pick<ProjectOverrideControl, "effectiveEnabled" | "mixed">
       | undefined;
     readonly isUpdateDispatching: boolean;
+    readonly managedExecution: boolean;
   },
   resolve: MessageResolver,
 ) {
@@ -69,8 +73,12 @@ export function providerInstanceView(
     name: providerInstanceName(instance),
     switchedOn,
     enabled,
-    tone: providerStatusTone(provider, enabled),
-    summary: getProviderInstanceSummary(provider, enabled, resolve),
+    tone: managedExecution
+      ? managedProviderStatusTone(provider, enabled)
+      : providerStatusTone(provider, enabled),
+    summary: managedExecution
+      ? getManagedProviderInstanceSummary(provider, enabled, resolve)
+      : getProviderInstanceSummary(provider, enabled, resolve),
     versionLabel: installedProviderVersion(provider),
     version: providerVersionState(provider, { enabled, dispatching: isUpdateDispatching }, resolve),
     hasCompatibilityWarning: enabled && hasProviderCompatibilityWarning(provider),

@@ -166,6 +166,63 @@ export function getProviderInstanceSummary(
     : { headline: resolve(msg({ context: "setting state" })`Off`), detail: null };
 }
 
+/**
+ * Managed Codex/Claude instances are gateway-backed. Their local CLI status is
+ * intentionally not probed, so the regular provider status must not turn that
+ * absence of a CLI check into "Not checked yet".
+ */
+export function getManagedProviderInstanceSummary(
+  provider: ServerProvider | undefined,
+  enabled: boolean,
+  resolve: M = mSource,
+) {
+  if (!enabled) return { headline: resolve(msg({ context: "setting state" })`Off`), detail: null };
+  if (!provider) {
+    return {
+      headline: resolve(msg("Checking provider status")),
+      detail: resolve(msg("Waiting for OntoScience managed execution to report status.")),
+    };
+  }
+  if (!provider.enabled || provider.models.length === 0) {
+    return {
+      headline: resolve(msg({ context: "provider status" })`Unavailable`),
+      detail:
+        provider.unavailableReason ??
+        provider.message ??
+        resolve(msg("No managed models are currently available.")),
+    };
+  }
+  if (provider.status === "error") {
+    return {
+      headline: resolve(msg({ context: "provider status" })`Unavailable`),
+      detail: provider.message ?? resolve(msg("OntoScience managed execution is unavailable.")),
+    };
+  }
+  if (provider.status === "warning") {
+    return {
+      headline: resolve(msg("Needs attention")),
+      detail:
+        provider.message ??
+        resolve(msg("OntoScience managed execution could not fully verify this provider.")),
+    };
+  }
+  return {
+    headline: resolve(msg({ context: "a provider that can be used" })`Ready`),
+    detail: provider.message ?? resolve(msg("Managed by OntoScience")),
+  };
+}
+
+export function managedProviderStatusTone(
+  provider: ServerProvider | undefined,
+  enabled: boolean,
+): "success" | "warning" | "danger" | "muted" {
+  if (!enabled || provider === undefined) return "muted";
+  if (!provider.enabled || provider.models.length === 0) return "warning";
+  if (provider.status === "error") return "danger";
+  if (provider.status === "warning") return "warning";
+  return "success";
+}
+
 /** The version a provider runs. One not installed may still name the version T3 Code would install. */
 export const installedProviderVersion = (provider: ServerProvider | undefined) =>
   provider?.installed === true ? getProviderVersionLabel(provider.version) : null;

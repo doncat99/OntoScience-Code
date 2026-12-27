@@ -2,7 +2,11 @@ import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/provi
 import type { ServerProvider } from "@t3tools/contracts/server";
 import { describe, expect, it } from "vite-plus/test";
 
-import { getProviderSummary } from "./providerStatus.ts";
+import {
+  getManagedProviderInstanceSummary,
+  getProviderSummary,
+  managedProviderStatusTone,
+} from "./providerStatus.ts";
 
 const provider: ServerProvider = {
   instanceId: ProviderInstanceId.make("codex"),
@@ -44,5 +48,32 @@ describe("getProviderSummary", () => {
       headline: "Not signed in",
       detail: "Run codex login.",
     });
+  });
+});
+
+describe("getManagedProviderInstanceSummary", () => {
+  it("does not report a healthy managed provider as not checked yet", () => {
+    const managed = {
+      ...provider,
+      status: "disabled" as const,
+      auth: { status: "unknown" as const },
+      models: [{} as ServerProvider["models"][number]],
+    };
+
+    expect(getManagedProviderInstanceSummary(managed, true)).toEqual({
+      headline: "Ready",
+      detail: "Managed by OntoScience",
+    });
+    expect(managedProviderStatusTone(managed, true)).toBe("success");
+  });
+
+  it("keeps an empty managed catalog actionable", () => {
+    const managed = { ...provider, status: "disabled" as const, models: [] };
+
+    expect(getManagedProviderInstanceSummary(managed, true)).toEqual({
+      headline: "Unavailable",
+      detail: "No managed models are currently available.",
+    });
+    expect(managedProviderStatusTone(managed, true)).toBe("warning");
   });
 });

@@ -718,6 +718,7 @@ export function EnvironmentProviderSettings({
         key={row.instanceId}
         instance={row.explicitInstance ?? { driver: row.driver }}
         provider={liveProviderFor(row)}
+        managedExecution={usesHost(row)}
         projectOverride={
           enablement.projectScoped
             ? { effectiveEnabled: enablement.enabled, mixed: enablement.mixed }
@@ -744,6 +745,7 @@ export function EnvironmentProviderSettings({
         readOnly={readOnly}
         canWriteSettings={canWriteSettings}
         liveProvider={liveProviderFor(row)}
+        managedExecution={usesHost(row)}
         isUpdateDispatching={updatingProviderInstanceIds.has(row.instanceId)}
         showProjectOverride={enablement.projectScoped}
         projectOverridden={enablement.overridden}
@@ -1041,6 +1043,7 @@ function ProviderInstanceEntry({
   readOnly,
   canWriteSettings,
   liveProvider,
+  managedExecution,
   isUpdateDispatching,
   showProjectOverride,
   projectOverridden,
@@ -1063,6 +1066,7 @@ function ProviderInstanceEntry({
   readonly readOnly: boolean;
   readonly canWriteSettings: boolean;
   readonly liveProvider: ServerProvider | undefined;
+  readonly managedExecution: boolean;
   readonly isUpdateDispatching: boolean;
   readonly showProjectOverride: boolean;
   readonly projectOverridden: boolean;
@@ -1236,6 +1240,7 @@ function ProviderInstanceEntry({
       instance={instance}
       driverOption={driverOption}
       provider={liveProvider}
+      managedExecution={managedExecution}
       readOnly={readOnly}
       canWriteSettings={canWriteSettings}
       projectOverride={projectOverride}

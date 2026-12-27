@@ -33,6 +33,7 @@ export function ProviderInstanceRow({
   provider,
   projectOverride,
   isUpdateDispatching,
+  managedExecution,
   selected,
   onSelect,
 }: {
@@ -40,14 +41,18 @@ export function ProviderInstanceRow({
   readonly provider: ServerProvider | undefined;
   readonly projectOverride: Pick<ProjectOverrideControl, "effectiveEnabled" | "mixed"> | undefined;
   readonly isUpdateDispatching: boolean;
+  readonly managedExecution: boolean;
   readonly selected: boolean;
   readonly onSelect: () => void;
 }) {
   const m = useMessages();
   const { name, enabled, tone, summary, version, versionLabel, hasCompatibilityWarning } =
-    providerInstanceView({ instance, provider, projectOverride, isUpdateDispatching }, m);
+    providerInstanceView(
+      { instance, provider, projectOverride, isUpdateDispatching, managedExecution },
+      m,
+    );
   // Next to a green dot, the plan alone says it is signed in.
-  const plan = version.progress === null ? summary.account : undefined;
+  const plan = version.progress === null && "account" in summary ? summary.account : undefined;
   const versionWarning = version.problem !== null || hasCompatibilityWarning;
   const versionNotice = version.problem ?? version.advisory?.title;
   const VersionIcon =
