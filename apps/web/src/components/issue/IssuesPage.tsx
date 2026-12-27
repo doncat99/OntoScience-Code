@@ -786,7 +786,10 @@ export function IssuesPage() {
             reserveNativeControls={!rightPanelState.isOpen}
             className="relative bg-background"
           >
-            <WorkspaceBreadcrumb ariaLabel={gt`Issues breadcrumb`}>
+            <WorkspaceBreadcrumb
+              ariaLabel={gt`Issues breadcrumb`}
+              className="pl-(--workspace-titlebar-content-left)"
+            >
               <WorkspaceBreadcrumbItem current>
                 <h1 className="truncate">
                   <T context="page title, list of issues">Issues</T>

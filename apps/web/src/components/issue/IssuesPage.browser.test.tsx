@@ -204,6 +204,19 @@ function issuePage(key: string, title: string, next: string): IssueListResult {
 }
 
 describe("IssuesPage selection", () => {
+  it("keeps the Issues title clear of the fixed sidebar control", async () => {
+    using setupState = setup();
+    state.search = { who: "all", status: "open" };
+    await using screen = await render(
+      <RegistryContext value={setupState.registry}>
+        <IssuesPage />
+      </RegistryContext>,
+    );
+
+    const breadcrumb = screen.container.querySelector('nav[aria-label="Issues breadcrumb"]');
+    expect(breadcrumb?.className).toContain("pl-(--workspace-titlebar-content-left)");
+  });
+
   it("names issues, not pull requests, when the issue list cannot load", async () => {
     using setupState = setup();
     state.search = { who: "all", status: "open" };
