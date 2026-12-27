@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import "../../../apps/web/src/i18n/initializeI18n";
 import { I18nProvider } from "../../../apps/web/src/i18n/I18nProvider";
 import { startI18n } from "../../../apps/web/src/i18n/runtime";
 import { AppAtomRegistryProvider } from "../../../apps/web/src/rpc/atomRegistry";
