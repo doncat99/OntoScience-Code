@@ -15,6 +15,8 @@ import { configureWorkbenchHost, readWorkbenchHost } from "../../workbenchHost";
 import { ProviderModelPicker } from "./ProviderModelPicker";
 
 const instanceId = ProviderInstanceId.make("codex");
+const channelLogoUrl = (channel: string) =>
+  `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg"><title>${channel}</title></svg>`)}`;
 
 function Picker({ keybindings = [] }: { keybindings?: ResolvedKeybindingsConfig }) {
   const [model, setModel] = useState("original");
@@ -64,10 +66,12 @@ function HostedPicker({
   showDetails = false,
   withPricing = true,
   withChannels = false,
+  onSelect,
 }: {
   showDetails?: boolean;
   withPricing?: boolean;
   withChannels?: boolean;
+  onSelect?: (instanceId: ProviderInstanceId, model: string) => void;
 }) {
   const hostDefaultId = ProviderInstanceId.make("hostDefault");
   const hostOntoScienceId = ProviderInstanceId.make("hostOntoScience");
@@ -239,7 +243,7 @@ function HostedPicker({
                         providerId: channel,
                         displayName: channel,
                         modelId: "gpt",
-                        logoUrl: `/branding/${channel}.svg`,
+                        logoUrl: channelLogoUrl(channel),
                       },
                     },
                   })),
@@ -252,7 +256,7 @@ function HostedPicker({
       triggerAriaLabel="Choose hosted model"
       {...(showDetails ? { effortColumn: <div>Native model controls</div> } : {})}
       {...(showDetails ? { footer: <div>Permission status</div> } : {})}
-      onInstanceModelChange={() => {}}
+      onInstanceModelChange={(selectedInstanceId, model) => onSelect?.(selectedInstanceId, model)}
     />
   );
 }
@@ -278,7 +282,35 @@ it("shows separate equal-name channel choices with channel logos and alphabetica
   ]);
   expect(
     options.slice(1, 4).map((option) => option.querySelector("img")?.getAttribute("src")),
-  ).toEqual(["/branding/OntoScience.svg", "/branding/OpenCC.svg", "/branding/OpenRouter.svg"]);
+  ).toEqual(["OntoScience", "OpenCC", "OpenRouter"].map(channelLogoUrl));
+});
+
+it("shows active Model Bank channel choices in the active provider list", async () => {
+  if (!readWorkbenchHost()) {
+    configureWorkbenchHost({
+      httpBaseUrl: "http://127.0.0.1:13775",
+      wsBaseUrl: "ws://127.0.0.1:13775",
+      branding: { appName: "OntoScience", markUrl: "/branding/ontoscience-symbol.svg" },
+      readBearerToken: async () => "token",
+    });
+  }
+  const onSelect = vi.fn();
+  await using screen = await render(<HostedPicker withChannels onSelect={onSelect} />);
+  await page.getByRole("button", { name: "Choose hosted model" }).click();
+
+  const options = Array.from(screen.container.ownerDocument.querySelectorAll('[role="option"]'));
+  expect(options.map((option) => option.textContent)).toEqual([
+    expect.stringContaining("Codex model"),
+    expect.stringContaining("GPT-6 Sol, OntoScience"),
+    expect.stringContaining("GPT-6 Sol, OpenCC"),
+    expect.stringContaining("GPT-6 Sol, OpenRouter"),
+    expect.stringContaining("Zulu, Ollama"),
+  ]);
+  expect(
+    options.slice(1, 4).map((option) => option.querySelector("img")?.getAttribute("src")),
+  ).toEqual(["OntoScience", "OpenCC", "OpenRouter"].map(channelLogoUrl));
+  await page.elementLocator(options[2] as HTMLElement).click();
+  expect(onSelect).toHaveBeenCalledWith(ProviderInstanceId.make("hostOntoScience"), "OpenCC:gpt");
 });
 
 it("shows compact pricing details beside native configuration at desktop and mobile widths", async () => {
@@ -429,7 +461,6 @@ it("opens the active provider catalog with OntoScience first in the workbench", 
     .element(page.getByRole("button", { name: "Choose hosted model" }))
     .toHaveTextContent("Codex model");
 });
-
 
 it("locks background scroll on the owning pop-out window instead of the main window", async () => {
   const popout = window.open("about:blank", "", "popup,width=640,height=480");

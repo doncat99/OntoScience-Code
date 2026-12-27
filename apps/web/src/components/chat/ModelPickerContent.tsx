@@ -759,7 +759,28 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
       result = result.filter((m) => m.instanceId === selectedInstanceId);
     }
 
-    if (readWorkbenchHost()) return sortModelPickerAlphabetically(result);
+    if (readWorkbenchHost()) {
+      if (lockedProvider === null && selectedInstanceId === "hostDefault") {
+        const visibleChannels = new Set(
+          result.flatMap((model) => {
+            const channel = model.details?.channel;
+            return channel ? [`${channel.bindingId}\u0000${channel.modelId}`] : [];
+          }),
+        );
+        result = [
+          ...result,
+          ...flatModels.filter((model) => {
+            const channel = model.details?.channel;
+            return (
+              model.instanceId === "hostOntoScience" &&
+              channel !== undefined &&
+              !visibleChannels.has(`${channel.bindingId}\u0000${channel.modelId}`)
+            );
+          }),
+        ];
+      }
+      return sortModelPickerAlphabetically(result);
+    }
     return sortProviderModelItems(result, {
       favoriteModelKeys: favoritesSet,
       groupFavorites: selectedInstanceId !== "favorites",
@@ -1031,7 +1052,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
             onFocusSearch={focusSearchInput}
             instanceEntries={sidebarInstanceEntries}
             badgeTextByInstanceId={badgeTextByInstanceId}
-            showFavorites
+            showFavorites={!readWorkbenchHost()}
             {...(props.onAddProvider ? { onAddProvider: props.onAddProvider } : {})}
             {...(selectableUnavailableInstanceIds ? { selectableUnavailableInstanceIds } : {})}
             {...(lockedDisabledInstanceIds
