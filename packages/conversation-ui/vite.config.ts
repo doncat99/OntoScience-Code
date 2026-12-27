@@ -9,12 +9,16 @@ import * as NodeURL from "node:url";
 const path = (value: string) => NodeURL.fileURLToPath(new URL(value, import.meta.url));
 const i18nEntries = {
   "i18n/gt": path("../../apps/web/node_modules/gt-react/dist/index.client.mjs"),
+  "i18n/nativeI18n": path("./src/nativeI18n.ts"),
   ...Object.fromEntries(
-    ["I18nProvider.tsx", "runtime.ts", "messages.ts", "initializeI18n.ts", "locales.ts"].map(
-      (file) => [`i18n/${file.replace(/\.tsx?$/, "")}`, path(`../../apps/web/src/i18n/${file}`)],
-    ),
+    ["I18nProvider.tsx", "runtime.ts", "messages.ts", "locales.ts"].map((file) => [
+      `i18n/${file.replace(/\.tsx?$/, "")}`,
+      path(`../../apps/web/src/i18n/${file}`),
+    ]),
   ),
 };
+// The embedded entry owns GT initialization. Keep the web app's locale runtime
+// shared for its provider and locale switching, but never import its bootstrap.
 const sharedI18n = new Map(
   Object.entries(i18nEntries).map(([name, file]) => [
     NodeFS.realpathSync(file),

@@ -6,7 +6,7 @@ import { render } from "../../test/render";
 // files so their document observers cannot drive the same GT providers concurrently.
 describe("built embedded i18n runtime", () => {
   const originalLanguage = document.documentElement.lang;
-  it.runIf(import.meta.env.T3_TEST_BUILT_UI)(
+  it.runIf(import.meta.env.VITE_T3_TEST_BUILT_UI === "1")(
     "renders the built locale owner and follows host language changes",
     async () => {
       using fixture = new DisposableStack();
@@ -14,11 +14,13 @@ describe("built embedded i18n runtime", () => {
         document.documentElement.lang = originalLanguage;
       });
       document.documentElement.lang = "zh";
-      const root = `/@fs${import.meta.env.T3_TEST_UI_ROOT}`;
+      const root = `/@fs${import.meta.env.VITE_T3_TEST_UI_ROOT}`;
       // Loading the real workbench entry must bootstrap GT before the runtime
       // can read locale configuration. This intentionally uses the built
       // artifact entry instead of mocking the workbench module.
-      await import(/* @vite-ignore */ `${root}workbench/workbench.js`);
+      const workbench = await import(/* @vite-ignore */ `${root}dist-workbench/workbench.js`);
+      await workbench.ensureNativeI18nInitialized();
+      await workbench.ensureNativeI18nInitialized();
       const runtime = await import(/* @vite-ignore */ `${root}dist/i18n/runtime.js`);
       const { I18nProvider: BuiltProvider } = await import(
         /* @vite-ignore */ `${root}dist/i18n/I18nProvider.js`

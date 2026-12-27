@@ -42,6 +42,15 @@ NodeTest.test("both native entries preserve the upstream React Compiler runtime"
         modules.some((code) => /from\s*["']\.\.\/dist\/i18n\/runtime\.js["']/.test(code)),
         "workbench must use the conversation entry's locale owner",
       );
+      NodeAssert.ok(
+        modules.some((code) => /from\s*["']\.\.\/dist\/i18n\/nativeI18n\.js["']/.test(code)),
+        "workbench must use the artifact-owned i18n initializer",
+      );
+      NodeAssert.doesNotMatch(
+        modules.join("\n"),
+        /dist\/i18n\/initializeI18n\.js/,
+        "workbench must not import the web app bootstrap",
+      );
     }
   }
 });

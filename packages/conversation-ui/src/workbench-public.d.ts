@@ -80,6 +80,16 @@ export interface WorkbenchHostOptions {
   readonly initialPath?: string;
   readonly onPathChange?: (path: string) => void;
   readonly layout?: "workbench" | "conversation" | "compact";
+  readonly i18n?: NativeI18nOptions;
+}
+export interface NativeI18nOptions {
+  readonly locale?: string;
+  readonly defaultLocale?: string;
+  readonly locales?: readonly string[];
+  readonly translationEndpoint?: string;
+}
+export interface NativeWorkbenchOptions extends WorkbenchHostOptions {
+  readonly i18n?: NativeI18nOptions;
 }
 export interface NativeWorkbench {
   navigate(path: string): Promise<void>;
@@ -88,4 +98,8 @@ export interface NativeWorkbench {
     layout?: WorkbenchHostOptions["layout"],
   ): Promise<{ readonly Component: ComponentType }>;
 }
-export function createNativeWorkbench(options: WorkbenchHostOptions): Promise<NativeWorkbench>;
+export class NativeWorkbenchInitializationError extends Error {
+  readonly code: "NATIVE_WORKBENCH_INITIALIZATION_FAILED";
+}
+export function ensureNativeI18nInitialized(options?: NativeI18nOptions): Promise<void>;
+export function createNativeWorkbench(options: NativeWorkbenchOptions): Promise<NativeWorkbench>;

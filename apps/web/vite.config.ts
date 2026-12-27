@@ -499,6 +499,11 @@ export default defineConfig(({ command, mode }) => {
       ),
       "import.meta.env.VITE_RELEASE_CHANNEL": JSON.stringify(configuredReleaseChannel),
       "import.meta.env.APP_VERSION": JSON.stringify(configuredAppVersion),
+      // Built artifact smoke tests are opt-in, but the flags must reach the browser bundle.
+      "import.meta.env.VITE_T3_TEST_BUILT_UI": JSON.stringify(
+        process.env.T3_TEST_BUILT_UI === "1" ? "1" : "0",
+      ),
+      "import.meta.env.VITE_T3_TEST_UI_ROOT": JSON.stringify(process.env.T3_TEST_UI_ROOT ?? ""),
     },
     resolve: {
       tsconfigPaths: true,
