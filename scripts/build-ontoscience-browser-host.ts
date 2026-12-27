@@ -13,6 +13,16 @@ const bundle = await Rolldown.rolldown({
   platform: "node",
   external: (id) =>
     id.startsWith("node:") || id === "electron" || isDesktopRuntimeExternalDependency(id),
+  plugins: [
+    {
+      name: "desktop-browser-host-raw-imports",
+      async load(id) {
+        if (!id.endsWith("?raw")) return null;
+        const source = await NodeFSP.readFile(id.slice(0, -"?raw".length), "utf8");
+        return `export default ${JSON.stringify(source)};`;
+      },
+    },
+  ],
 });
 try {
   await bundle.write({
