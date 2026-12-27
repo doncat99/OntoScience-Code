@@ -452,13 +452,11 @@ export const make = Effect.gen(function* () {
       }
     }
     addDedupeCounts(entry);
-    coldReads.delete(filePath);
     fileCache.set(filePath, entry);
     fileCacheVersion += 1;
     if (scanCacheLoaded) scanCacheChangedSinceBoot = true;
   };
   const deleteFileCache = (filePath: string): boolean => {
-    coldReads.delete(filePath);
     const previous = fileCache.get(filePath);
     if (previous === undefined) return false;
     removeDedupeCounts(previous);
@@ -1477,7 +1475,6 @@ export const make = Effect.gen(function* () {
     readonly malformedRecords: readonly number[];
     readonly cached?: CachedFile;
     readonly failed?: true;
-    readonly joined?: true;
     readonly update?: { readonly entry: CachedFile; readonly replaces: CachedFile | undefined };
   }> {
     const cached = fileCache.get(filePath);
@@ -1595,7 +1592,6 @@ export const make = Effect.gen(function* () {
     return {
       records: tailRecords.length === 0 ? records : [...records, ...tailRecords],
       malformedRecords: parsed.malformedRecords,
-      ...(joined ? { joined: true as const } : {}),
       update: {
         entry: {
           size,
@@ -1770,7 +1766,7 @@ export const make = Effect.gen(function* () {
     }
     yield* Effect.annotateCurrentSpan({
       "usage.files": files.length,
-      "usage.files_parsed": read.filter((file) => file.update !== undefined && !file.joined).length,
+      "usage.files_parsed": read.filter((file) => file.update !== undefined).length,
     });
     return {
       ...identity,

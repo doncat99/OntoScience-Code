@@ -1991,6 +1991,25 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
     }),
   );
 
+  it.effect("marks the prompt dropped when a turn ends because OpenCode is still stopping", () =>
+    Effect.gen(function* () {
+      const { harness, thread } = yield* openResumed([
+        ...req(
+          "session.prompt",
+          { sessionID: SESSION, text: "<any>" },
+          { status: 502, body: { _tag: "UnknownError", message: "bad gateway" } },
+        ),
+        ...activeSeq({ [SESSION]: { type: "running" } }),
+        ...interruptSeq(),
+      ]);
+      yield* thread.startTurn("hi").pipe(Effect.ignore);
+      yield* harness.awaitEventOf("turn.terminal", (e) => e.runOrdinal === 1);
+      const { terminal } = yield* thread.turn("hi");
+      assert.equal(terminal.failure?.message, OPENCODE_2_STILL_STOPPING);
+      assert.isTrue(terminal.promptDropped);
+    }),
+  );
+
   it.effect("moves session on worktree change and forgets thread when deleted outside T3", () =>
     Effect.gen(function* () {
       const target = "/work/opencode2-feature";
@@ -3103,9 +3122,16 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
               minItems: 2,
               options: ["red", "blue", "green"].map((value) => ({ value, label: value })),
             },
+            {
+              key: "tone",
+              type: "string",
+              required: true,
+              custom: true,
+              options: [{ value: "", label: "Default" }],
+            },
           ],
         };
-        const answers = { q0: "Red", pair: ["red", "blue"] };
+        const answers = { q0: "Red", pair: ["red", "blue"], tone: "" };
         const gate = makeProviderReplayGate(["late-permission"]);
         let holdReads = false;
         const [reading, resume] = [yield* Deferred.make<void>(), yield* Deferred.make<void>()];
