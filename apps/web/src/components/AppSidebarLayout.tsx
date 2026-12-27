@@ -400,7 +400,10 @@ function SidebarControl({ showSidebar }: { readonly showSidebar: boolean }) {
     <div
       ref={appShellCommandsRef}
       className={cn(
-        "pointer-events-none fixed left-[var(--workspace-controls-left)] top-[var(--workspace-controls-top)] z-50 flex h-[var(--workspace-topbar-height)] items-center",
+        // Keep this control in the same app-region hit-test tree as the titlebar.
+        // Electron ignores z-index for a fixed sibling of a drag region, so a
+        // no-drag button beside the header still loses mouse clicks to dragging.
+        "drag-region fixed left-[var(--workspace-controls-left)] top-[var(--workspace-controls-top)] z-50 flex h-[var(--workspace-topbar-height)] items-center",
         (mobileSidebarSheetMounted || wrappedOpen) && "hidden",
       )}
       data-sidebar-control=""

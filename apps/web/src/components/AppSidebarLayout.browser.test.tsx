@@ -22,6 +22,18 @@ vi.mock(import("./Sidebar"), () => ({ default: (() => null) as never }));
 import { AppSidebarLayout } from "./AppSidebarLayout";
 
 describe("sidebar toggle shortcut", () => {
+  it("keeps the global sidebar control in the titlebar hit-test region", async () => {
+    await using screen = await render(
+      <AppSidebarLayout>
+        <div />
+      </AppSidebarLayout>,
+    );
+
+    expect(screen.container.querySelector("[data-sidebar-control]")?.classList).toContain(
+      "drag-region",
+    );
+  });
+
   it("leaves the key to a focused terminal when its rule excludes terminalFocus", async () => {
     await page.viewport(1280, 800);
     using _platform = vi.spyOn(navigator, "platform", "get").mockReturnValue("Linux x86_64");
