@@ -344,13 +344,6 @@ export const withThreadTools = Effect.fn("cli.thread.withThreadTools")(function*
   );
 });
 
-export const ThreadToolSessionConnector = Context.Reference<typeof mcpToolSession>(
-  "@t3tools/server/cli/thread/ThreadToolSessionConnector",
-  {
-    defaultValue: () => mcpToolSession,
-  },
-);
-
 const readMessageArgument = Effect.fn("cli.thread.readMessage")(function* (argument: string) {
   const text =
     argument === "-"

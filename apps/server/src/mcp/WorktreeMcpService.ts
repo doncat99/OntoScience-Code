@@ -1,6 +1,3 @@
-import { CommandId, MessageId, type ProjectId, type RunId } from "@t3tools/contracts/baseSchemas";
-import type { GitCommandError, VcsListRefsInput, VcsListRefsResult } from "@t3tools/contracts/git";
-import type { TaskFolderError } from "@t3tools/contracts/workspaceFolders";
 import {
   CommandId,
   MessageId,
