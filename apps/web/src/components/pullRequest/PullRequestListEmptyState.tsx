@@ -128,8 +128,6 @@ export function PullRequestListEmptyState({
         )}`;
 
   if (query.length > 0) {
-    const searchError = searchErrors[0];
-    const otherErrorCount = searchErrors.length - 1;
     return (
       <Empty>
         <BranchMark joined={false} />

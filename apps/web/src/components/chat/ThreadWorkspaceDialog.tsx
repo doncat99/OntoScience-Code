@@ -7,7 +7,6 @@ import { FolderXIcon } from "lucide-react";
 import { useState } from "react";
 
 import { projectEnvironment } from "../../state/projects";
-import { environmentThreadShells } from "../../state/threads";
 import {
   closeThreadWorkspaceDialog,
   openThreadWorkspaceDialog,
@@ -15,7 +14,6 @@ import {
 } from "../../state/threadWorkspace";
 import { useAtomCommand } from "../../state/use-atom-command";
 import { DialogWindow } from "../DialogWindow";
-import { ProjectFavicon } from "../ProjectFavicon";
 import { Button } from "../ui/button";
 import {
   Dialog,
