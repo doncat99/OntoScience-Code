@@ -84,6 +84,7 @@ jobs:
         env:
           DEBUG: pw:api,pw:browser,vite:deps
           T3_TEST_BUILT_UI: "1"
+          T3_TEST_UI_ROOT: ${{ github.workspace }}/packages/conversation-ui/
         run: vp test run apps/web/src/i18n/builtRuntime.browser.test.ts
 
       - name: Pack T3 conversation UI
