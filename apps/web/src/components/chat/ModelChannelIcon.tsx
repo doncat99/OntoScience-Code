@@ -1,4 +1,4 @@
-import type { ModelDetails } from "@t3tools/contracts";
+import type { ModelDetails } from "@t3tools/contracts/model";
 import { NetworkIcon } from "lucide-react";
 import { useState } from "react";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";

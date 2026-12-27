@@ -321,7 +321,7 @@ describe("EnvironmentProviderSettings routing", () => {
       .element(page.getByRole("button", { name: /Retry sign-in/ }))
       .not.toBeInTheDocument();
     await expect
-      .element(page.getByRole("heading", { name: "Use OntoScience channel", exact: true }))
+      .element(page.getByRole("heading", { name: "Use managed execution", exact: true }))
       .toBeVisible();
     await expect
       .element(page.getByRole("heading", { name: "Account", exact: true, level: 2 }))
@@ -332,7 +332,7 @@ describe("EnvironmentProviderSettings routing", () => {
     await setup();
     await setProviders([provider()]);
     await using _screen = await render(panel({ openInstanceId: codexId }));
-    const toggle = page.getByRole("switch", { name: "Use OntoScience channel for Codex" });
+    const toggle = page.getByRole("switch", { name: "Use managed execution for Codex" });
     await expect.element(toggle).toBeVisible();
     await expect.element(toggle).not.toBeChecked();
     await userEvent.click(toggle);
@@ -350,7 +350,7 @@ describe("EnvironmentProviderSettings routing", () => {
     };
     await setProviders([provider(), localClaude]);
     await using _screen = await render(panel({ openInstanceId: localClaude.instanceId }));
-    const toggle = page.getByRole("switch", { name: "Use OntoScience channel for Claude" });
+    const toggle = page.getByRole("switch", { name: "Use managed execution for Claude" });
     await expect.element(toggle).not.toBeChecked();
     await userEvent.click(toggle);
     await expect.element(toggle).toBeChecked();

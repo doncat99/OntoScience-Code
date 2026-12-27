@@ -421,14 +421,24 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
       ? undefined
       : selectedInstanceOptions[0]);
   const triggerTitle = selectedModel
-    ? getTriggerDisplayModelName(selectedModel, activeEntry?.driverKind)
+    ? [
+        getTriggerDisplayModelName(selectedModel, activeEntry?.driverKind),
+        selectedModel.details?.channel?.displayName,
+      ]
+        .filter(Boolean)
+        .join(" · ")
     : props.model === ANTIGRAVITY_DEFAULT_MODEL
       ? gt`Choose model`
       : props.model || gt`Choose model`;
   const withUnavailable = (model: string, isUnavailable: boolean | undefined) =>
     isUnavailable ? gt`${{ model }} (Unavailable)` : model;
   const triggerLabel = selectedModel
-    ? withUnavailable(getDisplayModelName(selectedModel), selectedModel.isUnavailable)
+    ? withUnavailable(
+        [getDisplayModelName(selectedModel), selectedModel.details?.channel?.displayName]
+          .filter(Boolean)
+          .join(" · "),
+        selectedModel.isUnavailable,
+      )
     : triggerTitle;
   const showInstanceBadge =
     activeEntry !== null && shouldShowInstanceBadge(activeEntry, props.instanceEntries);

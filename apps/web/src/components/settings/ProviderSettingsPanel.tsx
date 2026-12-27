@@ -769,16 +769,13 @@ export function EnvironmentProviderSettings({
             ? readWorkbenchHost()?.setOntoScienceProviderForCodexEnabled
             : readWorkbenchHost()?.setOntoScienceProviderForClaudeEnabled) ? (
             <SettingsRow
-              title={gt`Use OntoScience channel`}
-              description={gt`Use OntoScience models and account credentials for this provider.`}
+              title={gt`Use managed execution`}
+              description={gt`Route this provider through OntoScience managed execution. Turn it off to use the local CLI.`}
               control={
                 <Switch
                   checked={usesHost(row)}
                   disabled={readOnly || updatingOntoScienceMode}
-                  aria-label={
-                    "Use OntoScience channel for " +
-                    (providerClients.get(row.driver)?.label ?? String(row.driver))
-                  }
+                  aria-label={gt`Use managed execution for ${{ provider: providerClients.get(row.driver)?.label ?? String(row.driver) }}`}
                   onCheckedChange={(enabled) => {
                     const provider = credentialProvider(row);
                     if (provider) void changeCredentialMode(provider, enabled);

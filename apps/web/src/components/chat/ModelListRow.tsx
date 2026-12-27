@@ -80,9 +80,9 @@ export const ModelListRow = memo(function ModelListRow(props: {
         />
       )}
       <div className="min-w-0 flex-1 text-left">
-        <div className="flex min-w-0 items-center gap-2">
+        <div className="flex min-w-0 items-baseline gap-1.5">
           <div
-            className="min-w-0 truncate text-sm font-normal leading-snug"
+            className="min-w-0 flex-1 truncate text-sm font-normal leading-snug"
             // Names the row in full on hover only when it is cut off.
             onPointerEnter={(event) => {
               const name = event.currentTarget;
@@ -90,9 +90,14 @@ export const ModelListRow = memo(function ModelListRow(props: {
             }}
           >
             {getDisplayModelName(model)}
-            {/* The logo is decorative, so name the provider for screen readers. */}
-            <span className="sr-only">, {props.details?.channel?.displayName ?? props.providerDisplayName}</span>
           </div>
+          {props.details?.channel ? (
+            <span className="min-w-0 max-w-[40%] flex-none truncate text-xs font-normal leading-snug text-muted-foreground">
+              · {props.details.channel.displayName}
+            </span>
+          ) : (
+            <span className="sr-only">, {props.providerDisplayName}</span>
+          )}
           {props.isSelected ? <CheckIcon className="size-3.5 shrink-0" aria-hidden="true" /> : null}
           {props.subProvider ? (
             <span className="min-w-0 shrink truncate text-xs text-muted-foreground/70">

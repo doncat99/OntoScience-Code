@@ -9100,8 +9100,6 @@
   "16cd2351d95d9dbc": "이 설정은 이 환경에서 실행 중인 T3 Code 버전에 더 이상 없습니다.",
   "07d441d36e89e44a": "관리 바이너리 정리에 실패했습니다.",
   "bf8dc75bfb03ff52": "Could not update provider instance",
-  "b1fd83dc4b557c13": "Use OntoScience channel",
-  "98624fec96011d06": "Use OntoScience models and account credentials for this provider.",
   "7e711a0ac38e9d8c": "제공자 상태 새로 고침",
   "7588f9ca8cb7e819": "이 제공자는 이 기기에서 더 이상 사용할 수 없습니다.",
   "589d377cc1945adc": [["provider"], " 제공자를 기본값으로 재설정할까요?"],
@@ -12416,5 +12414,8 @@
   "bb1270b2126e33f3": ["환경 ", ["count"], "개에서"],
   "7411bdeb7cecff5d": [["environment"], "에서 다른 클라이언트를 모두 로그아웃할까요?"],
   "a3ba97233cdeb61c": ["환경 ", ["count"], "개에서 다른 클라이언트를 모두 로그아웃할까요?"],
-  "5effc6199cade99e": ["다른 컴퓨터에서의 연결이 작동하지 않게 됩니다: ", ["machines"], "."]
+  "5effc6199cade99e": ["다른 컴퓨터에서의 연결이 작동하지 않게 됩니다: ", ["machines"], "."],
+  "cff210a12027aa66": "Use managed execution",
+  "a98687a56ddee566": "Route this provider through OntoScience managed execution. Turn it off to use the local CLI.",
+  "85c31cd9d2d5840a": ["Use managed execution for ", ["provider"]]
 }
