@@ -30,9 +30,11 @@ import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter"
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import { turnScopedSelectionTransition } from "@t3tools/provider-core/server/selectionTransition";
 import { makeProviderFailure } from "@t3tools/provider-core/server/failure";
-import { imageMimeTypeFromBytes } from "@t3tools/shared/image";
-import { ServerConfig } from "../../config.ts";
-import { resolveAttachmentPath } from "../../attachmentStore.ts";
+import * as ProviderHost from "@t3tools/provider-core/server/ProviderHost";
+import {
+  providerMessageContentWithAttachments,
+  type ProviderAttachmentContentBlock,
+} from "@t3tools/provider-core/server/attachmentPrompt";
 
 import {
   callHostBusinessTool,
@@ -238,7 +240,7 @@ export const makeOntoScienceAdapterV2 = Effect.fn("makeOntoScienceAdapterV2")(fu
   const ids = yield* IdAllocator.IdAllocatorV2;
   const mcpSessions = yield* McpProviderSessions.McpProviderSessions;
   const fileSystem = yield* FileSystem.FileSystem;
-  const serverConfig = yield* ServerConfig;
+  const providerHost = yield* ProviderHost.ProviderHost;
   yield* mcpSessions.showsApprovalRequests(input.instanceId);
   const protocolError = (detail: string, cause?: unknown) =>
     new ProviderAdapter.ProviderAdapterProtocolError({
@@ -396,55 +398,51 @@ export const makeOntoScienceAdapterV2 = Effect.fn("makeOntoScienceAdapterV2")(fu
             runOrdinal: turn.runOrdinal,
             fiber: undefined as Fiber.Fiber<void, never> | undefined,
           };
-          let imageBytes = 0;
-          const toContent = Effect.fn("OntoScienceAdapterV2.toContent")(function* (message: {
+          const toContent = (message: {
             readonly text: string;
             readonly attachments: OrchestrationV2ConversationMessage["attachments"];
-          }) {
-            if (message.attachments.length === 0) return message.text;
-            const content: Exclude<HostProviderChatMessage["content"], string | null>[number][] = [
-              { type: "text", text: message.text },
-            ];
-            for (const attachment of message.attachments) {
-              if (attachment.type !== "image") {
-                return yield* protocolError("Attach document text through the host context.");
-              }
-              const attachmentPath = resolveAttachmentPath({
-                attachmentsDir: serverConfig.attachmentsDir,
-                attachment,
-              });
-              if (!attachmentPath) return yield* protocolError("Invalid image attachment.");
-              const bytes = yield* Effect.gen(function* () {
-                const file = yield* fileSystem.open(attachmentPath);
-                const remaining = 4 * 1024 * 1024 - imageBytes;
-                const size = Number((yield* file.stat).size);
-                if (size > remaining)
-                  return yield* protocolError("Images exceed the request size limit.");
-                const buffer = new Uint8Array(size + 1);
-                let length = 0;
-                while (length < buffer.length) {
-                  const read = yield* file.read(buffer.subarray(length));
-                  if (read === 0) break;
-                  length += read;
-                }
-                if (length > size) return yield* protocolError("Image changed while reading.");
-                imageBytes += length;
-                return buffer.subarray(0, length);
-              }).pipe(
-                Effect.scoped,
-                Effect.mapError((cause) => protocolError("Image attachment is unreadable.", cause)),
-              );
-              const mimeType = imageMimeTypeFromBytes(bytes);
-              if (!mimeType) return yield* protocolError("Unsupported image attachment.");
-              content.push({
-                type: "image_url",
-                image_url: {
-                  url: `data:${mimeType};base64,${Buffer.from(bytes).toString("base64")}`,
-                },
-              });
-            }
-            return content;
-          });
+          }) =>
+            providerMessageContentWithAttachments({
+              text: message.text,
+              attachments: message.attachments,
+              resolveAttachmentPath: providerHost.resolveAttachmentPath,
+              resolveExtractedTextPath: providerHost.resolveExtractedTextPath,
+              readFile: (path, maxBytes) =>
+                Effect.scoped(
+                  Effect.gen(function* () {
+                    const file = yield* fileSystem.open(path);
+                    const size = Number((yield* file.stat).size);
+                    if (size > maxBytes) throw new Error("Attachment exceeds its size limit.");
+                    const buffer = new Uint8Array(size + 1);
+                    let length = 0;
+                    while (length < buffer.length) {
+                      const read = yield* file.read(buffer.subarray(length));
+                      if (read === 0) break;
+                      length += read;
+                    }
+                    return buffer.subarray(0, length);
+                  }),
+                ).pipe(Effect.orDie),
+              readTextFile: (path, maxBytes) =>
+                Effect.scoped(
+                  Effect.gen(function* () {
+                    const file = yield* fileSystem.open(path);
+                    const size = Number((yield* file.stat).size);
+                    if (size > maxBytes) throw new Error("Attachment text exceeds its size limit.");
+                    const buffer = new Uint8Array(size + 1);
+                    let length = 0;
+                    while (length < buffer.length) {
+                      const read = yield* file.read(buffer.subarray(length));
+                      if (read === 0) break;
+                      length += read;
+                    }
+                    return new TextDecoder().decode(buffer.subarray(0, length));
+                  }),
+                ).pipe(Effect.orDie),
+            }).pipe(
+              Effect.map((content) => content as ProviderAttachmentContentBlock[]),
+              Effect.mapError((cause) => protocolError("Attachment preparation failed", cause)),
+            );
           const requestMessages: Array<HostProviderChatMessage> = [
             ...(turn.appContext ?? []).map((context) => ({
               role: "system" as const,

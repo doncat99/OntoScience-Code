@@ -9,6 +9,7 @@ import * as DateTime from "effect/DateTime";
 import * as Stream from "effect/Stream";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
+import * as ProviderHost from "@t3tools/provider-core/server/ProviderHost";
 import {
   defaultProviderContinuationIdentity,
   type ProviderDriver,
@@ -25,6 +26,7 @@ export const OntoScienceDriver: ProviderDriver<
   typeof Config.Type,
   | IdAllocator.IdAllocatorV2
   | McpProviderSessions.McpProviderSessions
+  | ProviderHost.ProviderHost
   | FileSystem.FileSystem
   | ServerConfig.ServerConfig
 > = {

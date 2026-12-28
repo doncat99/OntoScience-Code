@@ -7,7 +7,10 @@ import {
 import { assert, describe, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 
-import { providerMessageTextWithAttachmentPaths } from "./attachmentPrompt.ts";
+import {
+  providerMessageContentWithAttachments,
+  providerMessageTextWithAttachmentPaths,
+} from "./attachmentPrompt.ts";
 
 const document = ChatFileAttachment.make({
   id: ChatAttachmentId.make("file-document"),
@@ -28,6 +31,27 @@ const resolveAttachmentPath = (attachment: { readonly id: string; readonly name:
   `/attachments/${attachment.id}${attachment.name.slice(attachment.name.lastIndexOf("."))}`;
 
 describe("provider attachment prompts", () => {
+  it.effect("prepares hosted file and image content through the shared attachment owner", () =>
+    Effect.gen(function* () {
+      const content = yield* providerMessageContentWithAttachments({
+        text: "Review these.",
+        attachments: [document, image],
+        resolveAttachmentPath,
+        resolveExtractedTextPath: (path) => Effect.succeed(`${path}.txt`),
+        readFile: () =>
+          Effect.succeed(new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])),
+        readTextFile: () => Effect.succeed("Extracted PDF text"),
+      });
+
+      assert.isArray(content);
+      assert.isFalse(typeof content === "string");
+      if (typeof content === "string") return;
+      assert.equal(content[0]?.type, "text");
+      assert.include(JSON.stringify(content), "Extracted PDF text");
+      assert.include(JSON.stringify(content), "data:image/png;base64");
+      assert.notInclude(JSON.stringify(content), "/attachments/");
+    }),
+  );
   it.effect("lists extracted text only when the host resolves it", () =>
     Effect.gen(function* () {
       const path = "/attachments/report.docx";

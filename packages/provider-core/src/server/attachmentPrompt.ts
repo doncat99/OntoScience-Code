@@ -8,8 +8,101 @@ import {
 } from "@t3tools/contracts/chatAttachment";
 import * as Schema from "effect/Schema";
 import * as Effect from "effect/Effect";
+import { imageMimeTypeFromBytes } from "@t3tools/shared/image";
 
 const encodePromptJson = Schema.encodeSync(Schema.fromJsonString(Schema.Unknown));
+
+export type ProviderAttachmentContentBlock =
+  | { readonly type: "text"; readonly text: string }
+  | { readonly type: "image_url"; readonly image_url: { readonly url: string } };
+
+const MAX_HOSTED_ATTACHMENT_TEXT_BYTES = 1 * 1024 * 1024;
+const MAX_HOSTED_ATTACHMENT_IMAGE_BYTES = 4 * 1024 * 1024;
+const MAX_HOSTED_ATTACHMENT_TOTAL_BYTES = 8 * 1024 * 1024;
+
+export class ProviderAttachmentContentError extends Schema.TaggedError<ProviderAttachmentContentError>()(
+  "ProviderAttachmentContentError",
+  {
+    detail: Schema.String,
+  },
+) {}
+
+/**
+ * Builds provider content from the canonical T3 attachment records.
+ *
+ * This is deliberately provider-neutral: transport adapters may choose the
+ * wire format, but they must not reinterpret attachment ownership or reject
+ * file attachments before the common preparation path runs.
+ */
+export const providerMessageContentWithAttachments = Effect.fn(
+  "providerMessageContentWithAttachments",
+)(function* (input: {
+  readonly text: string;
+  readonly attachments: ReadonlyArray<ChatAttachment>;
+  readonly resolveAttachmentPath: (attachment: ChatAttachment) => string | null;
+  readonly resolveExtractedTextPath?:
+    | ((path: string) => Effect.Effect<string | undefined>)
+    | undefined;
+  readonly readFile: (path: string, maxBytes: number) => Effect.Effect<Uint8Array>;
+  readonly readTextFile: (path: string, maxBytes: number) => Effect.Effect<string>;
+}) {
+  if (input.attachments.length === 0) return input.text;
+  const content: ProviderAttachmentContentBlock[] = [{ type: "text", text: input.text }];
+  let totalBytes = Buffer.byteLength(input.text);
+  for (const attachment of input.attachments) {
+    const path = input.resolveAttachmentPath(attachment);
+    if (attachment.type === "image") {
+      if (path === null) {
+        content.push({
+          type: "text",
+          text: `[Attached image "${attachment.name}" is unavailable.]`,
+        });
+        continue;
+      }
+      const bytes = yield* input.readFile(path, MAX_HOSTED_ATTACHMENT_IMAGE_BYTES);
+      const mimeType = imageMimeTypeFromBytes(bytes);
+      if (!mimeType) {
+        content.push({
+          type: "text",
+          text: `[Attached image "${attachment.name}" is unsupported.]`,
+        });
+        continue;
+      }
+      totalBytes += bytes.byteLength;
+      if (totalBytes > MAX_HOSTED_ATTACHMENT_TOTAL_BYTES)
+        return yield* new ProviderAttachmentContentError({
+          detail: "Attachments exceed the request size limit.",
+        });
+      content.push({
+        type: "image_url",
+        image_url: { url: `data:${mimeType};base64,${Buffer.from(bytes).toString("base64")}` },
+      });
+      continue;
+    }
+    const extracted =
+      path === null || input.resolveExtractedTextPath === undefined
+        ? undefined
+        : yield* input.resolveExtractedTextPath(path);
+    if (extracted === undefined) {
+      content.push({
+        type: "text",
+        text: `[Attached ${attachment.type} "${attachment.name}" has no extracted text.]`,
+      });
+      continue;
+    }
+    const text = yield* input.readTextFile(extracted, MAX_HOSTED_ATTACHMENT_TEXT_BYTES);
+    totalBytes += Buffer.byteLength(text);
+    if (totalBytes > MAX_HOSTED_ATTACHMENT_TOTAL_BYTES)
+      return yield* new ProviderAttachmentContentError({
+        detail: "Attachments exceed the request size limit.",
+      });
+    content.push({
+      type: "text",
+      text: `[Attached ${attachment.type} "${attachment.name}"]\n${text}`,
+    });
+  }
+  return content;
+});
 
 interface SnapShotPromptAccessibilityNode {
   readonly role: string;

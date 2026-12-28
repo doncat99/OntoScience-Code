@@ -19,17 +19,17 @@ import * as FileSystem from "effect/FileSystem";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
+import * as ProviderHost from "@t3tools/provider-core/server/ProviderHost";
+import * as TestProviderHost from "@t3tools/provider-testing/TestProviderHost";
 
 import { makeTurnInput } from "./AcpAdapter.testkit.ts";
 import { makeOntoScienceAdapterV2 } from "./OntoScienceAdapterV2.ts";
 import { ontoScienceMcpFormQuestions, ontoScienceMcpFormResponse } from "./OntoScienceAdapterV2.ts";
-import { ServerConfig } from "../../config.ts";
-import { resolveAttachmentPath } from "../../attachmentStore.ts";
 
 const testLayer = Layer.mergeAll(
   IdAllocator.layer,
   McpProviderSessions.layer,
-  ServerConfig.layerTest(process.cwd(), { prefix: "onto-attachment-" }),
+  TestProviderHost.layer(),
 ).pipe(
   Layer.provideMerge(
     Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NodeCrypto.layerSecureRandom),
@@ -137,7 +137,7 @@ describe("OntoScience MCP input", () => {
       });
       const calls: Array<Record<string, unknown>> = [];
       const fs = yield* FileSystem.FileSystem;
-      const config = yield* ServerConfig;
+      const host = yield* ProviderHost.ProviderHost;
       const bytes = Buffer.from(
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4//8/AAX+Av4N70a4AAAAAElFTkSuQmCC",
         "base64",
@@ -149,12 +149,8 @@ describe("OntoScience MCP input", () => {
         mimeType: "image/png",
         sizeBytes: bytes.length,
       };
-      const imagePath = resolveAttachmentPath({
-        attachmentsDir: config.attachmentsDir,
-        attachment: image,
-      });
+      const imagePath = host.resolveAttachmentPath(image);
       if (!imagePath) throw new Error("Expected native image storage path");
-      yield* fs.makeDirectory(config.attachmentsDir, { recursive: true });
       yield* fs.writeFile(imagePath, bytes);
       const originalFetch = globalThis.fetch;
       vi.stubGlobal("fetch", async (_input: Parameters<typeof fetch>[0], init?: RequestInit) => {
