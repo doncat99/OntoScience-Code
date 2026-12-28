@@ -48,6 +48,7 @@
         "fixtures/*/*.js",
         "generate-mobile-wrapped.ts",
         "knip-schemas.ts",
+        "build-ontoscience-host-client.ts",
         "build-ontoscience-browser-host.ts",
         "build-ontoscience-snapshot-host.ts",
         "linux-after-pack.ts",
@@ -212,6 +213,8 @@
       // The HTML render generator bundles these entries by path.
       "entry": [
         "src/htmlRender/{bootstrap,escape,filePreviewScroll,nativeOpenImage,selection}.js!",
+        // Published Node embedding API has consumers outside this repository.
+        "src/host/index.ts!",
       ],
     },
     "packages/effect-acp": {

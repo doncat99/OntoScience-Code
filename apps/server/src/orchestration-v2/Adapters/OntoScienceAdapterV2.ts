@@ -662,6 +662,7 @@ export const makeOntoScienceAdapterV2 = Effect.fn("makeOntoScienceAdapterV2")(fu
             const hostToolMap = new Map(
               execution.businessTools?.catalog.map((tool, index) => ["host_" + index, tool]) ?? [],
             );
+            let completeUsage = true;
             let totalInputTokens = 0;
             let totalOutputTokens = 0;
             let priorText = "";
@@ -720,6 +721,7 @@ export const makeOntoScienceAdapterV2 = Effect.fn("makeOntoScienceAdapterV2")(fu
                   }),
                 catch: (cause) => protocolError("OntoScience HTTP request failed", cause),
               });
+              completeUsage &&= result.usage !== undefined;
               totalInputTokens += result.usage?.inputTokens ?? 0;
               totalOutputTokens += result.usage?.outputTokens ?? 0;
               priorText += result.text;
@@ -729,7 +731,9 @@ export const makeOntoScienceAdapterV2 = Effect.fn("makeOntoScienceAdapterV2")(fu
                   ...result,
                   text: priorText,
                   reasoning: priorReasoning,
-                  usage: { inputTokens: totalInputTokens, outputTokens: totalOutputTokens },
+                  usage: completeUsage
+                    ? { inputTokens: totalInputTokens, outputTokens: totalOutputTokens }
+                    : undefined,
                 };
               requestMessages.push({
                 role: "assistant",

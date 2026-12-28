@@ -70,6 +70,7 @@ jobs:
           set -euo pipefail
           vp run --filter @t3tools/conversation-ui build
           T3_WORKBENCH_BUILD=1 vp run --filter @t3tools/conversation-ui build
+          node scripts/build-ontoscience-host-client.ts
           node --experimental-strip-types --test --test-force-exit packages/conversation-ui/tests/native-markdown.test.ts
           vp exec --filter @t3tools/web playwright install chromium
 
@@ -95,7 +96,8 @@ jobs:
           mkdir -p "$package"
           cp -R packages/conversation-ui/dist "$package/dist"
           cp -R packages/conversation-ui/dist-workbench "$package/workbench"
-          node -e 'const fs=require("node:fs"); const p=process.argv[1]; const sha=process.argv[2]; fs.writeFileSync(`${p}/package.json`, JSON.stringify({name:"@ontoscience/t3-conversation-ui",version:`0.1.0-t3.${sha}`,type:"module",files:["dist","workbench"],main:"./dist/index.js",types:"./dist/index.d.ts",exports:{".":{types:"./dist/index.d.ts",import:"./dist/index.js"},"./style.css":"./dist/style.css","./workbench":{types:"./workbench/workbench.d.ts",import:"./workbench/workbench.js"},"./workbench.css":"./workbench/style.css"}},null,2))' "$package" "$GITHUB_SHA"
+          cp -R packages/conversation-ui/dist-host "$package/host"
+          node -e 'const fs=require("node:fs"); const p=process.argv[1]; const sha=process.argv[2]; fs.writeFileSync(`${p}/package.json`, JSON.stringify({name:"@ontoscience/t3-conversation-ui",version:`0.1.0-t3.${sha}`,type:"module",files:["dist","workbench","host"],main:"./dist/index.js",types:"./dist/index.d.ts",exports:{".":{types:"./dist/index.d.ts",import:"./dist/index.js"},"./style.css":"./dist/style.css","./workbench":{types:"./workbench/workbench.d.ts",import:"./workbench/workbench.js"},"./workbench.css":"./workbench/style.css","./host":{types:"./host/index.d.ts",import:"./host/index.js"}}},null,2))' "$package" "$GITHUB_SHA"
           npm pack "$package" --pack-destination "$RUNNER_TEMP"
           mv "$RUNNER_TEMP/ontoscience-t3-conversation-ui-0.1.0-t3.${GITHUB_SHA}.tgz" "$RUNNER_TEMP/ui.tgz"
 

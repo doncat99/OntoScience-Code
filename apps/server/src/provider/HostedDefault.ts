@@ -4,9 +4,23 @@ export { HostedDefault, HOSTED_DEFAULT_INSTANCE_ID } from "@t3tools/contracts/ho
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Schema from "effect/Schema";
+import * as Path from "effect/Path";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Settings from "../serverSettings.ts";
 import * as CodexInstallation from "./CodexInstallation.ts";
+
+const DEFAULT_CHAT_INSTRUCTIONS = `Select skills for the actual task or an explicit user request.
+For greetings and simple conversational replies, answer directly without reading skills, running commands, searching, or making a plan.
+Load task-specific skill instructions and business context when the task requires them.
+`;
+const DEFAULT_CHAT_CONFIG = `[skills]
+max_context_tokens = 2000
+config = [{ name = "using-superpowers", enabled = false }]
+
+[model_providers.host_default]
+request_max_retries = 0
+stream_max_retries = 0
+`;
 
 export const hostedDefaultEnvironment = (environment: NodeJS.ProcessEnv) => {
   const next = { ...environment };
@@ -88,8 +102,17 @@ export const seedHostedDefault = Effect.fn("HostedDefault.seed")(function* () {
     .readFileString(manifestPath)
     .pipe(Effect.flatMap(Schema.decodeUnknownEffect(Schema.fromJsonString(HostedDefault))));
   const settings = yield* Settings.ServerSettingsService;
+  const path = yield* Path.Path;
   yield* fs.makeDirectory(host.homePath, { recursive: true, mode: 0o700 });
   yield* fs.makeDirectory(host.claudeHomePath, { recursive: true, mode: 0o700 });
+  for (const [name, content] of [
+    ["AGENTS.md", DEFAULT_CHAT_INSTRUCTIONS],
+    ["config.toml", DEFAULT_CHAT_CONFIG],
+  ] as const) {
+    const file = path.join(host.homePath, name);
+    yield* fs.writeFileString(`${file}.next`, content, { mode: 0o600 });
+    yield* fs.rename(`${file}.next`, file);
+  }
   const binaryPath =
     host.binaryPath ??
     (host.models.length === 0

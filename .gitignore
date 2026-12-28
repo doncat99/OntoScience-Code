@@ -57,3 +57,6 @@ node_modules/
 /apps/desktop/dist-browser-client/
 
 /apps/desktop/dist-snapshot-host/
+
+# Node embedding SDK emitted into the conversation artifact.
+/packages/conversation-ui/dist-host/

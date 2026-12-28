@@ -47,6 +47,7 @@ export const BUILT_IN_DRIVERS: ReadonlyArray<AnyProviderDriver<BuiltInDriversEnv
 ];
 
 export type BuiltInUsageReadersEnv =
+  | ProviderUsageReaderEnv<typeof OntoScienceDriver>
   | ProviderUsageReaderEnv<typeof ClaudeDriver>
   | ProviderUsageReaderEnv<typeof CodexDriver>
   | ProviderUsageReaderEnv<typeof OpenCodeDriver>
@@ -60,6 +61,7 @@ export type BuiltInUsageReadersEnv =
 export const BUILT_IN_USAGE_DRIVERS: ReadonlyArray<
   AnyProviderDriver<BuiltInDriversEnv, BuiltInUsageReadersEnv>
 > = [
+  OntoScienceDriver,
   ClaudeDriver,
   CodexDriver,
   PiDriver,

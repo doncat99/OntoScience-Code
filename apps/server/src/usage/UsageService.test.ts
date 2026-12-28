@@ -4485,3 +4485,97 @@ describe("UsageService", () => {
       }),
   );
 });
+
+it.effect(
+  "accounts native OntoScience turns through consent, time zones, filters and fresh reads",
+  () =>
+    Effect.gen(function* () {
+      const { home, settings } = yield* setup;
+      yield* Effect.gen(function* () {
+        const sql = yield* SqlClient.SqlClient;
+        const serviceSettings = yield* ServerSettings.ServerSettingsService;
+        yield* serviceSettings.setHostedOntoScience({
+          driver: ProviderDriverKind.make("ontoscience"),
+          enabled: true,
+          config: { customModels: [] },
+        });
+        for (const instanceId of ["hostOntoScience", "unrelated-instance"]) {
+          yield* sql`INSERT INTO orchestration_v2_projection_provider_threads ${sql.insert({
+            provider_thread_id: instanceId,
+            thread_id: instanceId,
+            provider: "ontoscience",
+            driver: "ontoscience",
+            provider_instance_id: instanceId,
+            status: "idle",
+            updated_at: "2026-08-01T16:30:00.000Z",
+            payload_json: "{}",
+          })}`;
+          yield* sql`INSERT INTO orchestration_v2_projection_provider_turns ${sql.insert({
+            provider_turn_id: `turn-${instanceId}`,
+            thread_id: instanceId,
+            provider_thread_id: instanceId,
+            node_id: `node-${instanceId}`,
+            ordinal: 1,
+            status: "completed",
+            payload_json: encodeUnknownJsonString({
+              model: "actual-model",
+              tokenUsage: {
+                updatedAt: "2026-08-01T16:30:00.000Z",
+                usedTokens: 20,
+                inputTokens: 12,
+                cachedInputTokens: 2,
+                outputTokens: 8,
+                reasoningOutputTokens: 3,
+              },
+            }),
+          })}`;
+        }
+        const service = yield* UsageService.make;
+        const unasked = yield* service.readSummary(WINDOW);
+        assert.isTrue(
+          (unasked.accessRequests ?? []).some((r) => r.instanceId === "hostOntoScience"),
+        );
+        assert.isFalse(unasked.buckets.some((b) => b.provider === "ontoscience"));
+        yield* serviceSettings.updateSettings({
+          managedUsageAccess: { hostOntoScience: "allowed" },
+        });
+        const allowed = yield* service.readSummary({
+          ...WINDOW,
+          resolution: "hour",
+          timeZone: "Asia/Hong_Kong",
+          sinceTime: "2026-08-01T00:00:00.000Z",
+          untilTime: "2026-08-02T00:00:00.000Z",
+        });
+        const buckets = allowed.buckets.filter((b) => b.provider === "ontoscience");
+        assert.strictEqual(buckets.length, 1);
+        assert.strictEqual(buckets[0]?.day, "2026-08-02");
+        assert.deepStrictEqual(buckets[0]?.totals, {
+          uncachedInputTokens: 10,
+          cachedInputTokens: 2,
+          cacheCreationTokens: 0,
+          outputTokens: 8,
+          reasoningTokens: 3,
+        });
+        assert.strictEqual(buckets[0]?.sessions, 1);
+        assert.strictEqual(buckets[0]?.records, 1);
+        yield* sql`UPDATE orchestration_v2_projection_provider_turns
+        SET payload_json = json_set(payload_json, '$.tokenUsage.outputTokens', 10)
+        WHERE provider_turn_id = 'turn-hostOntoScience'`;
+        const fresh = yield* service.readSummary(WINDOW);
+        assert.strictEqual(
+          fresh.buckets.find((b) => b.provider === "ontoscience")?.totals.outputTokens,
+          10,
+        );
+        const filtered = yield* service.readSummary({
+          ...WINDOW,
+          modelFilter: { include: [{ model: "does-not-match" }] },
+        });
+        assert.isFalse(filtered.buckets.some((b) => b.provider === "ontoscience"));
+        yield* serviceSettings.updateSettings({
+          managedUsageAccess: { hostOntoScience: "denied" },
+        });
+        const denied = yield* service.readSummary(WINDOW);
+        assert.isFalse(denied.buckets.some((b) => b.provider === "ontoscience"));
+      }).pipe(Effect.provide(layerService({ prefix: "usage-native-ontoscience", home, settings })));
+    }).pipe(Effect.scoped),
+);

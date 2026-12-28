@@ -104,6 +104,16 @@ describe("HostedDefault", () => {
                 applySecret: () => Effect.succeed([]),
               }),
             );
+            expect(yield* fs.readFileString(`${root}/config.toml`)).toContain(
+              "max_context_tokens = 2000",
+            );
+            expect(yield* fs.readFileString(`${root}/config.toml`)).toContain(
+              'name = "using-superpowers", enabled = false',
+            );
+            expect(yield* fs.readFileString(`${root}/config.toml`)).toContain(
+              "stream_max_retries = 0",
+            );
+            expect(yield* fs.readFileString(`${root}/AGENTS.md`)).toContain("For greetings");
           }
         }).pipe(
           Effect.provideService(HostProcess.Environment, { T3CODE_HOSTED_DEFAULT: manifest }),

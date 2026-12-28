@@ -6,6 +6,8 @@ import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as Schema from "effect/Schema";
 import * as DateTime from "effect/DateTime";
+import * as Path from "effect/Path";
+import * as SqlClient from "effect/sql/SqlClient";
 import * as Stream from "effect/Stream";
 import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderSessions";
@@ -18,6 +20,7 @@ import { makeManualOnlyProviderMaintenanceCapabilities } from "@t3tools/provider
 import { fromRunner } from "@t3tools/provider-core/server/textGenerationOperations";
 import { makeOntoScienceAdapterV2 } from "../../orchestration-v2/Adapters/OntoScienceAdapterV2.ts";
 import * as ServerConfig from "../../config.ts";
+import { ontoScienceUsageReader } from "../../usage/ontoScienceUsage.ts";
 
 const DRIVER = ProviderDriverKind.make("ontoscience");
 const Config = Schema.Struct({ customModels: Schema.Array(CustomModelEntry) });
@@ -28,9 +31,11 @@ export const OntoScienceDriver: ProviderDriver<
   | McpProviderSessions.McpProviderSessions
   | ProviderHost.ProviderHost
   | FileSystem.FileSystem
-  | ServerConfig.ServerConfig
+  | ServerConfig.ServerConfig,
+  SqlClient.SqlClient | Path.Path | ServerConfig.ServerConfig
 > = {
   driverKind: DRIVER,
+  usage: ontoScienceUsageReader,
   metadata: {
     displayName: "OntoScience",
     supportsMultipleInstances: false,

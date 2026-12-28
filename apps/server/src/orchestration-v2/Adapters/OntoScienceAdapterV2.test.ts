@@ -157,7 +157,9 @@ describe("OntoScience MCP input", () => {
         calls.push(JSON.parse(String(init?.body)) as Record<string, unknown>);
         return new Response(
           'data: {"choices":[{"delta":{"content":"answer"},"finish_reason":"stop"}]}\n\n' +
-            'data: {"choices":[],"usage":{"prompt_tokens":5,"completion_tokens":2}}\n\n' +
+            (calls.length === 1
+              ? 'data: {"choices":[],"usage":{"prompt_tokens":5,"completion_tokens":2}}\n\n'
+              : "") +
             "data: [DONE]\n\n",
           { headers: { "content-type": "text/event-stream" } },
         );
@@ -221,6 +223,19 @@ describe("OntoScience MCP input", () => {
             Stream.runCollect,
           );
           expect(Array.from(events).every((event) => event.driver === "ontoscience")).toBe(true);
+          const completedTurn = Array.from(events).findLast(
+            (event) =>
+              event.type === "provider_turn.updated" && event.providerTurn.status === "completed",
+          );
+          expect(
+            completedTurn?.type === "provider_turn.updated"
+              ? completedTurn.providerTurn.tokenUsage
+              : undefined,
+          ).toEqual(
+            ordinal === 1
+              ? expect.objectContaining({ inputTokens: 5, outputTokens: 2 })
+              : undefined,
+          );
           expect(
             Array.from(events).some(
               (event) => event.type === "turn.terminal" && event.status === "completed",
