@@ -19,7 +19,7 @@ const install = (overrides: Partial<ProviderInstallState>) =>
 
 const auth = (overrides: Partial<ProviderAuthState>) =>
   ({
-    instanceId: "codex",
+    instanceId: "codex-local",
     phase: "starting",
     flowId: "flow-1",
     authorizationUrl: null,

@@ -58,7 +58,7 @@ describe("deriveProviderInstanceConfigMap", () => {
   });
 
   it("does not let project overrides disable the host-managed Default", () => {
-    const hostedDefaultId = ProviderInstanceId.make("hostDefault");
+    const hostedDefaultId = ProviderInstanceId.make("codex-managed");
     const hostedDefault = { driver: ProviderDriverKind.make("codex"), enabled: true } as const;
     const settings = settingsWith({
       providerInstances: { [hostedDefaultId]: hostedDefault },
@@ -71,11 +71,11 @@ describe("deriveProviderInstanceConfigMap", () => {
   });
 
   it("projects independent managed usage access without changing saved provider settings", () => {
-    const hostedClaudeId = ProviderInstanceId.make("hostClaude");
+    const hostedClaudeId = ProviderInstanceId.make("claude-managed");
     const hostedClaude = { driver: ProviderDriverKind.make("claudeAgent"), enabled: true } as const;
     const settings = settingsWith({
       providerInstances: { [hostedClaudeId]: hostedClaude },
-      managedUsageAccess: { hostClaude: "allowed" },
+      managedUsageAccess: { "claude-managed": "allowed" },
     });
     expect(deriveProviderInstanceConfigMap(settings)[hostedClaudeId]?.usageAccess).toBe("allowed");
     expect(settings.providerInstances[hostedClaudeId]).toBe(hostedClaude);

@@ -73,7 +73,7 @@ const state = vi.hoisted(() => ({
     environmentId: "secondary",
     lineage: { rootThreadId: "thread", parentThreadId: null, relationshipToParent: null },
     projectId: "project",
-    modelSelection: { instanceId: "codex", model: "gpt-5.4" },
+    modelSelection: { instanceId: "codex-local", model: "gpt-5.4" },
     runtimeMode: "full-access",
     interactionMode: "default",
     runtime: null,
@@ -292,7 +292,7 @@ beforeEach(() => {
   state.thread.latestRun = null;
   state.projection = null;
   state.serverConfig = {
-    providers: [{ instanceId: "codex", driver: "codex", enabled: true }],
+    providers: [{ instanceId: "codex-local", driver: "codex", enabled: true }],
     environment: { capabilities: {} },
   } as unknown as ServerConfig;
   state.pendingRequests = {
@@ -392,7 +392,7 @@ describe("mobile task permissions", () => {
     // A model picked after the last render still decides the send.
     state.draft = {
       ...state.draft,
-      modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.5" },
+      modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.5" },
     };
     await composer.onSendMessage();
     expect(state.enqueue).toHaveBeenLastCalledWith(
@@ -432,7 +432,7 @@ describe("mobile task permissions", () => {
     } as ServerConfig;
     // The thread gets the composer's mode and model only on its next send.
     const selection: ModelSelection = {
-      instanceId: ProviderInstanceId.make("codex"),
+      instanceId: ProviderInstanceId.make("codex-local"),
       model: "gpt-5.4",
       options: [{ id: "reasoningEffort", value: "xhigh" }],
     };
@@ -524,7 +524,7 @@ describe("mobile task permissions", () => {
     vi.clearAllMocks();
     state.serverConfig = {
       ...state.serverConfig,
-      providers: [{ instanceId: "codex", driver: "codex", enabled: false }],
+      providers: [{ instanceId: "codex-local", driver: "codex", enabled: false }],
     } as unknown as ServerConfig;
     state.draft = { ...state.draft, attachments: [] };
     expect(await useThreadComposerState({ startSideChat }).onSendMessage()).toBeNull();
@@ -553,13 +553,13 @@ describe("mobile task permissions", () => {
   // `t3` in a folder makes one empty thread there on Codex, whether or not Codex is installed.
   it("sends an empty thread's first message to an installed agent when its stored one is missing", async () => {
     state.grantedEnvironments.add("secondary");
-    const claude = ProviderInstanceId.make("claudeAgent");
+    const claude = ProviderInstanceId.make("claude-local");
     state.serverConfig = {
       ...state.serverConfig,
       settings: DEFAULT_SERVER_SETTINGS,
       providers: [
         {
-          instanceId: ProviderInstanceId.make("codex"),
+          instanceId: ProviderInstanceId.make("codex-local"),
           driver: ProviderDriverKind.make("codex"),
           enabled: true,
           installed: false,
@@ -591,7 +591,7 @@ describe("mobile task permissions", () => {
   it("queues a goal command with the thread's settings and leaves the draft alone", async () => {
     state.grantedEnvironments.add("secondary");
     state.draft.modelSelection = {
-      instanceId: ProviderInstanceId.make("claudeAgent"),
+      instanceId: ProviderInstanceId.make("claude-local"),
       model: "claude-sonnet-5-5",
     };
     Object.assign(state.draft, { runtimeMode: "approval-required" });

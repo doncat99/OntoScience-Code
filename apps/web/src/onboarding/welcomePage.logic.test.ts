@@ -60,12 +60,12 @@ describe("groupWelcomeAgents", () => {
         // A second Codex account is listed like any other agent; the default instance leads.
         named("Codex_Work", "codex"),
         named("Codex", "codex", {
-          instanceId: ProviderInstanceId.make("codex"),
+          instanceId: ProviderInstanceId.make("codex-local"),
           installed: false,
           status: "error",
           auth: { status: "unknown" },
         }),
-        named("Claude", "claudeAgent", { instanceId: ProviderInstanceId.make("claudeAgent") }),
+        named("Claude", "claudeAgent", { instanceId: ProviderInstanceId.make("claude-local") }),
         provider("Pi"),
       ],
       undefined,

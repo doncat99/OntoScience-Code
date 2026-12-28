@@ -57,7 +57,7 @@ vi.mock("./registry.ts", () => ({ appAtomRegistry: AtomRegistry.make() }));
 const savedNewChat = (text: string, id: string) => ({
   text,
   newChatPicks: {
-    modelSelection: { instanceId: "codex", model: id },
+    modelSelection: { instanceId: "codex-local", model: id },
     attachments: [
       {
         id,
@@ -270,7 +270,7 @@ it("keeps a queued message's existing mention when the run starts during the edi
     originalText: text,
     existingAttachments: [],
     context: { version: 1, records: [record] },
-    modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
+    modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.4" },
     followsThreadSelection: true,
   });
   const revised = `${text} and summarize`;

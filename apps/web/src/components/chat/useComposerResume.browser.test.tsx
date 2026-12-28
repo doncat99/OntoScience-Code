@@ -35,8 +35,8 @@ function setup() {
 }
 
 const threadA = ThreadId.make("thread:a");
-const threadAModel = { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.5" };
-const threadBModel = { instanceId: ProviderInstanceId.make("claudeAgent"), model: "claude-opus" };
+const threadAModel = { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.5" };
+const threadBModel = { instanceId: ProviderInstanceId.make("claude-local"), model: "claude-opus" };
 
 function composerShowing(selectedModelSelection: typeof threadAModel) {
   return { getSendContext: () => ({ selectedModelSelection }) } as never;

@@ -54,7 +54,7 @@ const textEncoder = new TextEncoder();
 const utf8Bytes = (value: string) => textEncoder.encode(value).byteLength;
 
 const baseProviderSnapshot = {
-  instanceId: "codex",
+  instanceId: "codex-local",
   driver: "codex",
   enabled: true,
   installed: true,
@@ -73,7 +73,7 @@ describe("provider status deltas", () => {
       slashCommands: [{ name: "compact" }],
       skills: [{ name: "review", path: "/skills/review", enabled: true }],
     });
-    const claude = decodeServerProvider({ ...baseProviderSnapshot, instanceId: "claudeAgent" });
+    const claude = decodeServerProvider({ ...baseProviderSnapshot, instanceId: "claude-local" });
     const previous = [codex];
     const next = [
       claude,
@@ -115,7 +115,7 @@ describe("provider status deltas", () => {
         message: null,
       },
     });
-    const claude = decodeServerProvider({ ...baseProviderSnapshot, instanceId: "claudeAgent" });
+    const claude = decodeServerProvider({ ...baseProviderSnapshot, instanceId: "claude-local" });
     const nextProviders = [
       {
         ...codex,
@@ -127,7 +127,7 @@ describe("provider status deltas", () => {
     const providerStamps = serverProviderCheckStamps([codex, claude], nextProviders);
     expect(providerStamps).toEqual([
       {
-        instanceId: "codex",
+        instanceId: "codex-local",
         checkedAt: "2026-04-10T00:05:00.000Z",
         usageLimitsCheckedAt: "2026-04-10T00:05:00.000Z",
       },
@@ -429,7 +429,7 @@ describe("model capability profiles", () => {
     },
     {
       ...baseProviderSnapshot,
-      instanceId: "claudeAgent",
+      instanceId: "claude-local",
       models: [model("d", { optionDescriptors: [effort] })],
     },
   ]);
@@ -518,7 +518,7 @@ describe("model capability profiles", () => {
     };
     const rawProvider = {
       ...baseProviderSnapshot,
-      instanceId: "claudeAgent",
+      instanceId: "claude-local",
       driver: "claudeAgent",
       models: [
         {
@@ -743,7 +743,7 @@ describe("sparse ServerSettings wire encoding", () => {
         ],
       },
       providerInstances: {
-        [ProviderInstanceId.make("codex")]: {
+        [ProviderInstanceId.make("codex-local")]: {
           driver: ProviderDriverKind.make("codex"),
           enabled: false,
           config: {},

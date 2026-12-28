@@ -75,7 +75,7 @@ const layerTest = Layer.mergeAll(
   ProjectionMaintenance.layer.pipe(Layer.provide(stores)),
 );
 
-const providerInstanceId = ProviderInstanceId.make("codex");
+const providerInstanceId = ProviderInstanceId.make("codex-local");
 const providerDriver = ProviderDriverKind.make("codex");
 const modelSelection = { instanceId: providerInstanceId, model: "gpt-5.4" };
 

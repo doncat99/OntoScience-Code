@@ -29,7 +29,7 @@ function subagent(
     origin: "app_owned",
     createdBy: "agent",
     driver: ProviderDriverKind.make("codex"),
-    providerInstanceId: ProviderInstanceId.make("codex"),
+    providerInstanceId: ProviderInstanceId.make("codex-local"),
     providerThreadId: null,
     childThreadId: ThreadId.make(`thread-child-${id}`),
     nativeTaskRef: null,

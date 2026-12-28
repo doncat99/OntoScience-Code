@@ -110,7 +110,7 @@ describe("decodePreferences", () => {
       useLastProjectForNewThreads: false,
       lastThreadProject: { environmentId: "env-1", projectId: "proj-1" },
       lastModelSelection: {
-        instanceId: ProviderInstanceId.make("claudeAgent"),
+        instanceId: ProviderInstanceId.make("claude-local"),
         model: "fable",
         options: [{ id: "effort", value: "max" }],
       },

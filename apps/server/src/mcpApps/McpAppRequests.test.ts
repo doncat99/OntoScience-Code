@@ -40,7 +40,7 @@ import * as McpAppRequests from "./McpAppRequests.ts";
 
 const now = DateTime.makeUnsafe(0);
 const projectId = ProjectId.make("project-app");
-const instanceId = ProviderInstanceId.make("codex");
+const instanceId = ProviderInstanceId.make("codex-local");
 const driver = ProviderDriverKind.make("codex");
 const modelSelection = { instanceId, model: "gpt-5.4" };
 const threadId = ThreadId.make("thread-app");

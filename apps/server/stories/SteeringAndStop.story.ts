@@ -1141,7 +1141,7 @@ describe("Regressions: Steering & Stop Safety", () => {
     "requeues an unread steer between older and newer queued messages, preserving its model even when promoted again",
     () => {
       const t1 = Thread.ref("unread-steer-order");
-      const codex = ProviderInstanceId.make("codex");
+      const codex = ProviderInstanceId.make("codex-local");
       const altModel = { instanceId: codex, model: "alt-model" };
       return story(
         Story.runningTurn(t1, "first"),
@@ -1265,7 +1265,7 @@ describe("Regressions: Steering & Stop Safety", () => {
     "holds queued messages including an unread steer in order when the provider stream ends",
     () => {
       const t1 = Thread.ref("unread-steer-stream-exit");
-      const codex = ProviderInstanceId.make("codex");
+      const codex = ProviderInstanceId.make("codex-local");
       const altModel = { instanceId: codex, model: "alt-model" };
       return story(
         Story.runningTurn(t1, "first"),

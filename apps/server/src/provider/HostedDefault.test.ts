@@ -84,7 +84,7 @@ describe("HostedDefault", () => {
                       enabled: true,
                       config: { customModels: models },
                     });
-                    expect(instances[ProviderInstanceId.make("hostClaude")]).toMatchObject({
+                    expect(instances[ProviderInstanceId.make("claude-managed")]).toMatchObject({
                       enabled: true,
                       config: {
                         customModels: input.claudeModels,

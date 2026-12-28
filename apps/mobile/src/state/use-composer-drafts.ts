@@ -1,3 +1,4 @@
+import { migrateExecutionDrafts } from "@t3tools/shared/providerInstanceIdentityMigration";
 import type { AssistantCitation } from "@t3tools/contracts/assistantCitations";
 import { serializeAssistantCitation } from "@t3tools/shared/assistantCitations";
 import { leadingBoundary } from "@t3tools/client-runtime/composer-editor/inline-context-references";
@@ -1018,7 +1019,14 @@ async function loadPersistedComposerState(): Promise<
     operation = "read";
     const raw = await file.text();
     operation = "decode";
-    return decodePersistedComposerState(JSON.parse(raw) as unknown);
+    const original: unknown = JSON.parse(raw);
+    const migrated = migrateExecutionDrafts(original);
+    const decoded = decodePersistedComposerState(migrated);
+    if (migrated !== original) {
+      operation = "write";
+      await file.write(JSON.stringify(migrated));
+    }
+    return decoded;
   } catch (cause) {
     throw new ComposerDraftPersistenceError({
       operation,

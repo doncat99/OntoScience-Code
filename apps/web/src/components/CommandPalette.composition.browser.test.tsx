@@ -306,7 +306,7 @@ it("starts a grouped project's thread on the checkout whose machine has a usable
   scopes.hasRemote = true;
   scopes.remoteProviders = [
     {
-      instanceId: ProviderInstanceId.make("codex"),
+      instanceId: ProviderInstanceId.make("codex-local"),
       driver: ProviderDriverKind.make("codex"),
       enabled: true,
       installed: true,

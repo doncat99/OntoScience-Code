@@ -399,7 +399,7 @@ function WorkflowMember({ childThreadId }: { childThreadId: string | null }) {
           name: "links",
           description: null,
           driver: ProviderDriverKind.make("claudeAgent"),
-          providerInstanceId: ProviderInstanceId.make("claudeAgent"),
+          providerInstanceId: ProviderInstanceId.make("claude-local"),
           group: {
             workflow: { ...workflowMember, id: "workflow", kind: "workflow", parentAgentId: null },
             phases: [],

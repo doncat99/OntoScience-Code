@@ -319,7 +319,7 @@ describe("Spec: Thread Fork, Side Chats & Merge Back", () => {
 });
 
 describe("Regressions: Fork Recovery", () => {
-  const codexModel = { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" };
+  const codexModel = { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.4" };
   const story = Story.make({
     name: "fork-regressions",
     defaultModel: codexModel,

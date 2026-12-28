@@ -485,7 +485,7 @@ it("saves without the queued file and mention whose chips were deleted", async (
     originalText,
     existingAttachments: [file],
     context: { version: 1, records: [record, mention] },
-    modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
+    modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.4" },
     followsThreadSelection: true,
   });
   const key = composerDraftKey(ref);

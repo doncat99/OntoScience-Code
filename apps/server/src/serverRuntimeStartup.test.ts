@@ -425,7 +425,7 @@ const layerStartupDependencies = (options: {
           Effect.fail(
             new ThreadManagement.ThreadManagementProviderInstanceDisabledError({
               projectId: ProjectId.make("bootstrap-project"),
-              instanceId: ProviderInstanceId.make("codex"),
+              instanceId: ProviderInstanceId.make("codex-local"),
             }),
           ),
         prepareRun: () => Effect.void,
@@ -565,7 +565,7 @@ it.effect("starts the bootstrap thread on a visible model when the default is hi
   Effect.gen(function* () {
     const fs = yield* FileSystem.FileSystem;
     const cwd = yield* fs.makeTempDirectoryScoped({ prefix: "t3code-startup-hidden-default-" });
-    const instanceId = ProviderInstanceId.make("codex");
+    const instanceId = ProviderInstanceId.make("codex-local");
     const launched: Array<ThreadLaunch.ThreadLaunchInput["modelSelection"]> = [];
     const dependencies = layerStartupDependencies({
       cwd,

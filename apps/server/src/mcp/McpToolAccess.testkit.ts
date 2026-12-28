@@ -22,7 +22,7 @@ export const liveThreadShell = (
     readonly activeRunId?: RunId | null;
   } = {},
 ): OrchestrationV2ThreadShell => {
-  const providerInstanceId = ProviderInstanceId.make("codex");
+  const providerInstanceId = ProviderInstanceId.make("codex-local");
   return {
     id,
     projectId: ProjectId.make("project:mcp-test"),

@@ -5230,7 +5230,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                       theme={resolvedTheme}
                     />
                   ) : showProviderUnavailable ? (
-                    gt`Enable a provider in Settings`
+                    gt`Select a model`
                   ) : prompt.length === 0 && offeredPromptSuggestion !== null ? (
                     <span dir="auto" className="block truncate text-start">
                       {offeredPromptSuggestion}

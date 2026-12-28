@@ -13,7 +13,7 @@ const now = Date.parse("2026-10-30T12:00:00.000Z");
 const checkedAt = "2026-10-30T11:59:00.000Z";
 const claude = ProviderDriverKind.make("claudeAgent");
 const codex = ProviderDriverKind.make("codex");
-const instanceId = ProviderInstanceId.make("claudeAgent");
+const instanceId = ProviderInstanceId.make("claude-local");
 
 function limitsAt(usedPercent: number): ServerProviderUsageLimits {
   return {

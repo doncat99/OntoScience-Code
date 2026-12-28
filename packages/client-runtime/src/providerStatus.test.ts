@@ -9,7 +9,7 @@ import {
 } from "./providerStatus.ts";
 
 const provider: ServerProvider = {
-  instanceId: ProviderInstanceId.make("codex"),
+  instanceId: ProviderInstanceId.make("codex-local"),
   driver: ProviderDriverKind.make("codex"),
   enabled: true,
   installed: true,

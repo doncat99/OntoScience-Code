@@ -177,7 +177,7 @@ const failedThread = (failedAgoMs: number, resetAgoMs: number) => {
   const failedAt = DateTime.makeUnsafe(nowMs - failedAgoMs);
   const candidate: ProjectionStore.ProjectionLimitRecoveryCandidate = {
     id: ThreadId.make("thread:limited"),
-    providerInstanceId: ProviderInstanceId.make("claudeAgent"),
+    providerInstanceId: ProviderInstanceId.make("claude-local"),
     status: "failed",
     lastErrorClass: "usage_limit",
     usageLimitResetAt: DateTime.formatIso(DateTime.makeUnsafe(nowMs - resetAgoMs)),
@@ -215,7 +215,7 @@ describe("limitRecoveryCommand arming", () => {
     ({ cancel, cancelStatus, resumed }) =>
       Effect.gen(function* () {
         const driver = ProviderDriverKind.make("claudeAgent");
-        const instanceId = ProviderInstanceId.make("claudeAgent");
+        const instanceId = ProviderInstanceId.make("claude-local");
         const modelSelection = { instanceId, model: "claude-test" };
         const cwd = yield* checkpointWorkspace("task-cancel-usage-limit");
         let limitInFlight: Effect.Effect<void> = Effect.void;

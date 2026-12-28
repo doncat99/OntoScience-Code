@@ -549,7 +549,7 @@ describe("serializeSelection", () => {
 describe("model mention chips", () => {
   const skillLabelFor = (name: string) => ({ label: name, description: null });
   const isCodexModel = (instanceId: string, model: string) =>
-    instanceId === "codex" && model === "gpt-6.1";
+    instanceId === "codex-local" && model === "gpt-6.1";
   const modelAttrs = (doc: ProseMirrorNode) => {
     const attrs: unknown[] = [];
     doc.descendants((node) => {
@@ -557,7 +557,7 @@ describe("model mention chips", () => {
     });
     return attrs;
   };
-  const chip = { instanceId: "codex", model: "gpt-6.1", source: "model:codex/gpt-6.1" };
+  const chip = { instanceId: "codex-local", model: "gpt-6.1", source: "model:codex/gpt-6.1" };
 
   it.each([
     ["Ask model:codex/gpt-6.1 now", [chip]],

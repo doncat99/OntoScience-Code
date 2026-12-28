@@ -49,7 +49,7 @@ it.effect.each(["sqlite"] as const)(
       const threadId = ThreadId.make("thread:completion-reads");
       const runId = RunId.make("run:completion-reads");
       const messageId = MessageId.make("message:completion-reads");
-      const instanceId = ProviderInstanceId.make("codex");
+      const instanceId = ProviderInstanceId.make("codex-local");
       const thread: OrchestrationV2AppThread = {
         id: threadId,
         projectId: ProjectId.make("project:completion-reads"),
@@ -790,7 +790,7 @@ it.effect(
     Effect.gen(function* () {
       const store = yield* ProjectionStore.ProjectionStoreV2;
       const now = yield* DateTime.now;
-      const instanceId = ProviderInstanceId.make("codex");
+      const instanceId = ProviderInstanceId.make("codex-local");
       const seed = Effect.fn(function* (name: string) {
         const threadId = ThreadId.make(`thread:${name}`);
         const runId = RunId.make(`run:${name}`);

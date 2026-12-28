@@ -55,14 +55,14 @@ const state = vi.hoisted(() => ({
   thread: {
     environmentId: "secondary",
     id: "thread",
-    modelSelection: { instanceId: "codex", model: "gpt-5.4" },
+    modelSelection: { instanceId: "codex-local", model: "gpt-5.4" },
     runtimeMode: "full-access",
     interactionMode: "default",
     session: null,
   },
   config: {
     shellThreadFamilies: false,
-    providers: [{ instanceId: "codex", driver: "codex", models: [] }],
+    providers: [{ instanceId: "codex-local", driver: "codex", models: [] }],
     environment: { capabilities: {} },
   },
 }));
@@ -297,7 +297,7 @@ describe("queued PR checkout", () => {
   const queuedPullRequest = () =>
     message({
       threadId: ThreadId.make("new-pr-thread"),
-      modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
+      modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.4" },
       creation: {
         projectId: ProjectId.make("project"),
         projectCwd: "/repo",
@@ -449,7 +449,7 @@ describe("queued task launches", () => {
     message({
       threadId: ThreadId.make("new-thread"),
       text: "My dictated idea",
-      modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
+      modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.4" },
       creation: {
         projectId: ProjectId.make("project"),
         projectCwd: "/repo",

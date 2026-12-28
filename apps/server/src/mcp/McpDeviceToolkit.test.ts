@@ -34,7 +34,7 @@ import * as McpToolAccessTestkit from "./McpToolAccess.testkit.ts";
 
 const EPOCH = DateTime.makeUnsafe("2026-01-01T00:00:00.000Z");
 const projectId = ProjectId.make("project:device-test");
-const codexInstanceId = ProviderInstanceId.make("codex");
+const codexInstanceId = ProviderInstanceId.make("codex-local");
 const codexDriver = ProviderDriverKind.make("codex");
 
 const environmentId = EnvironmentId.make("environment-device-test");
@@ -45,7 +45,7 @@ const invocation = (capabilities: ReadonlyArray<McpInvocationContext.McpCapabili
   thread: {
     threadId,
     providerSessionId: "provider-session-device-test",
-    providerInstanceId: ProviderInstanceId.make("codex"),
+    providerInstanceId: ProviderInstanceId.make("codex-local"),
   },
   client: undefined,
   capabilities: new Set(capabilities),

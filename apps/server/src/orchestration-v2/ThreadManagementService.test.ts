@@ -82,7 +82,7 @@ import { runOutcome } from "./RestartBackgroundNote.ts";
 import * as ThreadManagementService from "./ThreadManagementService.ts";
 
 const driver = ProviderDriverKind.make("codex");
-const codexInstanceId = ProviderInstanceId.make("codex");
+const codexInstanceId = ProviderInstanceId.make("codex-local");
 const modelSelection = { instanceId: codexInstanceId, model: "gpt-5.4" };
 
 const makeStubAdapter = (

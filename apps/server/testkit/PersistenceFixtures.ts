@@ -24,7 +24,7 @@ import * as DateTime from "effect/DateTime";
 
 import { CodexProviderCapabilities } from "../src/orchestration-v2/Adapters/CodexAdapterSupport.ts";
 
-export const TEST_PROVIDER_INSTANCE_ID = ProviderInstanceId.make("codex");
+export const TEST_PROVIDER_INSTANCE_ID = ProviderInstanceId.make("codex-local");
 export const TEST_PROVIDER_DRIVER = ProviderDriverKind.make("codex");
 export const TEST_MODEL_SELECTION = {
   instanceId: TEST_PROVIDER_INSTANCE_ID,

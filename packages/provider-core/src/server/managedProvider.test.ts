@@ -46,7 +46,7 @@ const maintenanceCapabilities = {
 } as const;
 
 const initialSnapshot: ServerProvider = {
-  instanceId: ProviderInstanceId.make("codex"),
+  instanceId: ProviderInstanceId.make("codex-local"),
   driver: ProviderDriverKind.make("codex"),
   enabled: true,
   installed: true,
@@ -61,7 +61,7 @@ const initialSnapshot: ServerProvider = {
 };
 
 const refreshedSnapshot: ServerProvider = {
-  instanceId: ProviderInstanceId.make("codex"),
+  instanceId: ProviderInstanceId.make("codex-local"),
   driver: ProviderDriverKind.make("codex"),
   enabled: true,
   installed: true,

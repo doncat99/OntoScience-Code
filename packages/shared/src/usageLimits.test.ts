@@ -37,7 +37,7 @@ const window = {
 
 function provider(overrides: Partial<ServerProvider>): ServerProvider {
   return {
-    instanceId: ProviderInstanceId.make("codex"),
+    instanceId: ProviderInstanceId.make("codex-local"),
     driver: ProviderDriverKind.make("codex"),
     enabled: true,
     installed: true,
@@ -53,7 +53,7 @@ function provider(overrides: Partial<ServerProvider>): ServerProvider {
 }
 
 describe("new thread model fallback", () => {
-  const selection = { instanceId: ProviderInstanceId.make("codex"), model: "gpt-6.1-sol" };
+  const selection = { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-6.1-sol" };
   const fallback = { instanceId: ProviderInstanceId.make("claude"), model: "claude-fable-5-1" };
   const limited = provider({
     usageLimits: {
@@ -462,7 +462,10 @@ describe("pools", () => {
     ]);
     const [account] = collectLimitAccounts(input);
     expect(account?.limits.resetCredits?.availableCount).toBe(2);
-    expect(account?.redeem).toEqual({ environmentId: "env-b", input: { instanceId: "codex" } });
+    expect(account?.redeem).toEqual({
+      environmentId: "env-b",
+      input: { instanceId: "codex-local" },
+    });
   });
 
   it("keeps one email in two workspaces apart while merging each workspace's duplicates", () => {

@@ -49,7 +49,7 @@ const KEYBINDINGS_EMPTY_EVENT = {
 } as const;
 
 const TEST_PROVIDER: ServerConfigType["providers"][number] = {
-  instanceId: ProviderInstanceId.make("codex"),
+  instanceId: ProviderInstanceId.make("codex-local"),
   driver: ProviderDriverKind.make("codex"),
   enabled: true,
   installed: true,
@@ -546,7 +546,9 @@ describe("Spec: RPC Session, Wire Protocol, and Server Config Stream", () => {
               type: "snapshot",
               config: {
                 settings: nextSettings,
-                providers: [{ instanceId: "codex", checkedAt: T1, usageLimits: { checkedAt: T1 } }],
+                providers: [
+                  { instanceId: "codex-local", checkedAt: T1, usageLimits: { checkedAt: T1 } },
+                ],
                 directEndpoints: [{ httpBaseUrl: "http://192.168.1.99:3773", kind: "lan" }],
               },
             });

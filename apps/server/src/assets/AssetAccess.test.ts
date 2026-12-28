@@ -140,7 +140,7 @@ const gitHubMediaDriver = (respond: (url: string) => Response) =>
     ]),
   );
 
-const codexInstanceId = ProviderInstanceId.make("codex");
+const codexInstanceId = ProviderInstanceId.make("codex-local");
 const stubCodexAdapter = {
   instanceId: codexInstanceId,
   driver: ProviderDriverKind.make("codex"),

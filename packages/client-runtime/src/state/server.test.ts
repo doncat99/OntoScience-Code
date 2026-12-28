@@ -313,8 +313,8 @@ describe("server state projection", () => {
   });
 
   it("merges fetched workspace snapshots only from servers that omit them", () => {
-    const claude = ProviderInstanceId.make("claudeAgent");
-    const codex = ProviderInstanceId.make("codex");
+    const claude = ProviderInstanceId.make("claude-local");
+    const codex = ProviderInstanceId.make("codex-local");
     const snapshot = (cwd: string, command: string) => ({
       cwd,
       checkedAt: "2026-10-25T00:00:00.000Z",

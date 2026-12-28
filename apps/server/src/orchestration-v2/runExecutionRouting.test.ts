@@ -34,7 +34,7 @@ type Event = ProviderAdapter.ProviderAdapterEvent;
 type WorkflowAgent = NonNullable<OrchestrationV2Subagent["workflow"]>["agents"][number];
 
 const driver = ProviderDriverKind.make("codex");
-const providerInstanceId = ProviderInstanceId.make("codex");
+const providerInstanceId = ProviderInstanceId.make("codex-local");
 const at = DateTime.makeUnsafe(0);
 
 const identityFor = (key: string, attempt = "1"): ProviderEventRouteIdentity => ({

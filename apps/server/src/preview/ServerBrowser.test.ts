@@ -408,7 +408,7 @@ const desktopConnections: Array<{
 const testThread = {
   threadId: ThreadId.make("browser-test-thread"),
   providerSessionId: "agent-a",
-  providerInstanceId: ProviderInstanceId.make("codex"),
+  providerInstanceId: ProviderInstanceId.make("codex-local"),
 };
 const scope = {
   environmentId: EnvironmentId.make("browser-test-environment"),

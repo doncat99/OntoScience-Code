@@ -29,7 +29,7 @@ export interface CapturedTurn {
 }
 
 const driver = ProviderDriverKind.make("codex");
-const instanceId = ProviderInstanceId.make("codex");
+const instanceId = ProviderInstanceId.make("codex-local");
 
 const unimplemented = (detail: string) =>
   Effect.fail(new ProviderAdapter.ProviderAdapterProtocolError({ driver, detail }));

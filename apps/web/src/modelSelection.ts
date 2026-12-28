@@ -47,7 +47,7 @@ import { MAX_CUSTOM_MODEL_LENGTH } from "@t3tools/client-runtime/custom-model-ed
 import { sortModelsForProviderInstance } from "@t3tools/client-runtime/model-ordering";
 import { resolveModelShortName } from "@t3tools/client-runtime/provider-clients";
 
-const DEFAULT_TEXT_GENERATION_INSTANCE_ID = ProviderInstanceId.make("codex");
+const DEFAULT_TEXT_GENERATION_INSTANCE_ID = ProviderInstanceId.make("codex-local");
 
 // Legacy per-driver buckets would leak custom-instance models into stock instances.
 export function readInstanceCustomModels(

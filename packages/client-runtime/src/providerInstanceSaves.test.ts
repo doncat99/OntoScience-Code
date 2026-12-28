@@ -16,7 +16,7 @@ import {
 describe("provider instance saves", () => {
   const driver = ProviderDriverKind.make("codex");
   const row = {
-    instanceId: "codex",
+    instanceId: "codex-local",
     driver,
     isDefault: true,
     explicitInstance: undefined,

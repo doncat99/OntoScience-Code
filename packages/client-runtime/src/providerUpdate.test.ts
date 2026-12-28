@@ -6,7 +6,7 @@ import { providerVersionRow } from "./providerPageText.ts";
 import { getProviderVersionAdvisoryPresentation } from "./providerUpdate.ts";
 
 const provider: ServerProvider = {
-  instanceId: ProviderInstanceId.make("codex"),
+  instanceId: ProviderInstanceId.make("codex-local"),
   driver: ProviderDriverKind.make("codex"),
   enabled: true,
   installed: true,

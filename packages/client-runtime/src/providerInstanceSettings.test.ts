@@ -1,3 +1,4 @@
+import { executionModeDisplayEntries } from "./state/providerInstanceDisplay.ts";
 import { AuthProvidersManageScope } from "@t3tools/contracts/auth";
 import { ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { ManagedPolicySummary } from "@t3tools/contracts/managedPolicy";
@@ -56,7 +57,7 @@ describe("buildProviderInstanceOverridePatch", () => {
 
 describe("project scoped enablement", () => {
   const driver = ProviderDriverKind.make("codex");
-  const instanceId = ProviderInstanceId.make("codex");
+  const instanceId = ProviderInstanceId.make("codex-local");
   const row = { instanceId, driver, explicitInstance: undefined, isDefault: true };
   const first = ProjectId.make("project-a");
   const second = ProjectId.make("project-a-worktree");
@@ -165,4 +166,24 @@ describe("managedInstanceLocks", () => {
     expect(locks && [...locks.environmentNames]).toEqual(["OPENAI_BASE_URL", "HTTPS_PROXY"]);
     expect(locks?.reason).toBe("Managed by Example Corp.");
   });
+});
+
+it("groups execution-mode presentation without merging identities or model catalogs", () => {
+  const entries = [
+    { instanceId: "codex-local", displayName: "Codex", models: ["local-only"] },
+    { instanceId: "codex-managed", displayName: "Managed", models: ["managed-only"] },
+    { instanceId: "claude-local", displayName: "Claude", models: ["local-claude"] },
+    { instanceId: "claude-managed", displayName: "Managed", models: ["managed-claude"] },
+  ];
+  expect(executionModeDisplayEntries(entries, { codex: true, claude: false })).toEqual([
+    { ...entries[1], displayName: "Codex" },
+    { ...entries[2], displayName: "Claude" },
+  ]);
+  expect(entries[0]?.instanceId).toBe("codex-local");
+  expect(entries[0]?.models).toEqual(["local-only"]);
+  expect(
+    executionModeDisplayEntries(entries, { codex: false, claude: true }).map(
+      (entry) => entry.instanceId,
+    ),
+  ).toEqual(["codex-local", "claude-managed"]);
 });

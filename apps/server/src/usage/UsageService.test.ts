@@ -169,11 +169,11 @@ const setup = Effect.gen(function* () {
     transcript: NodePath.join(transcriptDir, "session.jsonl"),
     settings: {
       providerInstances: {
-        [ProviderInstanceId.make("claudeAgent")]: {
+        [ProviderInstanceId.make("claude-local")]: {
           driver: ProviderDriverKind.make("claudeAgent"),
           config: { homePath: NodePath.join(home, "claude") },
         },
-        [ProviderInstanceId.make("codex")]: {
+        [ProviderInstanceId.make("codex-local")]: {
           driver: ProviderDriverKind.make("codex"),
           config: { homePath: NodePath.join(home, "codex") },
         },
@@ -430,7 +430,7 @@ const seedCodexHistory = (input: {
     const sql = yield* SqlClient.SqlClient;
     const { id } = input;
     const selection = {
-      instanceId: "codex",
+      instanceId: "codex-local",
       model: "gpt-6-astra",
       options: input.options ?? [{ id: "serviceTier", value: "priority" }],
     };
@@ -592,7 +592,7 @@ describe("UsageService", () => {
               }),
             );
           for (const [instanceId, outputTokens] of [
-            [ProviderInstanceId.make("codex"), 5],
+            [ProviderInstanceId.make("codex-local"), 5],
             [hiddenId, 13],
           ] as const) {
             yield* receipts.record({
@@ -637,7 +637,7 @@ describe("UsageService", () => {
           Effect.provide(CodexSampleUsage.layer),
         );
         const sample = {
-          instanceId: ProviderInstanceId.make("codex"),
+          instanceId: ProviderInstanceId.make("codex-local"),
           nativeThreadId: "sample-session",
           nativeTurnId: "sample-turn",
           model: "gpt-6-astra",
@@ -2009,7 +2009,7 @@ describe("UsageService", () => {
             settingsService.updateSettings({
               providerInstances: {
                 ...current.providerInstances,
-                [ProviderInstanceId.make("claudeAgent")]: instance,
+                [ProviderInstanceId.make("claude-local")]: instance,
               },
             }),
           );
@@ -2021,7 +2021,7 @@ describe("UsageService", () => {
         assert.isFalse(asked.sources.some((source) => source.fingerprint.provider === "claude"));
         assert.deepStrictEqual(asked.accessRequests, [
           {
-            instanceId: ProviderInstanceId.make("claudeAgent"),
+            instanceId: ProviderInstanceId.make("claude-local"),
             driver: ProviderDriverKind.make("claudeAgent"),
             provider: "claude",
             paths: [NodePath.join(home, "claude", "projects")],
@@ -2061,7 +2061,7 @@ describe("UsageService", () => {
         yield* settingsService.updateSettings({
           providerInstances: {
             ...current.providerInstances,
-            [ProviderInstanceId.make("claudeAgent")]: {
+            [ProviderInstanceId.make("claude-local")]: {
               driver: ProviderDriverKind.make("claudeAgent"),
               enabled: false,
             },
@@ -2075,26 +2075,30 @@ describe("UsageService", () => {
         const service = yield* UsageService.make;
         const unasked = yield* service.readSummary(WINDOW);
         assert.isTrue(
-          (unasked.accessRequests ?? []).some((request) => request.instanceId === "hostClaude"),
+          (unasked.accessRequests ?? []).some((request) => request.instanceId === "claude-managed"),
         );
         assert.isFalse(unasked.buckets.some((bucket) => bucket.provider === "claude"));
 
-        yield* settingsService.updateSettings({ managedUsageAccess: { hostClaude: "allowed" } });
+        yield* settingsService.updateSettings({
+          managedUsageAccess: { "claude-managed": "allowed" },
+        });
         const allowed = yield* service.readSummary(WINDOW);
         assert.strictEqual(totalOutputTokens(allowed), 5);
         assert.isFalse(
-          (allowed.accessRequests ?? []).some((request) => request.instanceId === "hostClaude"),
+          (allowed.accessRequests ?? []).some((request) => request.instanceId === "claude-managed"),
         );
 
-        yield* settingsService.updateSettings({ managedUsageAccess: { hostClaude: "denied" } });
+        yield* settingsService.updateSettings({
+          managedUsageAccess: { "claude-managed": "denied" },
+        });
         const denied = yield* service.readSummary(WINDOW);
         assert.isFalse(denied.buckets.some((bucket) => bucket.provider === "claude"));
         assert.isFalse(
-          (denied.accessRequests ?? []).some((request) => request.instanceId === "hostClaude"),
+          (denied.accessRequests ?? []).some((request) => request.instanceId === "claude-managed"),
         );
         assert.isUndefined(
           (yield* settingsService.getSettings).providerInstances[
-            ProviderInstanceId.make("hostClaude")
+            ProviderInstanceId.make("claude-managed")
           ]?.usageAccess,
         );
       }).pipe(
@@ -2132,21 +2136,21 @@ describe("UsageService", () => {
           const setInstances = (providerInstances: Record<string, ProviderInstanceConfig>) =>
             settingsService.updateSettings({ providerInstances });
           yield* setInstances({
-            [ProviderInstanceId.make("claudeAgent")]: claude,
-            [ProviderInstanceId.make("codex")]: disabledAllowed,
+            [ProviderInstanceId.make("claude-local")]: claude,
+            [ProviderInstanceId.make("codex-local")]: disabledAllowed,
           });
           const service = yield* UsageService.make;
           const asked = yield* service.readSummary(provisional);
           assert.deepStrictEqual(asked.buckets, []);
           assert.strictEqual(asked.pricing.status, "unavailable");
           assert.isTrue(
-            asked.accessRequests?.some((request) => request.instanceId === "claudeAgent"),
+            asked.accessRequests?.some((request) => request.instanceId === "claude-local"),
           );
           assert.strictEqual(coldFetches, 0);
 
           yield* setInstances({
-            [ProviderInstanceId.make("claudeAgent")]: { ...claude, usageAccess: "allowed" },
-            [ProviderInstanceId.make("codex")]: disabledAllowed,
+            [ProviderInstanceId.make("claude-local")]: { ...claude, usageAccess: "allowed" },
+            [ProviderInstanceId.make("codex-local")]: disabledAllowed,
           });
           const priced = yield* service.readSummary(provisional);
           assert.strictEqual(coldFetches, 1);
@@ -2198,21 +2202,21 @@ describe("UsageService", () => {
           const setInstances = (providerInstances: Record<string, ProviderInstanceConfig>) =>
             settingsService.updateSettings({ providerInstances });
           yield* setInstances({
-            [ProviderInstanceId.make("claudeAgent")]: claude,
-            [ProviderInstanceId.make("codex")]: disabledAllowed,
+            [ProviderInstanceId.make("claude-local")]: claude,
+            [ProviderInstanceId.make("codex-local")]: disabledAllowed,
           });
           const service = yield* UsageService.make;
           const asked = yield* service.readSummary(provisional);
           assert.deepStrictEqual(asked.buckets, []);
           assert.strictEqual(asked.pricing.status, "unavailable");
           assert.isTrue(
-            asked.accessRequests?.some((request) => request.instanceId === "claudeAgent"),
+            asked.accessRequests?.some((request) => request.instanceId === "claude-local"),
           );
           assert.strictEqual(coldFetches, 0);
 
           yield* setInstances({
-            [ProviderInstanceId.make("claudeAgent")]: { ...claude, usageAccess: "allowed" },
-            [ProviderInstanceId.make("codex")]: disabledAllowed,
+            [ProviderInstanceId.make("claude-local")]: { ...claude, usageAccess: "allowed" },
+            [ProviderInstanceId.make("codex-local")]: disabledAllowed,
           });
           const priced = yield* service.readSummary(provisional);
           assert.strictEqual(coldFetches, 1);
@@ -2275,7 +2279,7 @@ describe("UsageService", () => {
           yield* settingsService.updateSettings({
             providerInstances: {
               ...settings.providerInstances,
-              [ProviderInstanceId.make("claudeAgent")]: {
+              [ProviderInstanceId.make("claude-local")]: {
                 driver: ProviderDriverKind.make("claudeAgent"),
                 enabled: true,
                 usageAccess: "allowed",
@@ -2306,7 +2310,7 @@ describe("UsageService", () => {
                 ...settings,
                 providerInstances: {
                   ...settings.providerInstances,
-                  [ProviderInstanceId.make("claudeAgent")]: {
+                  [ProviderInstanceId.make("claude-local")]: {
                     driver: ProviderDriverKind.make("claudeAgent"),
                     config: { homePath: configured },
                     environment: [
@@ -3080,7 +3084,7 @@ describe("UsageService", () => {
             settings: {
               providerInstances: {
                 ...settings.providerInstances,
-                [ProviderInstanceId.make("claudeAgent")]: {
+                [ProviderInstanceId.make("claude-local")]: {
                   driver: ProviderDriverKind.make("claudeAgent"),
                   config: { homePath: alias },
                 },
@@ -3990,8 +3994,8 @@ describe("UsageService", () => {
           ...settings,
           providerInstances: {
             ...settings.providerInstances,
-            [ProviderInstanceId.make("claudeAgent")]: {
-              ...settings.providerInstances[ProviderInstanceId.make("claudeAgent")],
+            [ProviderInstanceId.make("claude-local")]: {
+              ...settings.providerInstances[ProviderInstanceId.make("claude-local")],
               environment: [
                 { name: "ANTHROPIC_API_KEY", value: secretToken, sensitive: true },
                 { name: "UNMARKED_SECRET_TOKEN", value: "unmarked-secret-token", sensitive: false },

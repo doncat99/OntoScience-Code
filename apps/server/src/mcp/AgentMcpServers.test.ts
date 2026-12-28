@@ -207,7 +207,7 @@ it.effect("reads each enabled provider instance's own home, not the default one"
         Layer.provideMerge(
           ServerSettings.ServerSettingsService.layerTest({
             providerInstances: {
-              [ProviderInstanceId.make("claudeAgent")]: {
+              [ProviderInstanceId.make("claude-local")]: {
                 driver: ProviderDriverKind.make("claudeAgent"),
                 enabled: false,
               },
@@ -215,7 +215,7 @@ it.effect("reads each enabled provider instance's own home, not the default one"
                 driver: ProviderDriverKind.make("claudeAgent"),
                 config: { homePath: "~/.claude_personal" },
               },
-              [ProviderInstanceId.make("codex")]: {
+              [ProviderInstanceId.make("codex-local")]: {
                 driver: ProviderDriverKind.make("codex"),
                 config: { homePath: "~/.codex-t3-native" },
               },
@@ -260,11 +260,11 @@ it.effect("reads CODEX_HOME's config for a shadow home with no home path, as Cod
         Layer.provideMerge(
           ServerSettings.ServerSettingsService.layerTest({
             providerInstances: {
-              [ProviderInstanceId.make("claudeAgent")]: {
+              [ProviderInstanceId.make("claude-local")]: {
                 driver: ProviderDriverKind.make("claudeAgent"),
                 enabled: false,
               },
-              [ProviderInstanceId.make("codex")]: {
+              [ProviderInstanceId.make("codex-local")]: {
                 driver: ProviderDriverKind.make("codex"),
                 config: { setupMode: "existing", shadowHomePath: "~/.codex-work" },
               },
@@ -307,18 +307,18 @@ it.effect("reads an instance turned off machine-wide but enabled for a project",
     const names = yield* serverNamesWith(
       () => ({
         providerInstances: {
-          [ProviderInstanceId.make("claudeAgent")]: {
+          [ProviderInstanceId.make("claude-local")]: {
             driver: ProviderDriverKind.make("claudeAgent"),
             enabled: false,
           },
-          [ProviderInstanceId.make("codex")]: {
+          [ProviderInstanceId.make("codex-local")]: {
             driver: ProviderDriverKind.make("codex"),
             enabled: false,
           },
         },
         projectSettingsOverrides: {
           [ProjectId.make("project-1")]: {
-            providerInstances: { [ProviderInstanceId.make("claudeAgent")]: { enabled: true } },
+            providerInstances: { [ProviderInstanceId.make("claude-local")]: { enabled: true } },
           },
         },
       }),
@@ -333,11 +333,11 @@ it.effect("reads managed Codex's own home, not an instance CODEX_HOME it overrid
     const names = yield* serverNamesWith(
       (home) => ({
         providerInstances: {
-          [ProviderInstanceId.make("claudeAgent")]: {
+          [ProviderInstanceId.make("claude-local")]: {
             driver: ProviderDriverKind.make("claudeAgent"),
             enabled: false,
           },
-          [ProviderInstanceId.make("codex")]: {
+          [ProviderInstanceId.make("codex-local")]: {
             driver: ProviderDriverKind.make("codex"),
             config: { setupMode: "managed" },
             environment: [{ name: "CODEX_HOME", value: `${home}/other`, sensitive: false }],
@@ -401,13 +401,13 @@ it.effect("expands ~/ in an instance CLAUDE_CONFIG_DIR as Claude's launch does",
     const names = yield* serverNamesWith(
       () => ({
         providerInstances: {
-          [ProviderInstanceId.make("claudeAgent")]: {
+          [ProviderInstanceId.make("claude-local")]: {
             driver: ProviderDriverKind.make("claudeAgent"),
             environment: [
               { name: "CLAUDE_CONFIG_DIR", value: "~/custom-claude", sensitive: false },
             ],
           },
-          [ProviderInstanceId.make("codex")]: {
+          [ProviderInstanceId.make("codex-local")]: {
             driver: ProviderDriverKind.make("codex"),
             enabled: false,
           },

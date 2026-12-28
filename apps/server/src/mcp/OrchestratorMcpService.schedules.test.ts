@@ -35,7 +35,7 @@ const fixture = Effect.gen(function* () {
     schedule: { type: "interval", everyMs: 60_000 },
     enabled: true,
     workspaceStrategy: { type: "root" },
-    modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "test" },
+    modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "test" },
     runtimeMode: "full-access",
     interactionMode: "default",
   });

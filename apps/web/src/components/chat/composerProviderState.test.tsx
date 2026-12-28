@@ -143,7 +143,7 @@ describe("getComposerReasoningStep", () => {
     { id: "high", label: "High" },
     { id: "persistent", label: "Persistent" },
   ];
-  const INSTANCE = ProviderInstanceId.make("codex");
+  const INSTANCE = ProviderInstanceId.make("codex-local");
 
   function step(input: Partial<Parameters<typeof getComposerReasoningStep>[0]>) {
     return getComposerReasoningStep({

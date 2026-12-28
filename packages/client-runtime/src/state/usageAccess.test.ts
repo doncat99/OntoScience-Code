@@ -63,7 +63,7 @@ describe("resolveUsageAccess", () => {
 });
 
 describe("unansweredUsageAccessRequests", () => {
-  const codex = ProviderInstanceId.make("codex");
+  const codex = ProviderInstanceId.make("codex-local");
   const custom = ProviderInstanceId.make("codex_work");
   const request = (instanceId: ProviderInstanceId) => ({
     instanceId,
@@ -99,11 +99,11 @@ describe("unansweredUsageAccessRequests", () => {
   });
 
   it("uses the independent grant for a managed provider", () => {
-    const managed = ProviderInstanceId.make("hostClaude");
+    const managed = ProviderInstanceId.make("claude-managed");
     const managedConfig = {
       settings: {
-        providerInstances: { hostClaude: { driver: "claudeAgent" } },
-        managedUsageAccess: { hostClaude: "allowed" },
+        providerInstances: { "claude-managed": { driver: "claudeAgent" } },
+        managedUsageAccess: { "claude-managed": "allowed" },
       },
       providers: [{ instanceId: managed, enabled: true }],
     } as unknown as ServerConfig;
@@ -122,10 +122,10 @@ describe("saveUsageAccess", () => {
     const first = EnvironmentId.make("first");
     const second = EnvironmentId.make("second");
     const prompts = [
-      [first, "hostDefault"],
-      [first, "hostClaude"],
+      [first, "codex-managed"],
+      [first, "claude-managed"],
       [first, "hostOntoScience"],
-      [second, "hostDefault"],
+      [second, "codex-managed"],
     ].map(([environmentId, instanceId]) => ({
       environmentId: EnvironmentId.make(environmentId!),
       environmentLabel: environmentId!,
@@ -137,8 +137,8 @@ describe("saveUsageAccess", () => {
         settings: {
           providerInstances: {},
           managedUsageAccess: {
-            hostDefault: "allowed",
-            hostClaude: "allowed",
+            "codex-managed": "allowed",
+            "claude-managed": "allowed",
             hostOntoScience: "allowed",
           },
         },
@@ -150,7 +150,7 @@ describe("saveUsageAccess", () => {
     expect(
       await saveUsageAccess(
         prompts,
-        (prompt) => prompt.instanceId === "hostClaude",
+        (prompt) => prompt.instanceId === "claude-managed",
         readConfig,
         mutate,
         updateManaged,
@@ -163,8 +163,8 @@ describe("saveUsageAccess", () => {
         input: {
           patch: {
             managedUsageAccess: {
-              hostDefault: "denied",
-              hostClaude: "allowed",
+              "codex-managed": "denied",
+              "claude-managed": "allowed",
               hostOntoScience: "denied",
             },
           },
@@ -175,8 +175,8 @@ describe("saveUsageAccess", () => {
         input: {
           patch: {
             managedUsageAccess: {
-              hostDefault: "denied",
-              hostClaude: "allowed",
+              "codex-managed": "denied",
+              "claude-managed": "allowed",
               hostOntoScience: "allowed",
             },
           },

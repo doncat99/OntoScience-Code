@@ -55,7 +55,7 @@ const webhookTaskInput = (overrides: Record<string, unknown> = {}) =>
     schedule: { type: "webhook" },
     projectId: "project-webhook",
     workspaceStrategy: { type: "root" },
-    modelSelection: { instanceId: "codex", model: "gpt-5.4" },
+    modelSelection: { instanceId: "codex-local", model: "gpt-5.4" },
     runtimeMode: "full-access",
     interactionMode: "default",
     ...overrides,

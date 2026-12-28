@@ -4062,7 +4062,7 @@ describe("live subagents after their parent turn settles", () => {
     subagentId: NodeId.make(id),
     origin,
     driver: ProviderDriverKind.make("codex"),
-    providerInstanceId: ProviderInstanceId.make("codex"),
+    providerInstanceId: ProviderInstanceId.make("codex-local"),
     childThreadId: origin === "app_owned" ? ThreadId.make(`${id}-thread`) : null,
     prompt: `Inspect ${id}`,
     result: null,

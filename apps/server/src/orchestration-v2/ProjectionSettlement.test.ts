@@ -45,7 +45,7 @@ const layerSql = ProjectionStore.layer.pipe(
 );
 const now = DateTime.makeUnsafe("2026-09-04T12:00:00Z");
 const old = DateTime.subtract(now, { days: 10 });
-const providerInstanceId = ProviderInstanceId.make("codex");
+const providerInstanceId = ProviderInstanceId.make("codex-local");
 const modelSelection = { instanceId: providerInstanceId, model: "test-model" };
 
 const createThread = Effect.fn(function* (

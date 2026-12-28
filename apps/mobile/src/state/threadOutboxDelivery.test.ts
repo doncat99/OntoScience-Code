@@ -413,7 +413,10 @@ describe("thread outbox recovery rollback", () => {
     Effect.gen(function* () {
       const message: QueuedThreadMessage = {
         ...queuedMessage({ messageId: "message-creation-restore", text: "new task text" }),
-        modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.6-sol" },
+        modelSelection: {
+          instanceId: ProviderInstanceId.make("codex-local"),
+          model: "gpt-5.6-sol",
+        },
         creation: {
           projectId: ProjectId.make("project-1"),
           workspaceMode: "local",

@@ -44,18 +44,18 @@ function provider(input: {
   };
 }
 
-it("keeps host-injected execution under one logical Codex or Claude picker entry", () => {
+it("keeps host-injected execution identifiable in the host picker", () => {
   const [hostedDefault] = deriveProviderInstanceEntries([
-    provider({ provider: ProviderDriverKind.make("codex"), instanceId: "hostDefault" }),
+    provider({ provider: ProviderDriverKind.make("codex"), instanceId: "codex-managed" }),
   ]);
   expect(hostedDefault).toBeDefined();
-  expect(hostedDefault?.instanceId).toBe(ProviderInstanceId.make("hostDefault"));
+  expect(hostedDefault?.instanceId).toBe(ProviderInstanceId.make("codex-managed"));
   expect(isProviderInstancePickerVisible(hostedDefault!)).toBe(false);
   expect(isProviderInstancePickerVisible(hostedDefault!, true)).toBe(true);
   const [hostedClaude] = deriveProviderInstanceEntries([
-    provider({ provider: ProviderDriverKind.make("claudeAgent"), instanceId: "hostClaude" }),
+    provider({ provider: ProviderDriverKind.make("claudeAgent"), instanceId: "claude-managed" }),
   ]);
-  expect(hostedClaude?.instanceId).toBe(ProviderInstanceId.make("hostClaude"));
+  expect(hostedClaude?.instanceId).toBe(ProviderInstanceId.make("claude-managed"));
   expect(isProviderInstancePickerVisible(hostedClaude!)).toBe(false);
   expect(isProviderInstancePickerVisible(hostedClaude!, true)).toBe(true);
   const [hostedOntoScience] = deriveProviderInstanceEntries([
@@ -69,32 +69,32 @@ it("keeps a disabled hosted source unavailable in its own logical provider", () 
   const entries = deriveProviderInstanceEntries([
     provider({
       provider: ProviderDriverKind.make("codex"),
-      instanceId: "hostDefault",
+      instanceId: "codex-managed",
       models: [model("available-model")],
     }),
     provider({
       provider: ProviderDriverKind.make("claudeAgent"),
-      instanceId: "hostClaude",
+      instanceId: "claude-managed",
       enabled: false,
       models: [model("unavailable-model")],
     }),
   ]);
   expect(entries).toHaveLength(2);
   expect(entries[0]?.models.map((entry) => entry.slug)).toEqual(["available-model"]);
-  expect(entries[1]).toMatchObject({ displayName: "Claude", enabled: false });
+  expect(entries[1]).toMatchObject({ enabled: false });
 });
 
 it("keeps OntoScience separate from Codex and Claude model groups", () => {
   const entries = deriveProviderInstanceEntries([
     provider({
       provider: ProviderDriverKind.make("codex"),
-      instanceId: "hostDefault",
+      instanceId: "codex-managed",
       displayName: "Default",
       models: [model("responses-model")],
     }),
     provider({
       provider: ProviderDriverKind.make("claudeAgent"),
-      instanceId: "hostClaude",
+      instanceId: "claude-managed",
       displayName: "OntoScience",
       models: [model("tool-use-model")],
     }),
@@ -104,16 +104,22 @@ it("keeps OntoScience separate from Codex and Claude model groups", () => {
       displayName: "OntoScience",
       models: [model("builtin-model")],
     }),
-    provider({ provider: ProviderDriverKind.make("codex"), instanceId: "codex" }),
-    provider({ provider: ProviderDriverKind.make("claudeAgent"), instanceId: "claudeAgent" }),
+    provider({ provider: ProviderDriverKind.make("codex"), instanceId: "codex-local" }),
+    provider({ provider: ProviderDriverKind.make("claudeAgent"), instanceId: "claude-local" }),
   ]);
 
   expect(entries.map((entry) => entry.instanceId)).toEqual([
-    ProviderInstanceId.make("hostDefault"),
-    ProviderInstanceId.make("hostClaude"),
+    ProviderInstanceId.make("codex-managed"),
+    ProviderInstanceId.make("claude-managed"),
     ProviderInstanceId.make("hostOntoScience"),
+    ProviderInstanceId.make("codex-local"),
+    ProviderInstanceId.make("claude-local"),
   ]);
-  expect(entries.map((entry) => entry.displayName)).toEqual(["Codex", "Claude", "OntoScience"]);
+  expect(entries.slice(0, 3).map((entry) => entry.displayName)).toEqual([
+    "Default",
+    "OntoScience",
+    "OntoScience",
+  ]);
   expect(entries[0]?.models.map((entry) => entry.slug)).toEqual(["responses-model"]);
   expect(entries[1]?.models.map((entry) => entry.slug)).toEqual(["tool-use-model"]);
   expect(entries[2]?.models.map((entry) => entry.slug)).toEqual(["builtin-model"]);
@@ -123,7 +129,7 @@ it("preserves custom instance identity and its models when no hosted source is a
   const entries = deriveProviderInstanceEntries([
     provider({
       provider: ProviderDriverKind.make("codex"),
-      instanceId: "codex",
+      instanceId: "codex-local",
       models: [model("codex-work")],
     }),
     provider({
@@ -133,7 +139,7 @@ it("preserves custom instance identity and its models when no hosted source is a
     }),
     provider({
       provider: ProviderDriverKind.make("claudeAgent"),
-      instanceId: "claudeAgent",
+      instanceId: "claude-local",
       models: [model("claude-work")],
     }),
     provider({
@@ -144,9 +150,9 @@ it("preserves custom instance identity and its models when no hosted source is a
   ]);
 
   expect(entries.map((entry) => entry.instanceId)).toEqual([
-    ProviderInstanceId.make("codex"),
+    ProviderInstanceId.make("codex-local"),
     ProviderInstanceId.make("codexPersonal"),
-    ProviderInstanceId.make("claudeAgent"),
+    ProviderInstanceId.make("claude-local"),
     ProviderInstanceId.make("claudePersonal"),
   ]);
   expect(entries.map((entry) => entry.models.map((item) => item.slug))).toEqual([
@@ -158,63 +164,70 @@ it("preserves custom instance identity and its models when no hosted source is a
 });
 
 it.each([{ slugs: [] }, { slugs: ["managed-model"] }])(
-  "keeps managed Claude selected even when native Claude is ready: %j",
+  "keeps both Claude execution identities and catalogs: %j",
   ({ slugs }) => {
     const models = slugs.map((slug) => model(slug));
     const entries = deriveProviderInstanceEntries([
       provider({
         provider: ProviderDriverKind.make("claudeAgent"),
-        instanceId: "claudeAgent",
+        instanceId: "claude-local",
         models: [model("local-model")],
       }),
       provider({
         provider: ProviderDriverKind.make("claudeAgent"),
-        instanceId: "hostClaude",
+        instanceId: "claude-managed",
         models,
       }),
     ]);
-    expect(entries).toHaveLength(1);
-    expect(entries[0]?.instanceId).toBe(ProviderInstanceId.make("hostClaude"));
-    expect(entries[0]?.snapshot.instanceId).toBe(ProviderInstanceId.make("hostClaude"));
-    expect(entries[0]?.models).toEqual(models);
+    expect(entries).toHaveLength(2);
+    expect(entries[0]?.instanceId).toBe(ProviderInstanceId.make("claude-local"));
+    expect(entries[0]?.models.map((item) => item.slug)).toEqual(["local-model"]);
+    expect(entries[1]?.instanceId).toBe(ProviderInstanceId.make("claude-managed"));
+    expect(entries[1]?.snapshot.instanceId).toBe(ProviderInstanceId.make("claude-managed"));
+    expect(entries[1]?.models).toEqual(models);
   },
 );
 
-it("uses local authentication and models when the managed source is disabled", () => {
+it("does not substitute local authentication when the managed source is disabled", () => {
   const entries = deriveProviderInstanceEntries([
     provider({
       provider: ProviderDriverKind.make("claudeAgent"),
-      instanceId: "hostClaude",
+      instanceId: "claude-managed",
       enabled: false,
       models: [model("managed-model")],
     }),
     provider({
       provider: ProviderDriverKind.make("claudeAgent"),
-      instanceId: "claudeAgent",
+      instanceId: "claude-local",
       models: [model("local-model")],
     }),
   ]);
-  expect(entries[0]?.instanceId).toBe(ProviderInstanceId.make("claudeAgent"));
-  expect(entries[0]?.models.map((item) => item.slug)).toEqual(["local-model"]);
+  expect(entries).toHaveLength(2);
+  expect(entries[0]).toMatchObject({ instanceId: "claude-managed", enabled: false });
+  expect(entries[0]?.models.map((item) => item.slug)).toEqual(["managed-model"]);
+  expect(entries[1]?.instanceId).toBe(ProviderInstanceId.make("claude-local"));
+  expect(entries[1]?.models.map((item) => item.slug)).toEqual(["local-model"]);
 });
 
 it("keeps a failed managed source visible without changing credential sources", () => {
   const entries = deriveProviderInstanceEntries([
     provider({
       provider: ProviderDriverKind.make("claudeAgent"),
-      instanceId: "claudeAgent",
+      instanceId: "claude-local",
       models: [model("local-model")],
     }),
     provider({
       provider: ProviderDriverKind.make("claudeAgent"),
-      instanceId: "hostClaude",
+      instanceId: "claude-managed",
       status: "error",
       models: [],
     }),
   ]);
-  expect(entries[0]?.instanceId).toBe(ProviderInstanceId.make("hostClaude"));
-  expect(entries[0]?.status).toBe("error");
-  expect(entries[0]?.models).toEqual([]);
+  expect(entries).toHaveLength(2);
+  expect(entries[0]?.models.map((item) => item.slug)).toEqual(["local-model"]);
+  expect(entries[1]?.instanceId).toBe(ProviderInstanceId.make("claude-managed"));
+  expect(entries[1]?.status).toBe("error");
+  expect(entries[1]?.models).toEqual([]);
 });
 
 const model = (slug: string, isCustom = false, isDefault = false) => ({
@@ -230,7 +243,7 @@ describe("isProviderInstancePickerReady", () => {
     const [entry] = deriveProviderInstanceEntries([
       provider({
         provider: ProviderDriverKind.make("codex"),
-        instanceId: "codex",
+        instanceId: "codex-local",
         enabled: false,
       }),
     ]);
@@ -269,7 +282,7 @@ describe("isProviderInstancePickerReady", () => {
       {
         ...provider({
           provider: ProviderDriverKind.make("codex"),
-          instanceId: "codex",
+          instanceId: "codex-local",
           status: "warning",
           models: [model("gpt-5.5", false, true), model("gpt-5.4")],
         }),
@@ -287,7 +300,7 @@ describe("isProviderInstancePickerReady", () => {
   it("offers a failed provider's models only while the server marks them retained", () => {
     const failed = provider({
       provider: ProviderDriverKind.make("codex"),
-      instanceId: "codex",
+      instanceId: "codex-local",
       status: "error",
       models: [model("gpt-5.5", false, true)],
     });
@@ -303,13 +316,13 @@ describe("isProviderInstancePickerReady", () => {
 describe("applyProviderInstanceSettings", () => {
   it("uses settings when a streamed snapshot still reports a disabled default as enabled", () => {
     const entries = deriveProviderInstanceEntries([
-      provider({ provider: ProviderDriverKind.make("codex"), instanceId: "codex" }),
+      provider({ provider: ProviderDriverKind.make("codex"), instanceId: "codex-local" }),
     ]);
     const [entry] = applyProviderInstanceSettings(
       entries,
       {
         providerInstances: {
-          [ProviderInstanceId.make("codex")]: {
+          [ProviderInstanceId.make("codex-local")]: {
             driver: ProviderDriverKind.make("codex"),
             enabled: false,
           },
@@ -325,8 +338,8 @@ describe("applyProviderInstanceSettings", () => {
 
 describe("resolveSelectableProviderInstance", () => {
   it("falls back to the first enabled and available instance", () => {
-    const disabled = ProviderInstanceId.make("codex");
-    const fallback = ProviderInstanceId.make("claudeAgent");
+    const disabled = ProviderInstanceId.make("codex-local");
+    const fallback = ProviderInstanceId.make("claude-local");
     const providers = [
       provider({
         provider: ProviderDriverKind.make("codex"),
@@ -340,8 +353,8 @@ describe("resolveSelectableProviderInstance", () => {
   });
 
   it("prefers a ready instance over an enabled one whose driver cannot start", () => {
-    const notInstalled = ProviderInstanceId.make("codex");
-    const ready = ProviderInstanceId.make("claudeAgent");
+    const notInstalled = ProviderInstanceId.make("codex-local");
+    const ready = ProviderInstanceId.make("claude-local");
     const providers = [
       provider({
         provider: ProviderDriverKind.make("codex"),
@@ -355,14 +368,14 @@ describe("resolveSelectableProviderInstance", () => {
   });
 
   it("keeps a requested instance even when its probe errored", () => {
-    const requested = ProviderInstanceId.make("codex");
+    const requested = ProviderInstanceId.make("codex-local");
     const providers = [
       provider({
         provider: ProviderDriverKind.make("codex"),
         instanceId: requested,
         status: "error",
       }),
-      provider({ provider: ProviderDriverKind.make("claudeAgent"), instanceId: "claudeAgent" }),
+      provider({ provider: ProviderDriverKind.make("claudeAgent"), instanceId: "claude-local" }),
     ];
 
     expect(resolveSelectableProviderInstance(providers, requested)).toBe(requested);
@@ -370,7 +383,7 @@ describe("resolveSelectableProviderInstance", () => {
 
   // regression: #4117 users without Codex got a broken default provider
   it("does not invent an errored instance as a new-user default", () => {
-    const notInstalled = ProviderInstanceId.make("codex");
+    const notInstalled = ProviderInstanceId.make("codex-local");
     const providers = [
       provider({
         provider: ProviderDriverKind.make("codex"),
@@ -388,7 +401,7 @@ describe("getDefaultProviderInstanceModel", () => {
     const providers = [
       provider({
         provider: ProviderDriverKind.make("claudeAgent"),
-        instanceId: "claudeAgent",
+        instanceId: "claude-local",
         models: [model("openai/gpt-5.5", true), model("claude-opus-4-8")],
       }),
       provider({
@@ -398,23 +411,23 @@ describe("getDefaultProviderInstanceModel", () => {
       }),
     ];
 
-    expect(getDefaultProviderInstanceModel(providers, ProviderInstanceId.make("claudeAgent"))).toBe(
-      "claude-opus-4-8",
-    );
+    expect(
+      getDefaultProviderInstanceModel(providers, ProviderInstanceId.make("claude-local")),
+    ).toBe("claude-opus-4-8");
   });
 
   it("honors the instance's declared default before model-list order", () => {
     const providers = [
       provider({
         provider: ProviderDriverKind.make("claudeAgent"),
-        instanceId: "claudeAgent",
+        instanceId: "claude-local",
         models: [model("claude-sonnet-5"), model("claude-opus-4-8", false, true)],
       }),
     ];
 
-    expect(getDefaultProviderInstanceModel(providers, ProviderInstanceId.make("claudeAgent"))).toBe(
-      "claude-opus-4-8",
-    );
+    expect(
+      getDefaultProviderInstanceModel(providers, ProviderInstanceId.make("claude-local")),
+    ).toBe("claude-opus-4-8");
   });
 });
 
@@ -442,12 +455,12 @@ describe("resolveDefaultProviderModelSelection", () => {
     const providers = [
       provider({
         provider: ProviderDriverKind.make("claudeAgent"),
-        instanceId: "claudeAgent",
+        instanceId: "claude-local",
         models: [model("claude-opus-4-8")],
       }),
     ];
     const stored = {
-      instanceId: ProviderInstanceId.make("claudeAgent"),
+      instanceId: ProviderInstanceId.make("claude-local"),
       model: "custom-model",
       options: [{ id: "effort", value: "high" }],
     };
@@ -459,13 +472,13 @@ describe("resolveDefaultProviderModelSelection", () => {
     const providers = [
       provider({
         provider: ProviderDriverKind.make("codex"),
-        instanceId: "codex",
+        instanceId: "codex-local",
         status: "warning",
         models: [model("gpt-5.6")],
       }),
       provider({
         provider: ProviderDriverKind.make("claudeAgent"),
-        instanceId: "claudeAgent",
+        instanceId: "claude-local",
         models: [model("claude-opus-4-8", false, true)],
       }),
     ];
@@ -475,7 +488,7 @@ describe("resolveDefaultProviderModelSelection", () => {
         instanceId: ProviderInstanceId.make("removed-provider"),
         model: "stale-model",
       }),
-    ).toEqual({ instanceId: "claudeAgent", model: "claude-opus-4-8" });
+    ).toEqual({ instanceId: "claude-local", model: "claude-opus-4-8" });
   });
 
   it("returns no selection for empty, disabled, unavailable, or error-only profiles", () => {
@@ -485,7 +498,7 @@ describe("resolveDefaultProviderModelSelection", () => {
         [
           provider({
             provider: ProviderDriverKind.make("codex"),
-            instanceId: "codex",
+            instanceId: "codex-local",
             enabled: false,
           }),
         ],
@@ -497,7 +510,7 @@ describe("resolveDefaultProviderModelSelection", () => {
         [
           provider({
             provider: ProviderDriverKind.make("codex"),
-            instanceId: "codex",
+            instanceId: "codex-local",
             availability: "unavailable",
           }),
         ],
@@ -509,7 +522,7 @@ describe("resolveDefaultProviderModelSelection", () => {
         [
           provider({
             provider: ProviderDriverKind.make("codex"),
-            instanceId: "codex",
+            instanceId: "codex-local",
             status: "error",
           }),
         ],

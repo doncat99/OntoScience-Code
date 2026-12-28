@@ -744,7 +744,7 @@ it.effect("thread cleanup notifies subscribers and a finishing run cannot recrea
         projectId,
         threadId,
         workspaceStrategy: { type: "root" },
-        modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
+        modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.4" },
         runtimeMode: "full-access",
         interactionMode: "default",
       });
@@ -779,7 +779,7 @@ it.effect("deleting the thread a run opened ends that run and keeps the task", (
     const projectId = ProjectId.make("project:test");
     const threadId = ThreadId.make("thread:opened-by-run");
     const modelSelection = {
-      instanceId: ProviderInstanceId.make("codex"),
+      instanceId: ProviderInstanceId.make("codex-local"),
       model: "gpt-5.4",
     } as const;
     const watchingRun = yield* Deferred.make<void>();
@@ -893,7 +893,7 @@ it.effect.each([
     const projectId = ProjectId.make("project:test");
     const threadId = ThreadId.make("thread:quota");
     const modelSelection = {
-      instanceId: ProviderInstanceId.make("codex"),
+      instanceId: ProviderInstanceId.make("codex-local"),
       model: "gpt-5.4",
     } as const;
     const capturedTurns = yield* Ref.make<ReadonlyArray<CapturedTurn>>([]);
@@ -1152,7 +1152,7 @@ it.effect("a one-time task is removed once its turn completes", () =>
         projectId,
         threadId,
         workspaceStrategy: { type: "root" },
-        modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
+        modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.4" },
         runtimeMode: "full-access",
         interactionMode: "default",
       });
@@ -1196,7 +1196,7 @@ it.effect("a declined steer reads as queued until its own run starts, however lo
     const projectId = ProjectId.make("project:test");
     const threadId = ThreadId.make("thread:coordinator");
     const modelSelection = {
-      instanceId: ProviderInstanceId.make("codex"),
+      instanceId: ProviderInstanceId.make("codex-local"),
       model: "gpt-5.4",
     } as const;
     const capturedTurns = yield* Ref.make<ReadonlyArray<CapturedTurn>>([]);
@@ -1409,7 +1409,7 @@ it.effect("a bound run follows its thread when promotion moves it mid-send", () 
         projectId: promoted,
         threadId,
         workspaceStrategy: { type: "root" },
-        modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
+        modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.4" },
         runtimeMode: "full-access",
         interactionMode: "default",
       };
@@ -1500,7 +1500,7 @@ it.effect("a fresh-session task launches one thread, then starts each later run 
         schedule: { type: "interval", everyMs: 60_000 },
         projectId,
         workspaceStrategy: { type: "root" },
-        modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
+        modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.4" },
         runtimeMode: "full-access",
         interactionMode: "default",
       } as const;
@@ -1565,7 +1565,7 @@ it.effect("a launch that fails because the project is gone records that reason",
         schedule: { type: "interval", everyMs: 60_000 },
         projectId: ProjectId.make("project:removed"),
         workspaceStrategy: { type: "root" },
-        modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
+        modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.4" },
         runtimeMode: "full-access",
         interactionMode: "default",
         threadMode: "new_thread",
@@ -1630,7 +1630,7 @@ it.effect.each([
           projectId,
           threadId: movedThreadId,
           workspaceStrategy: { type: "root" },
-          modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
+          modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.4" },
           runtimeMode: "full-access",
           interactionMode: "default",
         } as const;
@@ -1678,7 +1678,7 @@ it.effect("refuses saving an enabled task above the policy ceiling", () =>
           schedule: { type: "interval", everyMs: 60_000 },
           projectId,
           workspaceStrategy: { type: "root" },
-          modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
+          modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.4" },
           runtimeMode: "full-access",
           interactionMode: "default",
         });
@@ -1702,7 +1702,7 @@ it.effect("refuses saving an enabled task above the policy ceiling", () =>
         schedule: { type: "interval", everyMs: 60_000 },
         projectId,
         workspaceStrategy: { type: "root" },
-        modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
+        modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.4" },
         runtimeMode: "full-access",
         interactionMode: "default",
       } as const;
@@ -1750,7 +1750,7 @@ it.effect("checks a task's destination thread only when the destination changes"
           projectId: project,
           threadId,
           workspaceStrategy: { type: "root" },
-          modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
+          modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.4" },
           runtimeMode: "full-access",
           interactionMode: "default",
         });
@@ -1854,7 +1854,7 @@ it.effect("a task paused while the scheduler checks for a queued run does not st
         projectId,
         threadId,
         workspaceStrategy: { type: "root" },
-        modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
+        modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.4" },
         runtimeMode: "full-access",
         interactionMode: "default",
       });
@@ -1919,7 +1919,7 @@ it.effect(
           schedule: { type: "interval", everyMs: 60_000 },
           projectId: ProjectId.make("project:plain-folder"),
           workspaceStrategy: { type: "worktree", baseRef: "main", startFromOrigin: true },
-          modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
+          modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.4" },
           runtimeMode: "full-access",
           interactionMode: "default",
         });

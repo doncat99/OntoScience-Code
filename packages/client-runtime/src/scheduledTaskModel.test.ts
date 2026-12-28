@@ -7,8 +7,8 @@ import { DEFAULT_SERVER_SETTINGS } from "@t3tools/contracts/settings";
 
 import { scheduledTaskDefaultModel } from "./scheduledTaskModel.ts";
 
-const codex = ProviderInstanceId.make("codex");
-const claude = ProviderInstanceId.make("claudeAgent");
+const codex = ProviderInstanceId.make("codex-local");
+const claude = ProviderInstanceId.make("claude-local");
 const projectId = ProjectId.make("project");
 
 const provider = (instanceId: ProviderInstanceId, models: ReadonlyArray<object>, extra = {}) => ({

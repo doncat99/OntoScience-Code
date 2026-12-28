@@ -159,7 +159,7 @@ it("keeps a queued edit's model pick in its own draft", async () => {
 it("keeps a started thread's hidden model when its checked row is picked again", async () => {
   const { setModelSelection } = setup();
   setModelSelection.mockResolvedValue(AsyncResult.success(undefined));
-  const codex = ProviderInstanceId.make("codex");
+  const codex = ProviderInstanceId.make("codex-local");
   const sol = createModelSelection(codex, "gpt-6.1-sol", [{ id: "effort", value: "xhigh" }]);
   const thread = {
     environmentId,

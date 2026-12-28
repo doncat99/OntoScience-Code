@@ -191,7 +191,7 @@ describe("resolveThreadListStatus", () => {
         runtime: {
           status: "running",
           activeRunId: RunId.make("run-disconnected"),
-          providerInstanceId: ProviderInstanceId.make("codex"),
+          providerInstanceId: ProviderInstanceId.make("codex-local"),
           providerName: "Codex",
           lastError: null,
           updatedAt: NOW,
@@ -1256,7 +1256,7 @@ describe("Working section beta", () => {
   const running = {
     status: "running" as const,
     activeRunId: null,
-    providerInstanceId: ProviderInstanceId.make("codex"),
+    providerInstanceId: ProviderInstanceId.make("codex-local"),
     providerName: "Codex",
     lastError: null,
     updatedAt: NOW,
@@ -1521,7 +1521,7 @@ describe("thread multi-select state and bulk action planning", () => {
       runtime: {
         status: "running",
         activeRunId: RunId.make("run-active"),
-        providerInstanceId: ProviderInstanceId.make("codex"),
+        providerInstanceId: ProviderInstanceId.make("codex-local"),
         providerName: "Codex",
         lastError: null,
         updatedAt: NOW,

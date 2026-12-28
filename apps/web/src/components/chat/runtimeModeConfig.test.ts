@@ -17,7 +17,7 @@ describe("draftSupportedRuntimeModes", () => {
     instanceId: "muse",
     supportedRuntimeModes: ["approval-required", "full-access"],
   } as const;
-  const everyMode = { instanceId: "codex" };
+  const everyMode = { instanceId: "codex-local" };
   const providers = [supervisedOnly, noAuto, everyMode];
 
   it.each([
@@ -40,7 +40,7 @@ describe("draftSupportedRuntimeModes", () => {
 
 describe("draftRuntimeModeLimitsInstance", () => {
   const claude = { instanceId: "claude" };
-  const codex = { instanceId: "codex" };
+  const codex = { instanceId: "codex-local" };
 
   it.each([
     { label: "no multi-model selection", selections: null, expected: "active" },

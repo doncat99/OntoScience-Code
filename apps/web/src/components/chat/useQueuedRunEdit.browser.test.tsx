@@ -145,7 +145,10 @@ function projection(runs: ReadonlyArray<RunStatus>, messages: ReadonlyArray<unkn
     runtimeRequests: [],
     turnItems: [],
     thread: {
-      modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "current-model" },
+      modelSelection: {
+        instanceId: ProviderInstanceId.make("codex-local"),
+        model: "current-model",
+      },
     },
   } as unknown as ThreadStructure;
 }
@@ -274,7 +277,7 @@ async function beginChangedEdit(hook: { current: HookResult | null }) {
 }
 
 const savedContent = (prompt: string) => ({
-  modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
+  modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.4" },
   prompt,
   images: [],
   files: [],
@@ -884,7 +887,7 @@ it.each([false, true])(
       ]),
     );
     await beginChangedEdit(hook);
-    const selection = { instanceId: ProviderInstanceId.make("codex"), model: "chosen-model" };
+    const selection = { instanceId: ProviderInstanceId.make("codex-local"), model: "chosen-model" };
     const target = requireHook(hook).draftTarget;
     expect(useComposerDraftStore.getState().getComposerDraft(target)?.activeProvider).toBeNull();
     if (pick)

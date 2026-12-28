@@ -26,7 +26,7 @@ import {
 const NOW = "2026-06-02T00:00:00.000Z";
 const [pinned, active, working, settledOpen, settledOther] = previewThreads({
   environmentId: EnvironmentId.make("environment-1"),
-  providerInstanceId: ProviderInstanceId.make("codex"),
+  providerInstanceId: ProviderInstanceId.make("codex-local"),
   now: Date.parse(NOW),
   random: null,
 }).map((sample) => ({ ...sample.thread, pinnedAt: null, settledOverride: null }));

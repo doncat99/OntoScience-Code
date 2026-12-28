@@ -113,7 +113,7 @@ const local: OrchestrationV2TurnItem[] = [
     subagentId: subagent.id,
     origin: "app_owned",
     driver: "codex",
-    providerInstanceId: "codex",
+    providerInstanceId: "codex-local",
     childThreadId: null,
     prompt: "do the task",
     result: "partial result",

@@ -27,7 +27,7 @@ import * as ProjectionStore from "./ProjectionStore.ts";
 import { encodeThreadSnapshotBody } from "./threadSnapshotBody.ts";
 import { projectThreadProjectionForWire } from "./WireProjection.ts";
 
-const provider = ProviderInstanceId.make("codex");
+const provider = ProviderInstanceId.make("codex-local");
 const modelSelection = { instanceId: provider, model: "gpt-5.4" };
 const PARENT = ThreadId.make("thread:snapshot-body:parent");
 const FORK = ThreadId.make("thread:snapshot-body:fork");

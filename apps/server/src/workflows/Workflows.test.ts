@@ -402,7 +402,7 @@ const fix = workflow(
       const landed = yield* agent("land", {
         brief: "Land it.",
         thread: written.thread,
-        ...(payload.reshape === true ? { model: { instanceId: "codex", model: "gpt" } } : {}),
+        ...(payload.reshape === true ? { model: { instanceId: "codex-local", model: "gpt" } } : {}),
       });
       return `${written.value.branch}: ${landed.value}`;
     }),

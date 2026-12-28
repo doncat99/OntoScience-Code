@@ -27,6 +27,26 @@ export function resolveProviderInstanceDisplayName(
   return trimmedSnapshotName || kindLabel;
 }
 
+/** Presentation only: each row retains its actual execution identity and catalog. */
+export function executionModeDisplayEntries<
+  T extends { readonly instanceId: string; readonly displayName: string },
+>(
+  entries: ReadonlyArray<T>,
+  modes: { readonly codex: boolean; readonly claude: boolean },
+): ReadonlyArray<T> {
+  return entries.flatMap((entry) => {
+    if (entry.instanceId === "codex-local" || entry.instanceId === "codex-managed")
+      return entry.instanceId === (modes.codex ? "codex-managed" : "codex-local")
+        ? [{ ...entry, displayName: "Codex" }]
+        : [];
+    if (entry.instanceId === "claude-local" || entry.instanceId === "claude-managed")
+      return entry.instanceId === (modes.claude ? "claude-managed" : "claude-local")
+        ? [{ ...entry, displayName: "Claude" }]
+        : [];
+    return [entry];
+  });
+}
+
 // Stripping punctuation from "#️⃣ Work" leaves marks that cannot supply an initial.
 const hasVisibleGlyph = (text: string) => /[^\p{M}\u200d]/u.test(text);
 

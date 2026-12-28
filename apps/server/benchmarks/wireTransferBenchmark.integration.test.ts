@@ -337,7 +337,7 @@ function makeRichMultiTurnThreadBatches(input: {
   readonly completedTurns: number;
   readonly leaveLastTurnRunning: boolean;
 }): ReadonlyArray<ReadonlyArray<OrchestrationV2DomainEvent>> {
-  const providerInstanceId = ProviderInstanceId.make("claudeAgent");
+  const providerInstanceId = ProviderInstanceId.make("claude-local");
   const modelSelection = {
     instanceId: providerInstanceId,
     model: "claude-sonnet-4-6",
@@ -1614,7 +1614,7 @@ const runModeBenchmark = Effect.fn("wireBench.runModeBenchmark")(function* (
 
       const liveRunId = RunId.make(`bench-live-run-${mode}`);
       const liveNodeId = NodeId.make(`bench-live-node-${mode}`);
-      const liveProviderInstanceId = ProviderInstanceId.make("codex");
+      const liveProviderInstanceId = ProviderInstanceId.make("codex-local");
       const liveProviderThreadId = ProviderThreadId.make(`bench-live-pt-${mode}`);
       const liveProviderTurnId = ProviderTurnId.make(`bench-live-pturn-${mode}`);
       const liveUserMsgId = MessageId.make(`bench-live-user-${mode}`);

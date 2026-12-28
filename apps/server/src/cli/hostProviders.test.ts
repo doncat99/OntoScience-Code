@@ -27,7 +27,7 @@ const provider = (id: string): ServerProvider => ({
 });
 
 it("retains native identities, order, models and readiness without exposing account details", () => {
-  const providers = [provider("codexWork"), provider("hostDefault"), provider("codexPersonal")];
+  const providers = [provider("codexWork"), provider("codex-managed"), provider("codexPersonal")];
   const result = projectHostProviders(providers);
   expect(result.map((value) => value.instanceId)).toEqual(
     providers.map((value) => value.instanceId),
@@ -90,7 +90,7 @@ it.live("keeps the RPC socket alive until the native provider snapshot is read",
       keybindingsConfigPath: "/fixture/keys.json",
       keybindings: [],
       issues: [],
-      providers: [provider("hostDefault"), provider("hostClaude")],
+      providers: [provider("codex-managed"), provider("claude-managed")],
       availableEditors: [],
       observability: {
         logsDirectoryPath: "/fixture/logs",
@@ -121,7 +121,10 @@ it.live("keeps the RPC socket alive until the native provider snapshot is read",
       }),
     );
     const actual = yield* readHostProviderSnapshot(`ws://127.0.0.1:${address.port}`);
-    expect(actual.providers.map((item) => item.instanceId)).toEqual(["hostDefault", "hostClaude"]);
+    expect(actual.providers.map((item) => item.instanceId)).toEqual([
+      "codex-managed",
+      "claude-managed",
+    ]);
     expect(methods).toEqual([WS_METHODS.serverRefreshProviders, WS_METHODS.serverGetConfig]);
   }).pipe(Effect.scoped),
 );

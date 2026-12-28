@@ -23,7 +23,7 @@ import { makeStoredShellSnapshotEncoder } from "./shellCacheEncoding.ts";
 const ENVIRONMENT_ID = EnvironmentId.make("environment-1");
 const PROJECT_ID = ProjectId.make("project-1");
 const THREAD_ID = ThreadId.make("thread-1");
-const PROVIDER_INSTANCE_ID = ProviderInstanceId.make("codex");
+const PROVIDER_INSTANCE_ID = ProviderInstanceId.make("codex-local");
 const NOW = DateTime.makeUnsafe("2026-07-29T12:00:00.000Z");
 const SHELL_SNAPSHOT: OrchestrationV2ShellSnapshot = {
   schemaVersion: 1,
@@ -140,7 +140,7 @@ describe("cooperative shell cache encoding", () => {
       expect(parsed.snapshot.threads[0]).not.toHaveProperty("unexpected");
       expect(parsed.snapshot.threads[0].branch).toBe("main");
       expect(parsed.snapshot.threads[0].modelSelection).toEqual({
-        instanceId: "codex",
+        instanceId: "codex-local",
         model: "gpt-5.4",
       });
       expect(parsed.snapshot.threads[0].activityRunStartedAt).toBe(DateTime.formatIso(NOW));

@@ -83,7 +83,7 @@ describe("provider models", () => {
   });
 
   it("shows a change until the settings that follow its reply, and takes back a failed one", () => {
-    const patch = hideModelsPatch(ProviderInstanceId.make("codex"), ["a"], true);
+    const patch = hideModelsPatch(ProviderInstanceId.make("codex-local"), ["a"], true);
     const settings = DEFAULT_SERVER_SETTINGS;
     const sent = [{ patch, saved: null }];
     expect(outstandingModelWrites(sent, settings)).toBe(sent);

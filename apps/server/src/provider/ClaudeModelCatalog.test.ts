@@ -107,7 +107,7 @@ describe("Claude model catalog", () => {
         },
       },
     });
-    const selection = { instanceId: ProviderInstanceId.make("claudeAgent"), model: "synthetic" };
+    const selection = { instanceId: ProviderInstanceId.make("claude-local"), model: "synthetic" };
     assert.equal(resolveClaudeCatalogContextWindowTokens(catalog, selection), 1_000_000);
     assert.equal(
       resolveClaudeCatalogContextWindowTokens(catalog, {
@@ -211,7 +211,7 @@ describe("Claude model catalog", () => {
     assert.strictEqual(normalizeClaudeCatalogEffort(catalog, "extreme", "synthetic"), "high");
     assert.strictEqual(
       resolveClaudeCatalogApiModelId(catalog, {
-        instanceId: ProviderInstanceId.make("claudeAgent"),
+        instanceId: ProviderInstanceId.make("claude-local"),
         model: "synthetic",
       }),
       "claude-synthetic-next[large]",
@@ -361,7 +361,7 @@ describe("Claude model catalog", () => {
     );
     assert.strictEqual(
       resolveClaudeCatalogApiModelId(catalog, {
-        instanceId: ProviderInstanceId.make("claudeAgent"),
+        instanceId: ProviderInstanceId.make("claude-local"),
         model: "claude-custom-tuned",
         options: [{ id: "effort", value: "brutal" }],
       }),
@@ -381,7 +381,7 @@ describe("Claude model catalog", () => {
       options?: ModelSelection["options"],
     ) =>
       resolveClaudeCatalogApiModelId(catalog, {
-        instanceId: ProviderInstanceId.make("claudeAgent"),
+        instanceId: ProviderInstanceId.make("claude-local"),
         model,
         ...(options ? { options } : {}),
       });

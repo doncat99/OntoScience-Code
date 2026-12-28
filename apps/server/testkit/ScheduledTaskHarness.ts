@@ -62,7 +62,7 @@ import * as ProviderReplayHarness from "./ProviderReplayHarness.ts";
 import { makeThread } from "./PersistenceFixtures.ts";
 
 const defaultCodexAdapter: ProviderAdapter.ProviderAdapter["Service"] = {
-  instanceId: ProviderInstanceId.make("codex"),
+  instanceId: ProviderInstanceId.make("codex-local"),
   driver: ProviderDriverKind.make("codex"),
   getCapabilities: () => Effect.succeed(CodexProviderCapabilities),
   planSelectionTransition: () => Effect.succeed({ type: "apply_on_next_turn" }),

@@ -56,7 +56,7 @@ import * as RpcSchema from "effect/rpc/RpcSchema";
 
 export const ENVIRONMENT_ID = EnvironmentId.make("environment-render");
 export const PROJECT_ID = ProjectId.make("project-render");
-const CODEX = ProviderInstanceId.make("codex");
+const CODEX = ProviderInstanceId.make("codex-local");
 const MODEL = { instanceId: CODEX, model: "gpt-5.4" };
 const AT = DateTime.makeUnsafe("2026-03-17T19:12:28.000Z");
 // After the last visit, so the wake is unseen.

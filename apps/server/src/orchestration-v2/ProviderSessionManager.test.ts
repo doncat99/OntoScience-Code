@@ -313,7 +313,7 @@ const emptyState: TestProviderRuntimeState = {
 };
 
 const modelSelection = {
-  instanceId: ProviderInstanceId.make("codex"),
+  instanceId: ProviderInstanceId.make("codex-local"),
   model: "gpt-5.4",
 } satisfies ModelSelection;
 const CODEX_DRIVER = ProviderDriverKind.make("codex");
@@ -509,7 +509,7 @@ const makeProviderAdapter = Effect.fnUntraced(function* (
     ),
   );
   return ProviderAdapter.ProviderAdapter.of({
-    instanceId: ProviderInstanceId.make("codex"),
+    instanceId: ProviderInstanceId.make("codex-local"),
     driver: CODEX_DRIVER,
     viewedIdlePolicy: codexViewedIdlePolicy,
     requiresInstallationWhileRunning: true,
@@ -562,7 +562,7 @@ const makeProviderAdapter = Effect.fnUntraced(function* (
 
         const archivedNativeThreadIds = new Set<string | null | undefined>();
         return {
-          instanceId: ProviderInstanceId.make("codex"),
+          instanceId: ProviderInstanceId.make("codex-local"),
           driver: CODEX_DRIVER,
           providerSessionId: input.providerSessionId,
           ...(options.normalizeThreadLoadModelSelection === undefined

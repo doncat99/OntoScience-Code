@@ -97,7 +97,7 @@ vi.mock("./threads.ts", () => ({
         ? Atom.make({})
         : threadId === "picked"
           ? Atom.make({ modelSelection: lastUsed })
-          : Atom.make({ modelSelection: { instanceId: "codex", model: "gpt-5" } }),
+          : Atom.make({ modelSelection: { instanceId: "codex-local", model: "gpt-5" } }),
   environmentProjects: {
     projectAtom: () =>
       Atom.make({ id: "project", title: "Project", workspaceRoot: "/repo", scripts: [] }),
@@ -122,7 +122,7 @@ import { appAtomRegistry } from "./registry.ts";
 import { addPullRequestContext } from "./reviewComments.ts";
 
 const lastUsed = {
-  instanceId: "claudeAgent",
+  instanceId: "claude-local",
   model: "fable",
   options: [{ id: "effort", value: "max" }],
 };
@@ -286,9 +286,9 @@ it("holds an incoming share until the sent draft is reset, and releases it when 
 });
 
 it("starts a new chat on the model and options the last one was sent with", async () => {
-  const provider = (instanceId: string, model: string) => ({
-    instanceId,
-    driver: instanceId,
+  const provider = (driver: string, model: string) => ({
+    instanceId: driver === "codex" ? "codex-local" : "claude-local",
+    driver,
     enabled: true,
     installed: true,
     auth: { status: "authenticated" },

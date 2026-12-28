@@ -455,7 +455,7 @@ describe("mobile composer drafts", () => {
     const environmentId = EnvironmentId.make("environment-1");
     const threadId = ThreadId.make("thread-1");
     const key = `${environmentId}:${threadId}`;
-    const pick = { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.5" };
+    const pick = { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.5" };
     setComposerDraftText(key, "keep this unsent follow-up");
     appendComposerDraftAttachments(
       key,
@@ -493,7 +493,7 @@ describe("mobile composer drafts", () => {
 
     h.update({
       modelSelection: {
-        instanceId: ProviderInstanceId.make("claudeAgent"),
+        instanceId: ProviderInstanceId.make("claude-local"),
         model: "claude-opus-5-5",
       },
     });
@@ -518,7 +518,7 @@ describe("mobile composer drafts", () => {
     const h = modelReconciliationHarness(environmentId, threadId);
     expect(getComposerDraftSnapshot(key)).toEqual(before);
     for (const modelSelection of [
-      { ...pick, instanceId: ProviderInstanceId.make("codex") },
+      { ...pick, instanceId: ProviderInstanceId.make("codex-local") },
       { ...pick, model: "gpt-5.4" },
       { ...pick, options: [{ id: "reasoningEffort", value: "high" }] },
       {
@@ -1110,6 +1110,40 @@ describe("mobile composer drafts", () => {
     expect(composerAttachmentCleanupMocks.remove).toHaveBeenCalledExactlyOnceWith(image.fileUri);
   });
 
+  it.each([false, true])(
+    "persists renamed execution identities before adopting drafts (write fails: %s)",
+    async (writeFails) => {
+      const original = {
+        schemaVersion: 1,
+        drafts: {
+          "environment-1:thread-1": {
+            ...DRAFT,
+            modelSelection: { instanceId: "codex", model: "sol" },
+          },
+        },
+        stickyModelSelection: { instanceId: "hostDefault", model: "sol" },
+      };
+      composerDraftFileMocks.setDocument(original);
+      resetComposerDraftsLoadState();
+      if (writeFails) {
+        composerDraftFileMocks.setWriteError(new Error("disk full"));
+        await expect(waitForComposerDraftsLoaded()).rejects.toMatchObject({ operation: "write" });
+        expect(JSON.parse(composerDraftFileMocks.getDocument())).toEqual(original);
+        expect(getComposerDraftSnapshot("environment-1:thread-1").modelSelection).toBeUndefined();
+      } else {
+        await waitForComposerDraftsLoaded();
+        expect(getComposerDraftSnapshot("environment-1:thread-1").modelSelection).toEqual({
+          instanceId: "codex-local",
+          model: "sol",
+        });
+        expect(JSON.parse(composerDraftFileMocks.getDocument())).toMatchObject({
+          drafts: { "environment-1:thread-1": { modelSelection: { instanceId: "codex-local" } } },
+          stickyModelSelection: { instanceId: "codex-managed" },
+        });
+      }
+    },
+  );
+
   it("retains offline image bytes and newer edits when an early upload finishes", async () => {
     const key = "environment-1:thread-1";
     const image = {
@@ -1557,7 +1591,7 @@ describe("mobile composer drafts", () => {
         "environment-1:thread-1": DRAFT,
       },
       stickyModelSelection: {
-        instanceId: "codex",
+        instanceId: "codex-local",
         model: "gpt-5.6-sol",
       },
     });
@@ -1584,7 +1618,7 @@ describe("mobile composer drafts", () => {
       attachments: [],
     });
     expect(written.stickyModelSelection).toEqual({
-      instanceId: "codex",
+      instanceId: "codex-local",
       model: "gpt-5.6-sol",
     });
   });
@@ -1720,7 +1754,7 @@ describe("mobile composer drafts", () => {
       attachments: [],
       importedShareIds: ["share-1"],
       modelSelection: {
-        instanceId: ProviderInstanceId.make("codex"),
+        instanceId: ProviderInstanceId.make("codex-local"),
         model: "gpt-5.4",
         options: [{ id: "reasoningEffort", value: "xhigh" }],
       },

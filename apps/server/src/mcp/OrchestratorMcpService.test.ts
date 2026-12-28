@@ -159,7 +159,7 @@ const makeSubagent = (
   origin: "app_owned",
   createdBy: "agent",
   driver: ProviderDriverKind.make("codex"),
-  providerInstanceId: ProviderInstanceId.make("codex"),
+  providerInstanceId: ProviderInstanceId.make("codex-local"),
   providerThreadId: null,
   childThreadId: null,
   nativeTaskRef: null,
@@ -181,8 +181,8 @@ const makeRun = (
   },
 ): OrchestrationV2Run => ({
   ordinal: 1,
-  providerInstanceId: ProviderInstanceId.make("codex"),
-  modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
+  providerInstanceId: ProviderInstanceId.make("codex-local"),
+  modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.4" },
   providerThreadId: null,
   userMessageId: MessageId.make(`message:${overrides.id}`),
   rootNodeId: null,
@@ -666,7 +666,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService", (it) => {
         thread: {
           threadId: parentThreadId,
           providerSessionId: "provider-session:mcp-ack",
-          providerInstanceId: ProviderInstanceId.make("codex"),
+          providerInstanceId: ProviderInstanceId.make("codex-local"),
         },
         client: undefined,
         capabilities: new Set(["orchestration"]),
@@ -810,7 +810,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService", (it) => {
         thread: {
           threadId: parentThreadId,
           providerSessionId: "provider-session:mcp-restart",
-          providerInstanceId: ProviderInstanceId.make("codex"),
+          providerInstanceId: ProviderInstanceId.make("codex-local"),
         },
         client: undefined,
         capabilities: new Set(["orchestration"]),
@@ -963,7 +963,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService", (it) => {
         thread: {
           threadId: parentThreadId,
           providerSessionId: "provider-session:mcp-report",
-          providerInstanceId: ProviderInstanceId.make("codex"),
+          providerInstanceId: ProviderInstanceId.make("codex-local"),
         },
         client: undefined,
         capabilities: new Set(["orchestration"]),
@@ -1102,7 +1102,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService", (it) => {
         thread: {
           threadId: parentThreadId,
           providerSessionId: "provider-session:mcp-next",
-          providerInstanceId: ProviderInstanceId.make("codex"),
+          providerInstanceId: ProviderInstanceId.make("codex-local"),
         },
         client: undefined,
         capabilities: new Set(["orchestration"]),
@@ -1247,7 +1247,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService", (it) => {
           thread: {
             threadId: parentThreadId,
             providerSessionId: "provider-session:mcp-orphan",
-            providerInstanceId: ProviderInstanceId.make("codex"),
+            providerInstanceId: ProviderInstanceId.make("codex-local"),
           },
           client: undefined,
           capabilities: new Set(["orchestration"]),
@@ -1336,7 +1336,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService", (it) => {
         thread: {
           threadId: parentThreadId,
           providerSessionId: "provider-session:mcp-cancel-dispose-failed",
-          providerInstanceId: ProviderInstanceId.make("codex"),
+          providerInstanceId: ProviderInstanceId.make("codex-local"),
         },
         client: undefined,
         capabilities: new Set(["orchestration"]),
@@ -1413,7 +1413,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService", (it) => {
         thread: {
           threadId: parentThreadId,
           providerSessionId: "provider-session:mcp-cancel-dispose-failed",
-          providerInstanceId: ProviderInstanceId.make("codex"),
+          providerInstanceId: ProviderInstanceId.make("codex-local"),
         },
         client: undefined,
         capabilities: new Set(["orchestration"]),
@@ -1538,7 +1538,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService", (it) => {
         thread: {
           threadId: parentThreadId,
           providerSessionId: "provider-session:mcp-cancel-grandchild",
-          providerInstanceId: ProviderInstanceId.make("codex"),
+          providerInstanceId: ProviderInstanceId.make("codex-local"),
         },
         client: undefined,
         capabilities: new Set(["orchestration"]),
@@ -1662,7 +1662,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
   const parentNodeId = NodeId.make("node:mcp-providers-root");
   const taskId = NodeId.make("node:mcp-providers-task");
   const projectId = ProjectId.make("project:mcp-providers");
-  const codexInstanceId = ProviderInstanceId.make("codex");
+  const codexInstanceId = ProviderInstanceId.make("codex-local");
   const antigravityInstanceId = ProviderInstanceId.make("antigravity");
 
   const scope: McpInvocationScope = {
@@ -2173,7 +2173,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
             model: "gpt-5.4",
           }),
           providerSnapshot({
-            instanceId: ProviderInstanceId.make("claudeAgent"),
+            instanceId: ProviderInstanceId.make("claude-local"),
             driver: ProviderDriverKind.make("claudeAgent"),
             model: "claude-sonnet-4-6",
           }),
@@ -2249,7 +2249,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
 
           for (const instanceId of [
             codexInstanceId,
-            ProviderInstanceId.make("claudeAgent"),
+            ProviderInstanceId.make("claude-local"),
             ProviderInstanceId.make("pi"),
             ProviderInstanceId.make("acpRegistry"),
             antigravityInstanceId,
@@ -2326,7 +2326,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
               adapterInstanceIds: [
                 codexInstanceId,
                 projectDisabledInstanceId,
-                ProviderInstanceId.make("claudeAgent"),
+                ProviderInstanceId.make("claude-local"),
                 ProviderInstanceId.make("pi"),
                 ProviderInstanceId.make("acpRegistry"),
                 antigravityInstanceId,
@@ -3875,7 +3875,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
       threadId: null,
       sendMode: "queue",
       workspaceStrategy: { type: "root" },
-      modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5" },
+      modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5" },
       runtimeMode: "approval-required",
       interactionMode: "default",
       createdBy: "agent",
@@ -4102,7 +4102,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
       threadId: null,
       sendMode: "queue",
       workspaceStrategy: { type: "root" },
-      modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5" },
+      modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5" },
       runtimeMode: "approval-required",
       interactionMode: "default",
       createdBy: "agent",
@@ -4231,7 +4231,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
     it.effect("uses the environment's default model when the project inherits it", () =>
       Effect.gen(function* () {
         const environmentDefault = {
-          instanceId: ProviderInstanceId.make("claudeAgent"),
+          instanceId: ProviderInstanceId.make("claude-local"),
           model: "claude-opus-5-5",
         };
         const inputs = yield* Ref.make<ReadonlyArray<ScheduledTaskUpsertInput>>([]);
@@ -4255,7 +4255,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService provider resolution", (it)
 
     it.effect("passes over a hidden environment default", () =>
       Effect.gen(function* () {
-        const instanceId = ProviderInstanceId.make("claudeAgent");
+        const instanceId = ProviderInstanceId.make("claude-local");
         const inputs = yield* Ref.make<ReadonlyArray<ScheduledTaskUpsertInput>>([]);
         const mcp = yield* OrchestratorMcpService.OrchestratorMcpService.pipe(
           Effect.provide(
@@ -4876,7 +4876,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService thread list", (it) => {
             kind: "subagent",
             description: "Review the diff",
             parentTaskId: "task-parent",
-            providerInstanceId: ProviderInstanceId.make("codex"),
+            providerInstanceId: ProviderInstanceId.make("codex-local"),
             childThreadId: ThreadId.make("thread:b-child"),
           },
           { taskId: "task-tests", kind: "command", awaited: true },
@@ -4978,7 +4978,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService thread list", (it) => {
           threadId: ThreadId.make(`thread:${id}`),
           projectId: ProjectId.make("project:workflow"),
           title,
-          modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
+          modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.4" },
           runtimeMode: "full-access",
           interactionMode: "default",
           branch: null,
@@ -5165,7 +5165,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService thread list", (it) => {
           threadId: ThreadId.make(`thread:many-finished-${index}`),
           projectId,
           title: `Thread ${index}`,
-          modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
+          modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.4" },
           runtimeMode: "full-access",
           interactionMode: "default",
           branch: null,
@@ -5335,7 +5335,7 @@ it.layer(layerMcpSupportBase)("OrchestratorMcpService thread list", (it) => {
 
 describe("OrchestratorMcpService thread stop", () => {
   const driver = ProviderDriverKind.make("codex");
-  const instanceId = ProviderInstanceId.make("codex");
+  const instanceId = ProviderInstanceId.make("codex-local");
   const modelSelection = { instanceId, model: "gpt-5.4" };
   const threadId = ThreadId.make("thread:mcp-stop");
   const client: McpInvocationScope = {
@@ -5762,7 +5762,7 @@ describe("OrchestratorMcpService thread stop", () => {
     () =>
       Effect.gen(function* () {
         const driver = ProviderDriverKind.make("codex");
-        const instanceId = ProviderInstanceId.make("codex");
+        const instanceId = ProviderInstanceId.make("codex-local");
         const modelSelection = { instanceId, model: "gpt-5.4" };
         const cwd = yield* checkpointWorkspace("task-cancel-and-list");
         const turns: Array<McpToolkitSupport.ScriptedStartedTurn> = [];

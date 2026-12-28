@@ -1,3 +1,4 @@
+import { executionModeDisplayEntries } from "@t3tools/client-runtime/state/provider-instance-display";
 import { T, useGT, useLocale, useMessages, plural, part } from "gt-react";
 import { useLegendListRef } from "~/hooks/useLegendListRef";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
@@ -99,6 +100,46 @@ type ModelPickerItem = {
   notice?: string;
   isUnavailable?: boolean | undefined;
 };
+
+function dedupeModelPickerSearchMatches(
+  models: ReadonlyArray<ModelPickerItem>,
+  input: {
+    activeInstanceId: ProviderInstanceId;
+    activeModelKey: string | null;
+    selectedModelKeys: ReadonlySet<string>;
+  },
+): ModelPickerItem[] {
+  const result: ModelPickerItem[] = [];
+  const indexByChannelModel = new Map<string, number>();
+  const preference = (model: ModelPickerItem) => {
+    const key = modelPickerModelKey(model.instanceId, model.slug);
+    if (key === input.activeModelKey) return 0;
+    if (input.selectedModelKeys.has(key)) return 1;
+    return model.instanceId === input.activeInstanceId ? 2 : 3;
+  };
+
+  for (const model of models) {
+    const channel = model.details?.channel;
+    if (!channel) {
+      result.push(model);
+      continue;
+    }
+
+    const channelModelKey = `${channel.bindingId}\u0000${channel.modelId}`;
+    const existingIndex = indexByChannelModel.get(channelModelKey);
+    if (existingIndex === undefined) {
+      indexByChannelModel.set(channelModelKey, result.length);
+      result.push(model);
+      continue;
+    }
+
+    if (preference(model) < preference(result[existingIndex]!)) {
+      result[existingIndex] = model;
+    }
+  }
+
+  return result;
+}
 
 export function resolveModelPickerSelectedModel(input: {
   driverKind: ProviderDriverKind | undefined;
@@ -705,8 +746,15 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
     return disabled;
   })();
   const sidebarInstanceEntries = (() => {
-    const enabledEntries = instanceEntries.filter((entry) =>
-      isProviderInstancePickerVisible(entry, readWorkbenchHost() !== undefined),
+    const host = readWorkbenchHost();
+    const candidates = host
+      ? executionModeDisplayEntries(instanceEntries, {
+          codex: host.isOntoScienceProviderForCodexEnabled?.() === true,
+          claude: host.isOntoScienceProviderForClaudeEnabled?.() === true,
+        })
+      : instanceEntries;
+    const enabledEntries = candidates.filter((entry) =>
+      isProviderInstancePickerVisible(entry, host !== undefined),
     );
     if (readWorkbenchHost()) {
       const hostOntoScienceIndex = enabledEntries.findIndex(
@@ -734,7 +782,11 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
   const instanceOrder = instanceEntries.map((entry) => entry.instanceId);
 
   const filteredModels = (() => {
-    let result = flatModels;
+    const visibleInstanceIds = new Set(sidebarInstanceEntries.map((entry) => entry.instanceId));
+    let result =
+      readWorkbenchHost() && (searchQuery.trim() || selectedInstanceId === "favorites")
+        ? flatModels.filter((model) => visibleInstanceIds.has(model.instanceId))
+        : flatModels;
 
     if (searchQuery.trim()) {
       const candidates =
@@ -748,7 +800,12 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
         providerDisplayName: model.details?.channel?.displayName ?? model.instanceDisplayName,
         isFavorite: favoritesSet.has(providerModelKey(model.instanceId, model.slug)),
       }));
-      return readWorkbenchHost() ? sortModelPickerAlphabetically(matches) : matches;
+      const uniqueMatches = dedupeModelPickerSearchMatches(matches, {
+        activeInstanceId: props.activeInstanceId,
+        activeModelKey,
+        selectedModelKeys: selectedModelKeySet,
+      });
+      return readWorkbenchHost() ? sortModelPickerAlphabetically(uniqueMatches) : uniqueMatches;
     }
 
     if (lockedProvider !== null) {
@@ -1313,8 +1370,8 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
                     ? gt`Searching project models...`
                     : readWorkbenchHost() &&
                         !isSearching &&
-                        (selectedInstanceId === "hostDefault" ||
-                          selectedInstanceId === "hostClaude")
+                        (selectedInstanceId === "codex-managed" ||
+                          selectedInstanceId === "claude-managed")
                       ? gt`No compatible Model Bank models. Check Model Bank and execution mode in Settings.`
                       : gt`No models found`
               }

@@ -77,7 +77,7 @@ function queuedCreation(environmentId: string): QueuedThreadMessage {
     commandId: CommandId.make(`command-${environmentId}`),
     text: "Test",
     attachments: [],
-    modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.6-sol" },
+    modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.6-sol" },
     creation: {
       projectId: ProjectId.make("project-1"),
       workspaceMode: "local",

@@ -182,7 +182,7 @@ it.effect(
       const thread = {
         threadId: ThreadId.make("thread:triage"),
         providerSessionId: "provider:triage",
-        providerInstanceId: ProviderInstanceId.make("codex"),
+        providerInstanceId: ProviderInstanceId.make("codex-local"),
       };
       const result = yield* Effect.gen(function* () {
         const server = yield* McpServer.McpServer;

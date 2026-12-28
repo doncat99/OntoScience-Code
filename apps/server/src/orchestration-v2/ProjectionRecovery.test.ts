@@ -71,7 +71,7 @@ const layerRecoveryTest = ProviderRuntimeRecovery.layer.pipe(
   Layer.provide(ServerSettings.layerTest()),
   Layer.provide(NodeCrypto.layerSecureRandom),
 );
-const providerInstanceId = ProviderInstanceId.make("codex");
+const providerInstanceId = ProviderInstanceId.make("codex-local");
 const modelSelection = { instanceId: providerInstanceId, model: "gpt-5.4" };
 const driver = ProviderDriverKind.make("codex");
 

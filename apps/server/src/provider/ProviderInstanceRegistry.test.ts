@@ -467,7 +467,7 @@ describe("ProviderInstanceRegistry — multi-instance codex slice", () => {
 
   it.effect("lists a blocked driver's instances as unavailable without running them", () =>
     Effect.gen(function* () {
-      const instanceId = ProviderInstanceId.make("codex");
+      const instanceId = ProviderInstanceId.make("codex-local");
       const reason = "Example Corp's policy does not allow the Codex provider.";
       const { registry } = yield* makeProviderInstanceRegistry({
         drivers: [CodexDriver],

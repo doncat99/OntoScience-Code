@@ -91,7 +91,7 @@ describe("projectedSubagentsToRuntime workflow expansion", () => {
     expect(settled?.speed).toBe("standard");
     expect(settled?.progress).toBe("Reply with exactly: A1");
     expect(settled?.usage).toEqual({ totalTokens: 71_141, toolUses: 3, durationMs: 1500 });
-    const instanceId = ProviderInstanceId.make("claudeAgent");
+    const instanceId = ProviderInstanceId.make("claude-local");
     expect(workflowMemberModelSelection(settled!, instanceId)).toEqual({
       instanceId,
       model: "claude-opus-5[1m]",

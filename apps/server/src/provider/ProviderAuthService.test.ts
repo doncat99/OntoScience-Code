@@ -33,7 +33,7 @@ import { makeProviderSession, makeThread } from "../../testkit/PersistenceFixtur
 
 const instanceId = ProviderInstanceId.make("antigravity-personal");
 const otherInstanceId = ProviderInstanceId.make("antigravity-work");
-const unsupportedInstanceId = ProviderInstanceId.make("codex");
+const unsupportedInstanceId = ProviderInstanceId.make("codex-local");
 const driverKind = ProviderDriverKind.make("antigravity");
 const owner = "paired-client-owner";
 const otherOwner = "paired-client-other";

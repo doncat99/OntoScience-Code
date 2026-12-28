@@ -86,7 +86,7 @@ describe("mobile preferences state", () => {
         createElement(RegistryContext.Provider, { value: registry }, createElement(CaptureSetter)),
       );
       const savePreferences = setters[0]!;
-      const provider = ProviderInstanceId.make("codex");
+      const provider = ProviderInstanceId.make("codex-local");
       const first = savePreferences({
         transform: (current) => ({
           modelFavorites: [...(current.modelFavorites ?? []), { provider, model: "astra" }],

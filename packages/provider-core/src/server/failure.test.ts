@@ -109,7 +109,7 @@ it("preserves actionable T3 errors wrapped by turn startup", () => {
     new ContextHandoffBudgetError(),
     new ContextHandoffBackgroundWorkError(),
     new ProviderSetupError({
-      instanceId: ProviderInstanceId.make("codex"),
+      instanceId: ProviderInstanceId.make("codex-local"),
       operation: "runtime",
       detail: "Codex 0.144.3 does not work with this T3 Code release.",
     }),

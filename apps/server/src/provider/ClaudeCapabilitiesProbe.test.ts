@@ -24,7 +24,7 @@ const decodeClaudeSettings = Schema.decodeEffect(ClaudeSettings);
 
 function makeMachineSnapshot(slashCommands: ServerProvider["slashCommands"] = []): ServerProvider {
   return {
-    instanceId: ProviderInstanceId.make("claudeAgent"),
+    instanceId: ProviderInstanceId.make("claude-local"),
     driver: ProviderDriverKind.make("claudeAgent"),
     status: "ready",
     enabled: true,

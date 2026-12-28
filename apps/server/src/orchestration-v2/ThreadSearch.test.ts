@@ -40,7 +40,7 @@ const layerTest = Layer.mergeAll(
   ProjectStore.layer,
 ).pipe(Layer.provideMerge(SqlitePersistence.layerMemory));
 
-const providerInstanceId = ProviderInstanceId.make("codex");
+const providerInstanceId = ProviderInstanceId.make("codex-local");
 
 it.effect("pages every native message with stable ties and Project isolation", () =>
   Effect.gen(function* () {
@@ -1513,8 +1513,8 @@ it.effect(
   "resolveSearchThreadInput picks worktree, project-root, or override skills and preserves explicit skills",
   () =>
     Effect.gen(function* () {
-      const defaultProviderId = ProviderInstanceId.make("claudeAgent");
-      const overrideProviderId = ProviderInstanceId.make("codex");
+      const defaultProviderId = ProviderInstanceId.make("claude-local");
+      const overrideProviderId = ProviderInstanceId.make("codex-local");
       const projectId = ProjectId.make("project:search-skills");
       const worktreeThreadId = ThreadId.make("thread:search-skills-worktree");
       const rootThreadId = ThreadId.make("thread:search-skills-root");

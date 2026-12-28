@@ -63,7 +63,7 @@ it("normalizeAnswerKeys unwraps a quoted key only when it uniquely matches a que
 });
 
 it.effect("t3_queue edit keeps the context a person attached to the waiting message", () => {
-  const instanceId = ProviderInstanceId.make("codex");
+  const instanceId = ProviderInstanceId.make("codex-local");
   const model = "gpt-5";
   const adapter = McpToolkitSupport.makeScriptedProviderAdapter({
     instanceId,

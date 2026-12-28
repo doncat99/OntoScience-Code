@@ -216,7 +216,7 @@ const mockUpstream = Effect.acquireRelease(
 const threadA = ThreadId.make("thread-a");
 const threadB = ThreadId.make("thread-b");
 const threadAntigravity = ThreadId.make("thread-antigravity");
-const claude = ProviderInstanceId.make("claudeAgent");
+const claude = ProviderInstanceId.make("claude-local");
 const antigravity = ProviderInstanceId.make("antigravity");
 
 const scopeOf = (

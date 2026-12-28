@@ -65,7 +65,7 @@ import { ThreadRowLayoutLanes } from "./ThreadRowLayoutLanes";
 const SAMPLE_ENVIRONMENT_ID = EnvironmentId.make("thread-rows-sample");
 const SAMPLE_NOW = Date.parse("2026-01-02T12:00:00Z");
 const HOUR = 3_600_000;
-const FALLBACK_PROVIDER_INSTANCE_ID = ProviderInstanceId.make("codex");
+const FALLBACK_PROVIDER_INSTANCE_ID = ProviderInstanceId.make("codex-local");
 const FALLBACK_PROVIDER: ThreadListProvider = {
   instanceId: FALLBACK_PROVIDER_INSTANCE_ID,
   driver: ProviderDriverKind.make("codex"),

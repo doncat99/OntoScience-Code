@@ -409,7 +409,7 @@ it("a waiting send follows Auto balance to another machine, but not a project sw
     // A model picked by hand moves along, so the switch itself is no edit.
     store.setModelSelection(
       switched,
-      { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.5" },
+      { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.5" },
       { explicit: true },
     );
     const listRefs = vi.fn((_input: never, _environmentId: EnvironmentId) =>
@@ -1588,7 +1588,7 @@ it("/fork in an embedded side chat forks from its last completed response", asyn
 
 it("a model picked for an existing thread reaches the server before any message is sent", async () => {
   const stored = {
-    instanceId: ProviderInstanceId.make("codex"),
+    instanceId: ProviderInstanceId.make("codex-local"),
     model: "gpt-5.4",
     options: [{ id: "reasoningEffort", value: "high" }],
   };
@@ -1610,7 +1610,7 @@ it("a model picked for an existing thread reaches the server before any message 
     expect(modelSets()).toEqual([
       expect.objectContaining({
         threadId: thread.id,
-        modelSelection: { instanceId: "codex", model: "gpt-5.5" },
+        modelSelection: { instanceId: "codex-local", model: "gpt-5.5" },
       }),
     ]),
   );
@@ -1628,7 +1628,7 @@ it("a model picked for an existing thread reaches the server before any message 
   );
 });
 
-const CLAUDE = ProviderInstanceId.make("claudeAgent");
+const CLAUDE = ProviderInstanceId.make("claude-local");
 const CLAUDE_DRIVER = ProviderDriverKind.make("claudeAgent");
 
 /** A Claude thread whose 250k-token context went cold long ago, with its native thread kept for handoff. */

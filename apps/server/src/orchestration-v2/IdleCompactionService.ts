@@ -79,7 +79,7 @@ export const make = Effect.gen(function* () {
         const thread = yield* projections.getThread(threadId);
         const claudeInstance = Object.hasOwn(current.providerInstances, thread.providerInstanceId)
           ? current.providerInstances[thread.providerInstanceId]?.driver === "claudeAgent"
-          : thread.providerInstanceId === "claudeAgent";
+          : thread.providerInstanceId === "claude-local";
         const mode = resolveIdleCompaction(current, thread.providerInstanceId);
         if (
           !claudeInstance ||

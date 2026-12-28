@@ -80,14 +80,16 @@ it("says what each agent's access reads and saves only the agents left on", asyn
 
 it("keeps managed usage grants separate from provider instances and shows the host brand", async () => {
   state.config = Atom.make({
-    settings: { providerInstances: { hostClaude: { driver: "claudeAgent" } } },
+    settings: { providerInstances: { "claude-managed": { driver: "claudeAgent" } } },
   });
   state.mutateProviderInstance.mockReset().mockResolvedValue(AsyncResult.success(undefined));
   state.updateSettings.mockReset().mockResolvedValue(AsyncResult.success(undefined));
   await using screen = await render(
     <RegistryContext.Provider value={appAtomRegistry}>
       <UsageAccessQuestion
-        prompts={[{ ...prompt("claudeAgent"), instanceId: ProviderInstanceId.make("hostClaude") }]}
+        prompts={[
+          { ...prompt("claudeAgent"), instanceId: ProviderInstanceId.make("claude-managed") },
+        ]}
       />
     </RegistryContext.Provider>,
   );
@@ -99,14 +101,14 @@ it("keeps managed usage grants separate from provider instances and shows the ho
   await vi.waitFor(() => expect(state.updateSettings).toHaveBeenCalledTimes(1));
   expect(state.updateSettings.mock.calls[0]?.[0]).toEqual({
     environmentId,
-    input: { patch: { managedUsageAccess: { hostClaude: "allowed" } } },
+    input: { patch: { managedUsageAccess: { "claude-managed": "allowed" } } },
   });
   expect(state.mutateProviderInstance).not.toHaveBeenCalled();
 });
 
 it("reopens a denied managed grant for review and saves its current choice", async () => {
   state.config = Atom.make({
-    settings: { providerInstances: { hostClaude: { driver: "claudeAgent" } } },
+    settings: { providerInstances: { "claude-managed": { driver: "claudeAgent" } } },
   });
   state.mutateProviderInstance.mockReset();
   state.updateSettings.mockReset().mockResolvedValue(AsyncResult.success(undefined));
@@ -117,7 +119,7 @@ it("reopens a denied managed grant for review and saves its current choice", asy
         prompts={[
           {
             ...prompt("claudeAgent"),
-            instanceId: ProviderInstanceId.make("hostClaude"),
+            instanceId: ProviderInstanceId.make("claude-managed"),
             access: "denied",
           },
         ]}
@@ -129,7 +131,7 @@ it("reopens a denied managed grant for review and saves its current choice", asy
   await screen.getByRole("button", { name: "Save", exact: true }).click();
   await vi.waitFor(() => expect(state.updateSettings).toHaveBeenCalledTimes(1));
   expect(state.updateSettings.mock.calls[0]?.[0].input.patch.managedUsageAccess).toEqual({
-    hostClaude: "denied",
+    "claude-managed": "denied",
   });
   expect(state.mutateProviderInstance).not.toHaveBeenCalled();
 });

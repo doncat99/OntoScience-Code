@@ -66,7 +66,7 @@ const listKeepsDelegatedThreads = (knowsFilter: boolean, expectedCalls: number) 
       creationSource: "web",
       status: "idle",
       latestRunId: null,
-      providerInstanceId: "codex",
+      providerInstanceId: "codex-local",
       model: "test",
       runtimeMode: "full-access",
       interactionMode: "default",
@@ -196,7 +196,7 @@ it.effect("list --json lists every pull request linked to a thread, not the 5-en
       creationSource: "web",
       status: "idle",
       latestRunId: null,
-      providerInstanceId: "codex",
+      providerInstanceId: "codex-local",
       model: "test",
       runtimeMode: "full-access",
       interactionMode: "default",
@@ -293,7 +293,7 @@ it.effect("list shows that a thread is waiting for an answer, not only that it i
       creationSource: "mcp",
       status: "running",
       latestRunId: "run-1",
-      providerInstanceId: "claudeAgent",
+      providerInstanceId: "claude-local",
       model: "test",
       runtimeMode: "full-access",
       interactionMode: "default",
@@ -897,13 +897,13 @@ it.effect("--wait stops when the thread waits for an answer instead of polling f
 it.effect("start sends each --option as a typed model option", () =>
   Effect.gen(function* () {
     const selection = yield* launchModelSelection({
-      provider: Option.some("codex"),
+      provider: Option.some("codex-local"),
       model: Option.some("gpt-6.1-sol"),
       option: ["reasoningEffort=high", " fastMode = false ", "note=a=b"],
     });
 
     assert.deepStrictEqual(selection, {
-      instanceId: "codex",
+      instanceId: "codex-local",
       model: "gpt-6.1-sol",
       options: [
         { id: "reasoningEffort", value: "high" },
@@ -996,12 +996,12 @@ it.effect("configure sets the model, then prints what the thread now uses", () =
       }),
     });
     const calls: Array<unknown> = [];
-    let modelSelection: unknown = { instanceId: "codex", model: "gpt-5.4" };
+    let modelSelection: unknown = { instanceId: "codex-local", model: "gpt-5.4" };
     yield* Command.runWith(threadCommand, { version: "0.0.0" })([
       "configure",
       threadId,
       "--provider",
-      "codex",
+      "codex-local",
       "--model",
       "gpt-5.5",
       "--option",
@@ -1031,7 +1031,7 @@ it.effect("configure sets the model, then prints what the thread now uses", () =
       {
         threadId,
         modelSelection: {
-          instanceId: "codex",
+          instanceId: "codex-local",
           model: "gpt-5.5",
           options: [{ id: "reasoningEffort", value: "high" }],
         },

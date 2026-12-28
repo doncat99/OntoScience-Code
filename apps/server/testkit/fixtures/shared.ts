@@ -282,12 +282,12 @@ export interface FixtureIds {
 }
 
 export const CODEX_MODEL_SELECTION = {
-  instanceId: ProviderInstanceId.make("codex"),
+  instanceId: ProviderInstanceId.make("codex-local"),
   model: "gpt-6-luna",
 } satisfies ModelSelection;
 
 export const CLAUDE_MODEL_SELECTION = {
-  instanceId: ProviderInstanceId.make("claudeAgent"),
+  instanceId: ProviderInstanceId.make("claude-local"),
   model: "claude-sonnet-4-6",
 } satisfies ModelSelection;
 

@@ -101,7 +101,7 @@ it.effect("rejects a planned fork whose source was deleted before it committed",
     const now = yield* DateTime.now;
     const sourceId = ThreadId.make("fork-source");
     const targetId = ThreadId.make("fork-target");
-    const providerInstanceId = ProviderInstanceId.make("codex");
+    const providerInstanceId = ProviderInstanceId.make("codex-local");
     const source = makeThread(sourceId, now, {
       projectId: ProjectId.make("project"),
       title: "Source",
@@ -327,7 +327,7 @@ it.effect("drops a turn-end cancellation of a question answered after the termin
     const projections = yield* ProjectionStore.ProjectionStoreV2;
     const now = yield* DateTime.now;
     const threadId = ThreadId.make("question-race");
-    const providerInstanceId = ProviderInstanceId.make("codex");
+    const providerInstanceId = ProviderInstanceId.make("codex-local");
     const providerTurnId = ProviderTurnId.make("provider-turn:question-race");
     const providerThreadId = ProviderThreadId.make("provider-thread:question-race");
     const nodeId = NodeId.make("node:question-race");

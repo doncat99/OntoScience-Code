@@ -15,7 +15,7 @@ import * as ProviderReplayHarness from "../../testkit/ProviderReplayHarness.ts";
 import type * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import { CodexProviderCapabilities } from "./Adapters/CodexAdapterSupport.ts";
 
-const instanceId = ProviderInstanceId.make("codex");
+const instanceId = ProviderInstanceId.make("codex-local");
 const adapter = {
   instanceId,
   driver: ProviderDriverKind.make("codex"),

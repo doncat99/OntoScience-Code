@@ -110,7 +110,7 @@ describe("thread workflows", () => {
       thread: {
         id: "thread",
         activeProviderThreadId: "provider-thread",
-        modelSelection: { instanceId: "claudeAgent", model: "claude-opus-5-5" },
+        modelSelection: { instanceId: "claude-local", model: "claude-opus-5-5" },
       },
       runs: [{ id: "run", status: "completed" }],
       providerSessions: [],
@@ -118,7 +118,7 @@ describe("thread workflows", () => {
         {
           id: "provider-thread",
           appThreadId: "thread",
-          providerInstanceId: "codex",
+          providerInstanceId: "codex-local",
           providerSessionId: "detached-session",
         },
       ],

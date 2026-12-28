@@ -20,7 +20,7 @@ import {
 describe("mobile model options", () => {
   it("reuses options for the same config and rebuilds them for a pushed one", () => {
     const provider = {
-      instanceId: "codex",
+      instanceId: "codex-local",
       driver: "codex",
       enabled: true,
       installed: true,
@@ -28,7 +28,7 @@ describe("mobile model options", () => {
       models: [{ slug: "gpt-6", name: "GPT-6", isCustom: false, capabilities: null }],
     };
     const config = { providers: [provider] } as unknown as ServerConfig;
-    const selection = { instanceId: ProviderInstanceId.make("codex"), model: "gpt-6" };
+    const selection = { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-6" };
 
     const options = buildModelOptions(config, selection, undefined, null);
     expect(buildModelOptions(config, { ...selection }, undefined, null)).toBe(options);
@@ -94,23 +94,23 @@ describe("mobile model options", () => {
   });
 
   it("limits existing threads to their provider while new tasks keep every provider", () => {
-    const providers = ["codex", "claudeAgent"].map((instanceId) => ({
-      instanceId,
-      driver: instanceId,
+    const providers = ["codex", "claudeAgent"].map((driver) => ({
+      instanceId: driver === "codex" ? "codex-local" : "claude-local",
+      driver,
       enabled: true,
       installed: true,
       auth: { status: "authenticated" },
-      models: [{ slug: "test", name: instanceId, capabilities: null }],
+      models: [{ slug: "test", name: driver, capabilities: null }],
     }));
     const config = { providers } as unknown as ServerConfig;
-    const selection = { instanceId: ProviderInstanceId.make("codex"), model: "test" };
+    const selection = { instanceId: ProviderInstanceId.make("codex-local"), model: "test" };
 
     expect(
       buildModelOptions(config, selection, undefined, null).map((option) => option.providerKey),
-    ).toEqual(["codex", "claudeAgent"]);
+    ).toEqual(["codex-local", "claude-local"]);
     expect(buildModelOptions(config, selection, selection.instanceId, null)).toEqual(
       buildModelOptions(config, selection, undefined, null).filter(
-        (option) => option.providerKey === "codex",
+        (option) => option.providerKey === "codex-local",
       ),
     );
   });
@@ -137,7 +137,7 @@ describe("mobile model options", () => {
   it("keeps accounts in the continuation group and excludes other providers", () => {
     const config = {
       providers: [
-        { instanceId: "codex", driver: "codex", continuation: { groupKey: "shared" } },
+        { instanceId: "codex-local", driver: "codex", continuation: { groupKey: "shared" } },
         { instanceId: "codex_work", driver: "codex", continuation: { groupKey: "shared" } },
         { instanceId: "codex_other", driver: "codex", continuation: { groupKey: "other" } },
         { instanceId: "claude", driver: "claudeAgent", continuation: { groupKey: "shared" } },
@@ -150,10 +150,10 @@ describe("mobile model options", () => {
       })),
     } as unknown as ServerConfig;
     expect(
-      buildModelOptions(config, null, ProviderInstanceId.make("codex"), null).map(
+      buildModelOptions(config, null, ProviderInstanceId.make("codex-local"), null).map(
         (option) => option.providerKey,
       ),
-    ).toEqual(["codex", "codex_work"]);
+    ).toEqual(["codex-local", "codex_work"]);
   });
 
   it.each(["disabled", "unavailable", "missing"] as const)(
@@ -189,7 +189,7 @@ describe("mobile model options", () => {
     const config = {
       providers: [
         {
-          instanceId: "codex",
+          instanceId: "codex-local",
           driver: "codex",
           enabled: true,
           installed: true,
@@ -197,7 +197,7 @@ describe("mobile model options", () => {
           models: [],
         },
         {
-          instanceId: "claudeAgent",
+          instanceId: "claude-local",
           driver: "claudeAgent",
           enabled: false,
           installed: true,
@@ -208,11 +208,11 @@ describe("mobile model options", () => {
     } as unknown as ServerConfig;
 
     const usable = {
-      instanceId: ProviderInstanceId.make("codex"),
+      instanceId: ProviderInstanceId.make("codex-local"),
       model: "gpt-5.6-sol",
     };
     const disabled = {
-      instanceId: ProviderInstanceId.make("claudeAgent"),
+      instanceId: ProviderInstanceId.make("claude-local"),
       model: "claude-sonnet-5",
     };
     const removed = {
@@ -232,7 +232,7 @@ describe("mobile model options", () => {
     const config = {
       providers: [
         {
-          instanceId: "codex",
+          instanceId: "codex-local",
           driver: "codex",
           displayName: "Codex",
           enabled: true,
@@ -252,8 +252,8 @@ describe("mobile model options", () => {
       ],
     } as unknown as ServerConfig;
 
-    const current = { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.6-sol" };
-    const legacy = { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" };
+    const current = { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.6-sol" };
+    const legacy = { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.4" };
 
     expect(resolveDefaultableModelSelection(config, current, null)).toBe(current);
     expect(resolveDefaultableModelSelection(config, legacy, null)).toBeNull();
@@ -261,11 +261,11 @@ describe("mobile model options", () => {
   });
 
   it("resolves new tasks from draft, project, sticky, then provider defaults", () => {
-    const draft = { instanceId: ProviderInstanceId.make("codex"), model: "draft" };
-    const project = { instanceId: ProviderInstanceId.make("codex"), model: "project" };
-    const sticky = { instanceId: ProviderInstanceId.make("codex"), model: "sticky" };
+    const draft = { instanceId: ProviderInstanceId.make("codex-local"), model: "draft" };
+    const project = { instanceId: ProviderInstanceId.make("codex-local"), model: "project" };
+    const sticky = { instanceId: ProviderInstanceId.make("codex-local"), model: "sticky" };
     const providerDefault = {
-      selection: { instanceId: ProviderInstanceId.make("codex"), model: "default" },
+      selection: { instanceId: ProviderInstanceId.make("codex-local"), model: "default" },
       isDefault: true,
     } as ModelOption;
     const resolve = (
@@ -451,7 +451,7 @@ describe("synchronized mobile model visibility", () => {
     const config = {
       providers: [
         {
-          instanceId: "codex",
+          instanceId: "codex-local",
           driver: "codex",
           enabled: true,
           installed: true,
@@ -459,7 +459,7 @@ describe("synchronized mobile model visibility", () => {
           models: [{ slug: "gpt-5.6-sol", name: "GPT", isCustom: false, capabilities: null }],
         },
         {
-          instanceId: "claudeAgent",
+          instanceId: "claude-local",
           driver: "claudeAgent",
           enabled: true,
           installed: true,
@@ -476,20 +476,20 @@ describe("synchronized mobile model visibility", () => {
       },
     } as unknown as ServerConfig;
     const disallowed = {
-      instanceId: ProviderInstanceId.make("claudeAgent"),
+      instanceId: ProviderInstanceId.make("claude-local"),
       model: "claude-sonnet-5",
     };
 
     it("leaves drivers the policy does not allow out of the picker", () => {
       expect(
         buildModelOptions(config, null, undefined, null).map((option) => option.providerKey),
-      ).toEqual(["codex"]);
+      ).toEqual(["codex-local"]);
     });
 
     it("marks a thread's selection on a disallowed driver unavailable with the policy reason", () => {
       expect(
         buildModelOptions(config, disallowed, undefined, null).find(
-          (option) => option.providerKey === "claudeAgent",
+          (option) => option.providerKey === "claude-local",
         )?.isUnavailable,
       ).toBe(true);
       expect(isModelSelectionUnavailable(config, disallowed, null)).toBe(true);

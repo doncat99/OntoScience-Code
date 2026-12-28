@@ -204,7 +204,7 @@ if (args[0] === '--base-dir') {
           { absolutePath: NodePath.join(root, "hash-two"), name: "second.pdf" },
         ],
         model: "model-a",
-        providerInstanceId: "hostDefault",
+        providerInstanceId: "codex-managed",
         onStarted: (identity) => started.push(identity),
         onActivity: (item) => events.push(item),
       });
@@ -391,7 +391,7 @@ if (args[0] === '--base-dir') {
       await expect(
         runtime.run("new thread in existing workspace", {
           model: "model-a",
-          providerInstanceId: "hostDefault",
+          providerInstanceId: "codex-managed",
         }),
       ).resolves.toEqual(result);
       expect(

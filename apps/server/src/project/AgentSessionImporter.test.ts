@@ -573,6 +573,25 @@ it.effect(
     }).pipe(Effect.scoped, Effect.provide(persistence)),
 );
 
+it.effect("reuses an imported thread after its execution identity changes", () =>
+  Effect.gen(function* () {
+    const sql = yield* SqlClient.SqlClient;
+    const oldSource = candidate(
+      { ...CODEX_MODEL_SELECTION, instanceId: ProviderInstanceId.make("codex") },
+      "identity-rename",
+    );
+    const initial = yield* makeImporter([oldSource]);
+    expect(yield* initial.run).toEqual({ importedCount: 1, skippedCount: 0 });
+    const threadId = importId(oldSource);
+    const current = candidate(CODEX_MODEL_SELECTION, "identity-rename");
+    yield* sql`UPDATE provider_session_runtime SET provider_instance_id = 'codex-local', runtime_payload_json = ${JSON.stringify({ importedTranscripts: [current.source] })} WHERE thread_id = ${threadId}`;
+    const repeated = yield* makeImporter([{ _tag: "AlreadyImported", source: current.source }]);
+    expect(yield* repeated.run).toEqual({ importedCount: 0, skippedCount: 0 });
+    expect((yield* runtimeOf(threadId))?.providerInstanceId).toBe("codex-local");
+    expect(yield* runtimeOf(importId(current))).toBeUndefined();
+  }).pipe(Effect.scoped, Effect.provide(persistence)),
+);
+
 it.effect("counts only new threads when re-importing cached and recovered transcripts", () =>
   Effect.gen(function* () {
     const events = yield* EventStore.EventStoreV2;
@@ -762,11 +781,11 @@ it.effect("admits relocation and append but preserves history after a rewrite", 
     });
     const settings = ServerSettings.layerTest({
       providerInstances: {
-        [ProviderInstanceId.make("codex")]: {
+        [ProviderInstanceId.make("codex-local")]: {
           driver: ProviderDriverKind.make("codex"),
           config: { homePath: `${root}/codex` },
         },
-        [ProviderInstanceId.make("claudeAgent")]: {
+        [ProviderInstanceId.make("claude-local")]: {
           driver: ProviderDriverKind.make("claudeAgent"),
           enabled: false,
           config: { homePath: `${root}/claude` },
@@ -798,7 +817,7 @@ it.effect("admits relocation and append but preserves history after a rewrite", 
     });
     yield* write(["Initial"]);
     expect(yield* importer.run).toEqual({ importedCount: 1, skippedCount: 0 });
-    const threadId = ThreadId.make(`import:codex:${sessionId}`);
+    const threadId = ThreadId.make(`import:codex-local:${sessionId}`);
     const events = yield* EventStore.EventStoreV2;
     const initial = yield* events.read({ threadId }).pipe(Stream.runCollect);
     const importedRuntime = yield* requireRuntime(threadId);
@@ -881,7 +900,7 @@ it.effect("admits relocation and append but preserves history after a rewrite", 
     yield* write(longHistory, false);
     yield* scanner.scan;
     expect(yield* importer.run).toEqual({ importedCount: 1, skippedCount: 0 });
-    const longThreadId = ThreadId.make(`import:codex:${sessionId}`);
+    const longThreadId = ThreadId.make(`import:codex-local:${sessionId}`);
     const initialWindow = (yield* projections.getThreadRecords(longThreadId, ["messages"]))
       .messages;
     expect(initialWindow.map((message) => message.text)).toEqual([

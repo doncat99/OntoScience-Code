@@ -8,7 +8,7 @@ const makeConfig = (hiddenModels: ReadonlyArray<string>) =>
   ({
     providers: [
       {
-        instanceId: "codex",
+        instanceId: "codex-local",
         driver: "codex",
         displayName: "Codex",
         enabled: true,
@@ -20,11 +20,11 @@ const makeConfig = (hiddenModels: ReadonlyArray<string>) =>
     settings: {
       providerInstances: {},
       projectSettingsOverrides: {},
-      providerModelPreferences: { codex: { hiddenModels, modelOrder: [] } },
+      providerModelPreferences: { "codex-local": { hiddenModels, modelOrder: [] } },
     },
   }) as unknown as ServerConfig;
 
-const select = (model: string) => ({ instanceId: "codex", model }) as ModelSelection;
+const select = (model: string) => ({ instanceId: "codex-local", model }) as ModelSelection;
 const keys = (options: ReturnType<typeof buildModelOptions>) => options.map((o) => o.key);
 
 describe("buildModelOptions", () => {
@@ -32,18 +32,21 @@ describe("buildModelOptions", () => {
     const config = makeConfig(["c"]);
     const first = buildModelOptions(config, select("a"), null);
     expect(buildModelOptions(config, select("b"), null)).toBe(first);
-    expect(keys(first)).toEqual(["codex:a", "codex:b"]);
+    expect(keys(first)).toEqual(["codex-local:a", "codex-local:b"]);
   });
 
   it("keeps a selected hidden model listed", () => {
     const config = makeConfig(["c"]);
     buildModelOptions(config, select("a"), null);
     expect(keys(buildModelOptions(config, select("c"), null))).toEqual([
-      "codex:a",
-      "codex:b",
-      "codex:c",
+      "codex-local:a",
+      "codex-local:b",
+      "codex-local:c",
     ]);
-    expect(keys(buildModelOptions(config, select("b"), null))).toEqual(["codex:a", "codex:b"]);
+    expect(keys(buildModelOptions(config, select("b"), null))).toEqual([
+      "codex-local:a",
+      "codex-local:b",
+    ]);
   });
 
   it("preserves official ACP provider icon URLs on options and groups", () => {
@@ -61,7 +64,7 @@ describe("buildModelOptions", () => {
           models: [{ slug: "swe-2-flash", name: "SWE-2 Flash", isCustom: false }],
         },
         {
-          instanceId: "codex",
+          instanceId: "codex-local",
           driver: "codex",
           displayName: "Codex",
           enabled: true,
@@ -82,13 +85,13 @@ describe("buildModelOptions", () => {
     const options = buildModelOptions(config, null, null);
     expect(options.map((o) => [o.providerKey, o.providerIconUrl])).toEqual([
       ["acpRegistry_devin", iconUrl],
-      ["codex", null],
+      ["codex-local", null],
     ]);
 
     const groups = groupByProvider(options);
     expect(groups.map((g) => [g.providerKey, g.providerIconUrl])).toEqual([
       ["acpRegistry_devin", iconUrl],
-      ["codex", null],
+      ["codex-local", null],
     ]);
   });
 });

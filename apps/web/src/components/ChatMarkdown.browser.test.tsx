@@ -85,7 +85,7 @@ vi.mock(import("../state/server"), async (original) => {
     settings: { providerInstances: {} },
     providers: [
       {
-        instanceId: "codex",
+        instanceId: "codex-local",
         driver: "codex",
         displayName: "Codex",
         models: [{ slug: "gpt-6.1", name: "GPT-6.1", isCustom: false, capabilities: {} }],

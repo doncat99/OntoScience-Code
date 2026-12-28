@@ -56,7 +56,7 @@ function settingsWithProviderInstances(): UnifiedSettings {
   return {
     ...DEFAULT_UNIFIED_SETTINGS,
     providerInstances: {
-      [ProviderInstanceId.make("claudeAgent")]: {
+      [ProviderInstanceId.make("claude-local")]: {
         driver: ProviderDriverKind.make("claudeAgent"),
         config: { customModels: [] },
       },
@@ -76,8 +76,8 @@ describe("instance-scoped model selection", () => {
       description: "Hosted model",
     };
     for (const [id, driver] of [
-      ["hostDefault", "codex"],
-      ["hostClaude", "claudeAgent"],
+      ["codex-managed", "codex"],
+      ["claude-managed", "claudeAgent"],
       ["hostOntoScience", "ontoscience"],
     ] as const) {
       const instanceId = ProviderInstanceId.make(id);
@@ -104,14 +104,14 @@ describe("instance-scoped model selection", () => {
   it("falls back when the selected model is hidden", () => {
     const providers = [
       provider({
-        instanceId: "claudeAgent",
+        instanceId: "claude-local",
         models: ["claude-opus-4-6", "claude-sonnet-4-6"],
       }),
     ];
     const settings: UnifiedSettings = {
       ...settingsWithProviderInstances(),
       providerModelPreferences: {
-        [ProviderInstanceId.make("claudeAgent")]: {
+        [ProviderInstanceId.make("claude-local")]: {
           hiddenModels: ["claude-opus-4-6"],
           modelOrder: [],
         },
@@ -120,7 +120,7 @@ describe("instance-scoped model selection", () => {
 
     expect(
       resolveAppModelSelectionForInstance(
-        ProviderInstanceId.make("claudeAgent"),
+        ProviderInstanceId.make("claude-local"),
         settings,
         providers,
         "claude-opus-4-6",
@@ -128,7 +128,7 @@ describe("instance-scoped model selection", () => {
     ).toBe("claude-sonnet-4-6");
     expect(
       resolveAppModelSelectionForInstance(
-        ProviderInstanceId.make("claudeAgent"),
+        ProviderInstanceId.make("claude-local"),
         settings,
         providers,
         "claude-opus-4-6",
@@ -140,7 +140,7 @@ describe("instance-scoped model selection", () => {
   it("falls back instead of resolving a custom slug against the wrong instance", () => {
     const providers = [
       provider({
-        instanceId: "claudeAgent",
+        instanceId: "claude-local",
         models: ["claude-sonnet-4-6"],
       }),
       provider({
@@ -151,7 +151,7 @@ describe("instance-scoped model selection", () => {
 
     expect(
       resolveAppModelSelectionForInstance(
-        ProviderInstanceId.make("claudeAgent"),
+        ProviderInstanceId.make("claude-local"),
         settingsWithProviderInstances(),
         providers,
         "openai/gpt-5.5",
@@ -216,7 +216,7 @@ describe("instance-scoped model selection", () => {
   });
 
   it("falls back from an explicit draft with a missing model on a static catalog", () => {
-    const instanceId = ProviderInstanceId.make("claudeAgent");
+    const instanceId = ProviderInstanceId.make("claude-local");
     const driver = ProviderDriverKind.make("claudeAgent");
     const providers = [provider({ provider: driver, instanceId, models: ["claude-opus-5-5"] })];
     const state = deriveEffectiveComposerModelState({
@@ -248,7 +248,7 @@ describe("instance-scoped model selection", () => {
   });
 
   it("keeps a Codex thread's stored model when a catalog refresh omits it", () => {
-    const instanceId = ProviderInstanceId.make("codex");
+    const instanceId = ProviderInstanceId.make("codex-local");
     const driver = ProviderDriverKind.make("codex");
     const stored = createModelSelection(instanceId, "gpt-6.2-sol", [
       { id: "effort", value: "high" },
@@ -272,7 +272,7 @@ describe("instance-scoped model selection", () => {
   });
 
   it("keeps a started thread's saved model after the user hides it", () => {
-    const instanceId = ProviderInstanceId.make("codex");
+    const instanceId = ProviderInstanceId.make("codex-local");
     const driver = ProviderDriverKind.make("codex");
     const stored = createModelSelection(instanceId, "gpt-6.1-sol", [
       { id: "effort", value: "xhigh" },
@@ -385,7 +385,7 @@ describe("instance-scoped model selection", () => {
   });
 
   describe("composer model option precedence", () => {
-    const instanceId = ProviderInstanceId.make("claudeAgent");
+    const instanceId = ProviderInstanceId.make("claude-local");
     const driver = ProviderDriverKind.make("claudeAgent");
     const base = provider({ provider: driver, instanceId, models: ["claude-opus-5-5"] });
     const providers = [
@@ -460,7 +460,7 @@ describe("instance-scoped model selection", () => {
     const instanceId = ProviderInstanceId.make("claude_openrouter");
     const driver = ProviderDriverKind.make("claudeAgent");
     const providers = [
-      provider({ provider: driver, instanceId: "claudeAgent", models: ["claude-opus-5"] }),
+      provider({ provider: driver, instanceId: "claude-local", models: ["claude-opus-5"] }),
       provider({ provider: driver, instanceId, models: ["claude-opus-5"] }),
     ];
     const threadSelection = createModelSelection(instanceId, "claude-opus-5", [
@@ -536,7 +536,7 @@ describe("instance-scoped model selection", () => {
       }),
       supportsTextGeneration: false,
     };
-    const supported = provider({ instanceId: "codex", models: ["gpt-5.6-sol"] });
+    const supported = provider({ instanceId: "codex-local", models: ["gpt-5.6-sol"] });
     const settings = {
       ...settingsWithProviderInstances(),
       textGenerationModelSelection: createModelSelection(instanceId, "gemini-3.1-pro"),
@@ -554,11 +554,11 @@ describe("instance-scoped model selection", () => {
 describe("resolveAppModelSelectionState in a project scope", () => {
   it("skips a provider the project turned off", () => {
     const projectId = ProjectId.make("project");
-    const codex = ProviderInstanceId.make("codex");
+    const codex = ProviderInstanceId.make("codex-local");
     const lab = ProviderInstanceId.make("lab");
     // The registry's shape for a provider it could not start.
     const unavailableClaude: ServerProvider = {
-      ...provider({ provider: ProviderDriverKind.make("claudeAgent"), instanceId: "claudeAgent" }),
+      ...provider({ provider: ProviderDriverKind.make("claudeAgent"), instanceId: "claude-local" }),
       enabled: false,
       installed: false,
       status: "error",
@@ -566,7 +566,7 @@ describe("resolveAppModelSelectionState in a project scope", () => {
       availability: "unavailable",
     };
     const providers = [
-      provider({ instanceId: "codex", models: ["gpt-6-luna"] }),
+      provider({ instanceId: "codex-local", models: ["gpt-6-luna"] }),
       unavailableClaude,
       provider({ instanceId: "lab", models: ["gpt-6-sol"] }),
     ];
@@ -664,7 +664,7 @@ describe("default model settings and new-thread composer parity", () => {
 
 describe("composer explicit instance selection", () => {
   const claude = ProviderDriverKind.make("claudeAgent");
-  const disabled = ProviderInstanceId.make("claudeAgent");
+  const disabled = ProviderInstanceId.make("claude-local");
   const fallback = ProviderInstanceId.make("claude_team");
   const effortModels: ServerProvider["models"] = [
     {

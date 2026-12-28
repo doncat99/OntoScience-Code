@@ -80,7 +80,7 @@ const DEFAULT_ONTOSCIENCE_PROVIDER_MODES: T3OntoScienceProviderModes = {
 export const T3_HOST_DEFAULT_AGENT_ID = "default";
 export const T3_ONTOSCIENCE_AGENT_ID = "ontoscience";
 
-const HOSTED_INSTANCE_IDS = new Set(["hostDefault", "hostClaude", "hostOntoScience"]);
+const HOSTED_INSTANCE_IDS = new Set(["codex-managed", "claude-managed", "hostOntoScience"]);
 const LOCAL_AGENT_IDS = new Set(["codex", "claude"]);
 
 function isHostedProvider(provider: ProviderCatalog["providers"][number]): boolean {
@@ -102,21 +102,21 @@ function logicalAgentIds(
   provider: ProviderCatalog["providers"][number],
   modes: T3OntoScienceProviderModes,
 ): string[] {
-  if (provider.instanceId === "hostDefault") {
+  if (provider.instanceId === "codex-managed") {
     return modes.codex ? ["codex"] : [];
   }
-  if (provider.instanceId === "hostClaude") {
+  if (provider.instanceId === "claude-managed") {
     return modes.claude ? ["claude"] : [];
   }
   if (provider.instanceId === "hostOntoScience") return [T3_ONTOSCIENCE_AGENT_ID];
   if (
-    provider.instanceId === "claudeAgent" ||
+    provider.instanceId === "claude-local" ||
     provider.driver === "claudeAgent" ||
     provider.instanceId.startsWith("claude")
   )
     return ["claude"];
   if (
-    provider.instanceId === "codex" ||
+    provider.instanceId === "codex-local" ||
     provider.driver === "codex" ||
     provider.instanceId.startsWith("codex")
   )
@@ -146,8 +146,8 @@ function modelOwnerInstanceId(
       agentId === T3_ONTOSCIENCE_AGENT_ID
         ? "hostOntoScience"
         : agentId === "claude"
-          ? "hostClaude"
-          : "hostDefault";
+          ? "claude-managed"
+          : "codex-managed";
     const hosted = matches.find((entry) => entry.instanceId === preferred);
     if (hosted) return hosted.instanceId;
   }
@@ -405,8 +405,24 @@ export function resolveT3ProviderInstanceId(
   agentId: string,
   model: string,
   modes: T3OntoScienceProviderModes = DEFAULT_ONTOSCIENCE_PROVIDER_MODES,
+  selectedInstanceId?: string,
 ): string {
   if (!validate(catalog)) throw new Error("T3 returned an invalid provider catalog.");
+  if (selectedInstanceId !== undefined) {
+    const provider = catalog.providers.find((entry) => entry.instanceId === selectedInstanceId);
+    const logicalAgentId = agentId === T3_HOST_DEFAULT_AGENT_ID ? T3_ONTOSCIENCE_AGENT_ID : agentId;
+    if (
+      !provider ||
+      !isAvailableProvider(provider) ||
+      (!logicalAgentIds(provider, { codex: true, claude: true }).includes(logicalAgentId) &&
+        provider.instanceId !== logicalAgentId) ||
+      !provider.models.some(
+        (entry) => entry.slug === model && entry.supportsTextGeneration !== false,
+      )
+    )
+      throw new Error(`Selected execution instance or model is unavailable: ${selectedInstanceId}`);
+    return selectedInstanceId;
+  }
   if (agentId === T3_HOST_DEFAULT_AGENT_ID || agentId === T3_ONTOSCIENCE_AGENT_ID) {
     const instanceId = modelOwnerInstanceId(catalog, T3_ONTOSCIENCE_AGENT_ID, model, modes);
     if (!instanceId) throw new Error(`Selected OntoScience model is unavailable: ${model}`);
@@ -418,6 +434,17 @@ export function resolveT3ProviderInstanceId(
     return instanceId;
   }
   return agentId;
+}
+
+export function projectT3ExecutionAgent(
+  catalog: unknown,
+  instanceId: string,
+): AgentInfo | undefined {
+  if (!validate(catalog)) throw new Error("T3 returned an invalid provider catalog.");
+  const provider = catalog.providers.find((entry) => entry.instanceId === instanceId);
+  if (!provider) return undefined;
+  const managed = isHostedProvider(provider);
+  return projectT3Providers({ providers: [provider] }, { codex: managed, claude: managed })[0];
 }
 
 export function projectT3Providers(

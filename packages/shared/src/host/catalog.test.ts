@@ -4,7 +4,9 @@ import {
   t3ModelTarget,
   availableT3ChatModels,
   projectT3Providers,
+  projectT3ExecutionAgent,
   requireT3ChatModelSelection,
+  resolveT3ProviderInstanceId,
 } from "./index.ts";
 const provider = (instanceId: string, overrides = {}) => ({
   instanceId,
@@ -57,8 +59,8 @@ it("validates the exact saved provider and model against the T3 catalog", () => 
 it("routes OntoScience only through its independent native provider", () => {
   const catalog = {
     providers: [
-      provider("hostDefault", { models: [{ slug: "responses", name: "Responses" }] }),
-      provider("hostClaude", { models: [{ slug: "tool-use", name: "Tool use" }] }),
+      provider("codex-managed", { models: [{ slug: "responses", name: "Responses" }] }),
+      provider("claude-managed", { models: [{ slug: "tool-use", name: "Tool use" }] }),
       provider("hostOntoScience", { models: [{ slug: "native-chat", name: "Native chat" }] }),
     ],
   };
@@ -84,14 +86,14 @@ it("keeps a shared OntoScience model on its independent provider", () => {
 
 it.each([
   ["missing", { model: "native" }],
-  ["hostDefault", { model: "missing" }],
-  ["hostDefault", undefined],
-  ["hostDefault", { model: "" }],
+  ["codex-managed", { model: "missing" }],
+  ["codex-managed", undefined],
+  ["codex-managed", { model: "" }],
 ] as const)(
   "rejects an unusable saved selection without substituting another model: %s",
   (id, prefs) => {
     expect(() =>
-      requireT3ChatModelSelection({ providers: [provider("hostDefault")] }, id, prefs),
+      requireT3ChatModelSelection({ providers: [provider("codex-managed")] }, id, prefs),
     ).toThrow();
   },
 );
@@ -115,10 +117,10 @@ it("projects independent OntoScience, Codex, and Claude provider entries", () =>
   const agents = projectT3Providers({
     providers: [
       provider("codexWork"),
-      provider("hostDefault"),
-      provider("hostClaude"),
+      provider("codex-managed"),
+      provider("claude-managed"),
       provider("hostOntoScience"),
-      provider("claudeAgent"),
+      provider("claude-local"),
       provider("codexPersonal"),
     ],
   });
@@ -180,9 +182,9 @@ it("keeps the Model Bank channel identity when projecting the agent listing", ()
 it("routes each logical provider selection to the native instance owning that model", () => {
   const catalog = {
     providers: [
-      provider("hostDefault", { models: [{ slug: "managed", name: "Managed" }] }),
+      provider("codex-managed", { models: [{ slug: "managed", name: "Managed" }] }),
       provider("codexWork", { models: [{ slug: "local-codex", name: "Codex" }] }),
-      provider("hostClaude", { models: [{ slug: "managed-claude", name: "Hosted Claude" }] }),
+      provider("claude-managed", { models: [{ slug: "managed-claude", name: "Hosted Claude" }] }),
       provider("hostOntoScience", {
         models: [{ slug: "standalone-onto", name: "Standalone OntoScience" }],
       }),
@@ -216,19 +218,19 @@ it("routes each logical provider selection to the native instance owning that mo
 it("uses OntoScience models and broker authorization for Codex and Claude while enabled", () => {
   const catalog = {
     providers: [
-      provider("hostDefault", {
+      provider("codex-managed", {
         auth: { status: "unauthenticated" },
         models: [{ slug: "managed-codex", name: "Managed Codex" }],
       }),
-      provider("codex", { models: [{ slug: "local-codex", name: "Local Codex" }] }),
-      provider("hostClaude", {
+      provider("codex-local", { models: [{ slug: "local-codex", name: "Local Codex" }] }),
+      provider("claude-managed", {
         auth: { status: "unauthenticated" },
         models: [{ slug: "managed-claude", name: "Managed Claude" }],
       }),
       provider("hostOntoScience", {
         models: [{ slug: "standalone-onto", name: "Standalone OntoScience" }],
       }),
-      provider("claudeAgent", {
+      provider("claude-local", {
         driver: "claudeAgent",
         models: [{ slug: "local-claude", name: "Local Claude" }],
       }),
@@ -258,7 +260,7 @@ it("uses OntoScience models and broker authorization for Codex and Claude while 
       { model: "managed-codex" },
       { codex: true, claude: false },
     ).instanceId,
-  ).toBe("hostDefault");
+  ).toBe("codex-managed");
   expect(
     requireT3ChatModelSelection(
       catalog,
@@ -266,7 +268,7 @@ it("uses OntoScience models and broker authorization for Codex and Claude while 
       { model: "local-claude" },
       { codex: true, claude: false },
     ).instanceId,
-  ).toBe("claudeAgent");
+  ).toBe("claude-local");
   expect(() =>
     requireT3ChatModelSelection(
       catalog,
@@ -280,16 +282,16 @@ it("uses OntoScience models and broker authorization for Codex and Claude while 
 it("uses native Codex and Claude models and reports their local authentication when disabled", () => {
   const catalog = {
     providers: [
-      provider("hostDefault", { models: [{ slug: "managed-codex", name: "Managed Codex" }] }),
-      provider("codex", {
+      provider("codex-managed", { models: [{ slug: "managed-codex", name: "Managed Codex" }] }),
+      provider("codex-local", {
         auth: { status: "unauthenticated" },
         models: [{ slug: "local-codex", name: "Local Codex" }],
       }),
-      provider("hostClaude", { models: [{ slug: "managed-claude", name: "Managed Claude" }] }),
+      provider("claude-managed", { models: [{ slug: "managed-claude", name: "Managed Claude" }] }),
       provider("hostOntoScience", {
         models: [{ slug: "standalone-onto", name: "Standalone OntoScience" }],
       }),
-      provider("claudeAgent", {
+      provider("claude-local", {
         driver: "claudeAgent",
         auth: { status: "unauthenticated" },
         models: [{ slug: "local-claude", name: "Local Claude" }],
@@ -369,10 +371,10 @@ it("preserves session models that are not available for application text generat
 it("switches Codex and Claude OntoScience credential sources independently", () => {
   const catalog = {
     providers: [
-      provider("hostDefault", { models: [{ slug: "managed-codex", name: "Managed Codex" }] }),
-      provider("codex", { models: [{ slug: "local-codex", name: "Local Codex" }] }),
-      provider("hostClaude", { models: [{ slug: "managed-claude", name: "Managed Claude" }] }),
-      provider("claudeAgent", {
+      provider("codex-managed", { models: [{ slug: "managed-codex", name: "Managed Codex" }] }),
+      provider("codex-local", { models: [{ slug: "local-codex", name: "Local Codex" }] }),
+      provider("claude-managed", { models: [{ slug: "managed-claude", name: "Managed Claude" }] }),
+      provider("claude-local", {
         driver: "claudeAgent",
         models: [{ slug: "local-claude", name: "Local Claude" }],
       }),
@@ -388,17 +390,17 @@ it("switches Codex and Claude OntoScience credential sources independently", () 
   ]);
   expect(
     requireT3ChatModelSelection(catalog, "codex", { model: "managed-codex" }, modes).instanceId,
-  ).toBe("hostDefault");
+  ).toBe("codex-managed");
   expect(
     requireT3ChatModelSelection(catalog, "claude", { model: "local-claude" }, modes).instanceId,
-  ).toBe("claudeAgent");
+  ).toBe("claude-local");
 });
 
 it("offers all available chat models without implicitly choosing one", () => {
   expect(
     availableT3ChatModels({
       providers: [
-        provider("codex", {
+        provider("codex-local", {
           models: [
             { slug: "embedding", name: "Embedding", supportsTextGeneration: false },
             { slug: "chat-first", name: "Chat first", supportsTextGeneration: true },
@@ -408,7 +410,7 @@ it("offers all available chat models without implicitly choosing one", () => {
       ],
     }).map(({ instanceId, model }) => ({ instanceId, model })),
   ).toEqual([
-    { instanceId: "codex", model: "chat-first" },
+    { instanceId: "codex-local", model: "chat-first" },
     { instanceId: "later", model: "later-chat" },
   ]);
 });
@@ -416,7 +418,7 @@ it("offers all available chat models without implicitly choosing one", () => {
 it("preserves native T3 model details in the agent contract", () => {
   const [agent] = projectT3Providers({
     providers: [
-      provider("hostDefault", {
+      provider("codex-managed", {
         models: [
           {
             slug: "native-detail",
@@ -452,7 +454,7 @@ it("projects native Claude effort descriptors into model config", () => {
   const [agent] = projectT3Providers(
     {
       providers: [
-        provider("claudeAgent", {
+        provider("claude-local", {
           driver: "claudeAgent",
           models: [
             {
@@ -512,7 +514,7 @@ it("rejects provider catalogs with option roles outside the T3 contract", () => 
   expect(() =>
     availableT3ChatModels({
       providers: [
-        provider("hostDefault", {
+        provider("codex-managed", {
           models: [
             {
               slug: "chat",
@@ -547,4 +549,44 @@ it("does not select an unavailable provider or a provider with only non-chat mod
       ],
     }),
   ).toEqual([]);
+});
+
+it("preserves an explicit execution identity across mode changes and rejects a borrowed catalog", () => {
+  const catalog = { providers: [provider("codex-local"), provider("codex-managed")] };
+  expect(
+    resolveT3ProviderInstanceId(
+      catalog,
+      "codex",
+      "native",
+      { codex: true, claude: true },
+      "codex-local",
+    ),
+  ).toBe("codex-local");
+  expect(
+    resolveT3ProviderInstanceId(
+      catalog,
+      "codex",
+      "native",
+      { codex: false, claude: false },
+      "codex-managed",
+    ),
+  ).toBe("codex-managed");
+  expect(
+    projectT3ExecutionAgent(
+      { providers: [provider("codex-local"), provider("codex-managed", { installed: false })] },
+      "codex-local",
+    ),
+  ).toMatchObject({ id: "codex", available: true });
+  expect(() =>
+    resolveT3ProviderInstanceId(catalog, "claude", "native", undefined, "codex-local"),
+  ).toThrow("unavailable");
+  expect(() =>
+    resolveT3ProviderInstanceId(
+      { providers: [provider("codex-local", { models: [] }), provider("codex-managed")] },
+      "codex",
+      "native",
+      undefined,
+      "codex-local",
+    ),
+  ).toThrow("unavailable");
 });

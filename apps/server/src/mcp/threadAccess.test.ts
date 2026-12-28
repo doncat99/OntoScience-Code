@@ -67,7 +67,7 @@ const readBare = (
         threadId: id,
         projectId: ProjectId.make("project:thread-access"),
         title: id,
-        modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5" },
+        modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5" },
         runtimeMode: "full-access",
         interactionMode: "default",
         branch: null,

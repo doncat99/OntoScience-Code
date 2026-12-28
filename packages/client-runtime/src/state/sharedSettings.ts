@@ -90,7 +90,7 @@ export function projectToolApprovals(
             : group?.label;
         const provider =
           settings.providerInstances[approval.instanceId]?.displayName ??
-          (approval.instanceId === "codex" ? "Codex" : approval.instanceId);
+          (approval.instanceId === "codex-local" ? "Codex" : approval.instanceId);
         return {
           approval,
           environmentId: environment.environmentId,

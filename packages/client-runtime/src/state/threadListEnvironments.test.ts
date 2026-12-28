@@ -25,7 +25,7 @@ function makeConfig(
 ): ServerConfig {
   return {
     providers: (
-      options.providers ?? [{ instanceId: "codex", driver: "codex", displayName: "Codex" }]
+      options.providers ?? [{ instanceId: "codex-local", driver: "codex", displayName: "Codex" }]
     ).map((provider) => ({ enabled: true, ...provider })),
     environment: {
       capabilities:
@@ -48,7 +48,7 @@ describe("createThreadListEnvironmentsAtom", () => {
       makeConfig({
         providers: [
           {
-            instanceId: "codex",
+            instanceId: "codex-local",
             driver: "codex",
             displayName: `Codex ${index + 1}`,
             accentColor: "#3b82f6",
@@ -124,7 +124,7 @@ describe("createThreadListEnvironmentsAtom", () => {
     const hostB = EnvironmentId.make("host-b");
     const hostC = EnvironmentId.make("host-c");
     const configA = makeConfig({
-      providers: [{ instanceId: "codex", driver: "codex", displayName: "Work" }],
+      providers: [{ instanceId: "codex-local", driver: "codex", displayName: "Work" }],
       machine: "laptop",
       threadAutoSettleOptOut: false,
       snoozePresets: undefined,
@@ -153,7 +153,7 @@ describe("createThreadListEnvironmentsAtom", () => {
       const configAProviders = makeConfig({
         providers: [
           {
-            instanceId: "codex",
+            instanceId: "codex-local",
             driver: "codex",
             displayName: "Work Renamed",
             accentColor: "#ef4444",
@@ -190,7 +190,7 @@ describe("createThreadListEnvironmentsAtom", () => {
       const configAMachine = makeConfig({
         providers: [
           {
-            instanceId: "codex",
+            instanceId: "codex-local",
             driver: "codex",
             displayName: "Work Renamed",
             accentColor: "#ef4444",
@@ -224,7 +224,7 @@ describe("createThreadListEnvironmentsAtom", () => {
       const configACapability = makeConfig({
         providers: [
           {
-            instanceId: "codex",
+            instanceId: "codex-local",
             driver: "codex",
             displayName: "Work Renamed",
             accentColor: "#ef4444",
@@ -258,7 +258,7 @@ describe("createThreadListEnvironmentsAtom", () => {
       const configASnooze = makeConfig({
         providers: [
           {
-            instanceId: "codex",
+            instanceId: "codex-local",
             driver: "codex",
             displayName: "Work Renamed",
             accentColor: "#ef4444",
@@ -295,7 +295,7 @@ describe("createThreadListEnvironmentsAtom", () => {
       const configASnoozeEmpty = makeConfig({
         providers: [
           {
-            instanceId: "codex",
+            instanceId: "codex-local",
             driver: "codex",
             displayName: "Work Renamed",
             accentColor: "#ef4444",

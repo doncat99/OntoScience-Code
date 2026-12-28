@@ -15,10 +15,10 @@ import * as TestClock from "effect/testing/TestClock";
 import * as ProviderInstallationGate from "./ProviderInstallationGate.ts";
 import { fileInstallingMarker } from "./providerMaintenanceCommandCoordinator.ts";
 
-const INSTANCE_ID = ProviderInstanceId.make("codex");
+const INSTANCE_ID = ProviderInstanceId.make("codex-local");
 const MISSING_CLI_ID = ProviderInstanceId.make("codexMissing");
 const OTHER_BUN_ID = ProviderInstanceId.make("codexOtherBun");
-const UNRELATED_ID = ProviderInstanceId.make("claudeAgent");
+const UNRELATED_ID = ProviderInstanceId.make("claude-local");
 const NO_UPDATER_ID = ProviderInstanceId.make("codexNoUpdater");
 const PI = ProviderDriverKind.make("pi");
 const PI_PACKAGE = "@earendil-works/pi-coding-agent";

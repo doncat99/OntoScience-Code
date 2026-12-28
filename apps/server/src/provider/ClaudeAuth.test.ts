@@ -86,7 +86,7 @@ const makeHarness = Effect.fn("ClaudeAuth.test.makeHarness")(function* (
   );
   let changes = 0;
   const controller = yield* makeClaudeAuth({
-    instanceId: ProviderInstanceId.make("claudeAgent"),
+    instanceId: ProviderInstanceId.make("claude-local"),
     credentialKey: `claude:home:${dir}`,
     binaryPath,
     environment: { PATH: "/usr/bin:/bin", HOME: dir },

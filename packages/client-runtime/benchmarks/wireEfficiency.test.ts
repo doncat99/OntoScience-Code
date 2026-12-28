@@ -432,7 +432,7 @@ function makeRichCommandProjection(): OrchestrationV2ThreadProjection {
   const scopeId = CheckpointScopeId.make("scope-root");
   const checkpointId = CheckpointId.make("cp-1");
   const sessionId = ProviderSessionId.make("session-1");
-  const providerInstanceId = ProviderInstanceId.make("codex");
+  const providerInstanceId = ProviderInstanceId.make("codex-local");
   const nodeId = NodeId.make("node-root");
 
   const visibleTurnItems: OrchestrationV2ProjectedTurnItem[] = Array.from(

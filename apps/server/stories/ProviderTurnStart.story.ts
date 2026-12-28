@@ -304,7 +304,7 @@ const collectGarbage = NodeVM.runInNewContext("gc") as () => void;
 describe("Regressions: Provider turn startup", () => {
   it.effect("a turn started after a provider switch lets go of earlier handoffs", () => {
     const thread = Thread.ref("switch-back-release");
-    const codexModel = { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" };
+    const codexModel = { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.4" };
     const claudeModel = {
       instanceId: ProviderInstanceId.make("claude"),
       model: "claude-sonnet-4-6",

@@ -75,7 +75,7 @@ it("delegates only explicitly selected business turns with the actual model and 
     text: "Analyze evidence",
     attachmentCount: 1,
     modelSelection: {
-      instanceId: "hostDefault",
+      instanceId: "codex-managed",
       model: "selected-model",
       options: [{ id: "verbosity", value: "high" }],
     },

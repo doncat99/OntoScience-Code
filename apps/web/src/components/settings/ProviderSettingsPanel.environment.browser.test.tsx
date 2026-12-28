@@ -184,7 +184,7 @@ import { providerManualRefreshStampAtom } from "../../state/server";
 import { EnvironmentProviderSettings } from "./ProviderSettingsPanel";
 
 const environmentId = EnvironmentId.make("remote-device");
-const codexId = ProviderInstanceId.make("codex");
+const codexId = ProviderInstanceId.make("codex-local");
 const customId = ProviderInstanceId.make("codex_work");
 
 function provider(): ServerProvider {
@@ -262,12 +262,12 @@ describe("EnvironmentProviderSettings routing", () => {
     await setup();
     const hosted = [
       {
-        instanceId: ProviderInstanceId.make("hostDefault"),
+        instanceId: ProviderInstanceId.make("codex-managed"),
         driver: ProviderDriverKind.make("codex"),
         displayName: "Hosted Codex",
       },
       {
-        instanceId: ProviderInstanceId.make("hostClaude"),
+        instanceId: ProviderInstanceId.make("claude-managed"),
         driver: ProviderDriverKind.make("claudeAgent"),
         displayName: "Hosted Claude",
       },
@@ -299,7 +299,7 @@ describe("EnvironmentProviderSettings routing", () => {
     state.useOntoScienceCredentials.claude = true;
     const localClaude = {
       ...provider(),
-      instanceId: ProviderInstanceId.make("claudeAgent"),
+      instanceId: ProviderInstanceId.make("claude-local"),
       driver: ProviderDriverKind.make("claudeAgent"),
       status: "warning" as const,
       auth: { status: "unauthenticated" as const },
@@ -311,7 +311,7 @@ describe("EnvironmentProviderSettings routing", () => {
       localClaude,
       {
         ...localClaude,
-        instanceId: ProviderInstanceId.make("hostClaude"),
+        instanceId: ProviderInstanceId.make("claude-managed"),
         status: "ready",
         auth: { status: "authenticated", label: "OntoScience" },
       },
@@ -345,7 +345,7 @@ describe("EnvironmentProviderSettings routing", () => {
     await setup();
     const localClaude = {
       ...provider(),
-      instanceId: ProviderInstanceId.make("claudeAgent"),
+      instanceId: ProviderInstanceId.make("claude-local"),
       driver: ProviderDriverKind.make("claudeAgent"),
       displayName: "Claude",
     };
@@ -362,7 +362,7 @@ describe("EnvironmentProviderSettings routing", () => {
     await setup();
     const localClaude = {
       ...provider(),
-      instanceId: ProviderInstanceId.make("claudeAgent"),
+      instanceId: ProviderInstanceId.make("claude-local"),
       driver: ProviderDriverKind.make("claudeAgent"),
       status: "warning" as const,
       auth: { status: "unauthenticated" as const },

@@ -52,7 +52,7 @@ import { makeRollbackAdapter, makeRootTurnNode } from "../../testkit/CheckpointF
 
 const threadId = ThreadId.make("thread:task-folder-rewind");
 const providerThreadId = ProviderThreadId.make("provider-thread:task-folder-rewind");
-const providerInstanceId = ProviderInstanceId.make("codex");
+const providerInstanceId = ProviderInstanceId.make("codex-local");
 const driver = ProviderDriverKind.make("codex");
 const modelSelection = { instanceId: providerInstanceId, model: "test" };
 const branch = "feature/rewind";

@@ -64,7 +64,7 @@ function fullShell(
   pendingRuntimeRequest: OrchestrationV2PendingRuntimeRequestSummary | null = null,
 ): OrchestrationV2ThreadShell {
   const threadId = ThreadId.make(id);
-  const providerInstanceId = ProviderInstanceId.make("codex");
+  const providerInstanceId = ProviderInstanceId.make("codex-local");
   return {
     id: threadId,
     projectId: ProjectId.make("project-1"),

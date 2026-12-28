@@ -566,7 +566,7 @@ describe("thread outbox", () => {
     const creationMessage = {
       ...base,
       modelSelection: {
-        instanceId: ProviderInstanceId.make("codex"),
+        instanceId: ProviderInstanceId.make("codex-local"),
         model: "gpt-5.4",
       },
       creation: {

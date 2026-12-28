@@ -93,7 +93,7 @@ layer("OrchestrationEventStore", (it) => {
       const threadId = ThreadId.make("thread:subagent-prompt");
       const id = NodeId.make("node:subagent-prompt");
       const driver = ProviderDriverKind.make("claudeAgent");
-      const providerInstanceId = ProviderInstanceId.make("claudeAgent");
+      const providerInstanceId = ProviderInstanceId.make("claude-local");
       const prompt = "Audit the repository. ".repeat(200);
       const subagent = (index: number, progress: string, nextPrompt = prompt) =>
         ({
@@ -218,7 +218,7 @@ layer("OrchestrationEventStore", (it) => {
           origin: "provider_native",
           createdBy: "agent",
           driver: ProviderDriverKind.make("claudeAgent"),
-          providerInstanceId: ProviderInstanceId.make("claudeAgent"),
+          providerInstanceId: ProviderInstanceId.make("claude-local"),
           providerThreadId: null,
           childThreadId: null,
           nativeTaskRef: null,

@@ -202,8 +202,8 @@ it.layer(layerPolicy)("ManagedPolicy.load", (it) => {
           JSON.stringify({
             ...base,
             settings: {
-              "providerInstances.codex.driver": { value: "codex", locked: true },
-              "providerInstances.codex.config.launchArgs": {
+              "providerInstances.codex-local.driver": { value: "codex", locked: true },
+              "providerInstances.codex-local.config.launchArgs": {
                 value: "-c model_provider=corp",
                 locked: true,
               },
@@ -288,7 +288,7 @@ it.layer(layerPolicy)("ManagedPolicy.load", (it) => {
         const settings = {
           ...DEFAULT_SERVER_SETTINGS,
           providerInstances: {
-            codex: {
+            "codex-local": {
               driver: codex,
               environment: [
                 variable("HTTPS_PROXY", "http://mine"),
@@ -318,7 +318,7 @@ it.layer(layerPolicy)("ManagedPolicy.load", (it) => {
             policyOn(platform),
             (policy) =>
               policy.providers.applyLimits(settings).providerInstances[
-                ProviderInstanceId.make("codex")
+                ProviderInstanceId.make("codex-local")
               ]?.environment,
           );
         assert.deepEqual(yield* environmentOn("win32"), [
@@ -331,7 +331,7 @@ it.layer(layerPolicy)("ManagedPolicy.load", (it) => {
         // Saving what the client was shown keeps the override it never saw.
         const linux = yield* policyOn("linux");
         const shown = linux.providers.applyLimits(settings);
-        const codexId = ProviderInstanceId.make("codex");
+        const codexId = ProviderInstanceId.make("codex-local");
         const saved = linux.providers.vetWrite(settings, {
           ...shown,
           providerInstances: {
@@ -361,7 +361,7 @@ it.layer(layerPolicy)("ManagedPolicy.load", (it) => {
             },
           },
         });
-        const claudeId = ProviderInstanceId.make("claudeAgent");
+        const claudeId = ProviderInstanceId.make("claude-local");
         const claudeConfig = homeLocked.providers.applyLimits({
           ...DEFAULT_SERVER_SETTINGS,
           providerInstances: {
@@ -473,12 +473,12 @@ it.layer(layerPolicy)("ManagedPolicy.load", (it) => {
           limits: { providers: { allowedDrivers: ["codex"] } },
         }),
       );
-      const allowed = { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4-mini" };
+      const allowed = { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.4-mini" };
       assert.isNull(
         policy.providers.applyLimits({
           ...DEFAULT_SERVER_SETTINGS,
           speechPostProcessingModelSelection: {
-            instanceId: ProviderInstanceId.make("claudeAgent"),
+            instanceId: ProviderInstanceId.make("claude-local"),
             model: "claude-haiku-4-5",
           },
         }).speechPostProcessingModelSelection,

@@ -14,23 +14,27 @@ import { PortalContainerContext } from "../ui/portal-container";
 import { configureWorkbenchHost, readWorkbenchHost } from "../../workbenchHost";
 import { ProviderModelPicker } from "./ProviderModelPicker";
 
-const instanceId = ProviderInstanceId.make("codex");
+let managedCodexMode = true;
+const instanceId = ProviderInstanceId.make("codex-local");
 const channelLogoUrl = (channel: string) =>
   `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg"><title>${channel}</title></svg>`)}`;
 
 function Picker({ keybindings = [] }: { keybindings?: ResolvedKeybindingsConfig }) {
+  const pickerInstanceId = readWorkbenchHost()
+    ? ProviderInstanceId.make("codex-managed")
+    : instanceId;
   const [model, setModel] = useState("original");
   return (
     <>
       <output aria-label="Selected model">{model}</output>
       <ProviderModelPicker
         environmentId={null}
-        activeInstanceId={instanceId}
+        activeInstanceId={pickerInstanceId}
         model={model}
         lockedProvider={null}
         instanceEntries={deriveProviderInstanceEntries([
           {
-            instanceId,
+            instanceId: pickerInstanceId,
             driver: ProviderDriverKind.make("codex"),
             enabled: true,
             installed: true,
@@ -47,7 +51,7 @@ function Picker({ keybindings = [] }: { keybindings?: ResolvedKeybindingsConfig 
         modelOptionsByInstance={
           new Map([
             [
-              instanceId,
+              pickerInstanceId,
               [
                 { slug: "original", name: "Original model" },
                 { slug: "target", name: "Target model" },
@@ -66,6 +70,7 @@ function HostedPicker({
   showDetails = false,
   withPricing = true,
   withChannels = false,
+  duplicateOpenCcInDefault = false,
   manyModels = false,
   emptyOntoScience = false,
   missingSelection = false,
@@ -75,13 +80,14 @@ function HostedPicker({
   showDetails?: boolean;
   withPricing?: boolean;
   withChannels?: boolean;
+  duplicateOpenCcInDefault?: boolean;
   manyModels?: boolean;
   emptyOntoScience?: boolean;
   missingSelection?: boolean;
   selectedChannel?: string;
   onSelect?: (instanceId: ProviderInstanceId, model: string) => void;
 }) {
-  const hostDefaultId = ProviderInstanceId.make("hostDefault");
+  const hostDefaultId = ProviderInstanceId.make("codex-managed");
   const hostOntoScienceId = ProviderInstanceId.make("hostOntoScience");
   const entries = deriveProviderInstanceEntries([
     {
@@ -146,6 +152,7 @@ function HostedPicker({
       }
       modelOptionsByInstance={
         new Map([
+          [instanceId, [{ slug: "local-only", name: "Local-only model" }]],
           [
             hostDefaultId,
             [
@@ -234,6 +241,23 @@ function HostedPicker({
                     : {}),
                 },
               },
+              ...(duplicateOpenCcInDefault
+                ? [
+                    {
+                      slug: "opencc:gpt",
+                      name: "GPT-6 Sol",
+                      details: {
+                        channel: {
+                          bindingId: "OpenCC",
+                          providerId: "OpenCC",
+                          displayName: "OpenCC",
+                          modelId: "gpt",
+                          logoUrl: channelLogoUrl("OpenCC"),
+                        },
+                      },
+                    },
+                  ]
+                : []),
               ...(manyModels
                 ? Array.from({ length: 40 }, (_, index) => ({
                     slug: `scrollable-model-${index}`,
@@ -289,6 +313,8 @@ function HostedPicker({
 
 it("shows separate equal-name channel choices with channel logos and alphabetical order", async () => {
   configureWorkbenchHost({
+    isOntoScienceProviderForCodexEnabled: () => managedCodexMode,
+    isOntoScienceProviderForClaudeEnabled: () => true,
     httpBaseUrl: "http://127.0.0.1:13775",
     wsBaseUrl: "ws://127.0.0.1:13775",
     branding: { appName: "OntoScience", markUrl: "/branding/ontoscience-symbol.svg" },
@@ -316,9 +342,72 @@ it("shows separate equal-name channel choices with channel logos and alphabetica
   ]);
 });
 
+it("deduplicates a searched Model Bank binding across execution instances and keeps the active one", async () => {
+  if (!readWorkbenchHost())
+    configureWorkbenchHost({
+      isOntoScienceProviderForCodexEnabled: () => managedCodexMode,
+      isOntoScienceProviderForClaudeEnabled: () => true,
+      httpBaseUrl: "http://127.0.0.1:13775",
+      wsBaseUrl: "ws://127.0.0.1:13775",
+      branding: { appName: "OntoScience", markUrl: "/branding/ontoscience-symbol.svg" },
+      readBearerToken: async () => "token",
+    });
+  const onSelect = vi.fn();
+  await using screen = await render(
+    <HostedPicker withChannels duplicateOpenCcInDefault onSelect={onSelect} />,
+  );
+  await page.getByRole("button", { name: "Choose hosted model" }).click();
+
+  const search = page.getByPlaceholder("Search models...");
+  await search.fill("GPT-6 Sol");
+  const options = Array.from(screen.container.ownerDocument.querySelectorAll('[role="option"]'));
+  expect(options).toHaveLength(3);
+  const openCc = options.find(
+    (option) => option.querySelector("img")?.getAttribute("src") === channelLogoUrl("OpenCC"),
+  );
+  expect(openCc).toBeDefined();
+  await page.elementLocator(openCc as HTMLElement).click();
+  expect(onSelect).toHaveBeenCalledWith(ProviderInstanceId.make("codex-managed"), "opencc:gpt");
+});
+
+it("keeps the active OntoScience execution instance when a searched binding is duplicated", async () => {
+  if (!readWorkbenchHost())
+    configureWorkbenchHost({
+      isOntoScienceProviderForCodexEnabled: () => managedCodexMode,
+      isOntoScienceProviderForClaudeEnabled: () => true,
+      httpBaseUrl: "http://127.0.0.1:13775",
+      wsBaseUrl: "ws://127.0.0.1:13775",
+      branding: { appName: "OntoScience", markUrl: "/branding/ontoscience-symbol.svg" },
+      readBearerToken: async () => "token",
+    });
+  const onSelect = vi.fn();
+  await using screen = await render(
+    <HostedPicker
+      withChannels
+      duplicateOpenCcInDefault
+      selectedChannel="OpenRouter"
+      onSelect={onSelect}
+    />,
+  );
+  await page.getByRole("button", { name: "Choose hosted model" }).click();
+
+  const search = page.getByPlaceholder("Search models...");
+  await search.fill("GPT-6 Sol");
+  const options = Array.from(screen.container.ownerDocument.querySelectorAll('[role="option"]'));
+  expect(options).toHaveLength(3);
+  const openCc = options.find(
+    (option) => option.querySelector("img")?.getAttribute("src") === channelLogoUrl("OpenCC"),
+  );
+  expect(openCc).toBeDefined();
+  await page.elementLocator(openCc as HTMLElement).click();
+  expect(onSelect).toHaveBeenCalledWith(ProviderInstanceId.make("hostOntoScience"), "OpenCC:gpt");
+});
+
 it("keeps models without Codex qualification out of the Codex provider list", async () => {
   if (!readWorkbenchHost()) {
     configureWorkbenchHost({
+      isOntoScienceProviderForCodexEnabled: () => managedCodexMode,
+      isOntoScienceProviderForClaudeEnabled: () => true,
       httpBaseUrl: "http://127.0.0.1:13775",
       wsBaseUrl: "ws://127.0.0.1:13775",
       branding: { appName: "OntoScience", markUrl: "/branding/ontoscience-symbol.svg" },
@@ -528,6 +617,8 @@ it("keeps composition keys out of model selection and dismissal", async () => {
 it("opens the active provider catalog with OntoScience first in the workbench", async () => {
   if (!readWorkbenchHost())
     configureWorkbenchHost({
+      isOntoScienceProviderForCodexEnabled: () => managedCodexMode,
+      isOntoScienceProviderForClaudeEnabled: () => true,
       httpBaseUrl: "http://127.0.0.1:13775",
       wsBaseUrl: "ws://127.0.0.1:13775",
       branding: { appName: "OntoScience", markUrl: "/branding/ontoscience-symbol.svg" },
@@ -553,7 +644,7 @@ it("opens the active provider catalog with OntoScience first in the workbench", 
   expect(providers[0]?.querySelector("img")?.getAttribute("src")).toBe(
     "/branding/ontoscience-symbol.svg",
   );
-  expect(providers[1]?.getAttribute("data-model-picker-provider")).toBe("hostDefault");
+  expect(providers[1]?.getAttribute("data-model-picker-provider")).toBe("codex-managed");
   expect(providers[1]?.querySelector("img")).toBeNull();
 
   await page.getByRole("button", { name: "OntoScience", exact: true }).click();
@@ -609,4 +700,35 @@ it("locks background scroll on the owning pop-out window instead of the main win
   );
   expect(wheel(popout.document.body)).toBe(false);
   expect(popout.document.body.style.overflow).toBe("");
+});
+
+it("filters mode-specific searches without replacing the saved execution selection", async () => {
+  try {
+    for (const managed of [true, false]) {
+      managedCodexMode = managed;
+      const onSelect = vi.fn();
+      await using _screen = await render(<HostedPicker onSelect={onSelect} />);
+      await page.getByRole("button", { name: "Choose hosted model" }).click();
+      // Opening a saved selection must not switch the thread's execution mode.
+      expect(onSelect).not.toHaveBeenCalled();
+      await page.getByRole("button", { name: "Codex", exact: true }).click();
+      const search = page.getByPlaceholder("Search models...");
+      await search.fill(managed ? "Local-only" : "Codex model");
+      await expect
+        .element(page.getByRole("option", { name: managed ? /Local-only model/ : /Codex model/ }))
+        .not.toBeInTheDocument();
+      await search.fill(managed ? "Codex model" : "Local-only");
+      const option = page.getByRole("option", {
+        name: managed ? /Codex model/ : /Local-only model/,
+      });
+      await expect.element(option).toBeVisible();
+      await option.click();
+      expect(onSelect).toHaveBeenCalledWith(
+        ProviderInstanceId.make(managed ? "codex-managed" : "codex-local"),
+        managed ? "codex-model" : "local-only",
+      );
+    }
+  } finally {
+    managedCodexMode = true;
+  }
 });

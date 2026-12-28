@@ -29,7 +29,7 @@ describe("thread list reorder availability", () => {
     (section) => {
       const onlineId = EnvironmentId.make("online");
       const offlineId = EnvironmentId.make("offline");
-      const config = makeConfig([{ instanceId: "codex", driver: "codex" }]);
+      const config = makeConfig([{ instanceId: "codex-local", driver: "codex" }]);
       const configs = Atom.make<ReadonlyMap<EnvironmentId, ServerConfig>>(
         new Map([
           [onlineId, config],

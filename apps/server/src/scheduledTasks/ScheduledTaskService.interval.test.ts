@@ -54,7 +54,7 @@ const input = {
   enabled: true,
   projectId: "project-interval-duration",
   workspaceStrategy: { type: "root" },
-  modelSelection: { instanceId: "codex", model: "gpt-5.4" },
+  modelSelection: { instanceId: "codex-local", model: "gpt-5.4" },
   runtimeMode: "full-access",
   interactionMode: "default",
 };
@@ -415,8 +415,11 @@ it.effect.each([
                 id: threadId,
                 projectId: ProjectId.make(input.projectId),
                 title: "Gated thread",
-                providerInstanceId: ProviderInstanceId.make("codex"),
-                modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
+                providerInstanceId: ProviderInstanceId.make("codex-local"),
+                modelSelection: {
+                  instanceId: ProviderInstanceId.make("codex-local"),
+                  model: "gpt-5.4",
+                },
                 runtimeMode: "full-access",
                 interactionMode: "default",
                 branch: null,

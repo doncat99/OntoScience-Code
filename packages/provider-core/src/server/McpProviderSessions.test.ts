@@ -13,7 +13,7 @@ import * as McpProviderSessions from "./McpProviderSessions.ts";
 it.effect("a healthy server cannot clear a different project’s same-named MCP failure", () =>
   Effect.gen(function* () {
     const sessions = yield* McpProviderSessions.McpProviderSessions;
-    const instance = ProviderInstanceId.make("codex");
+    const instance = ProviderInstanceId.make("codex-local");
     const name = "docs";
     const a = ThreadId.make("a");
     const b = ThreadId.make("b");
@@ -48,7 +48,7 @@ it.effect("a healthy server cannot clear a different project’s same-named MCP 
 it.effect("a thread's MCP sign-in stays until that thread recovers or is unloaded", () =>
   Effect.gen(function* () {
     const sessions = yield* McpProviderSessions.McpProviderSessions;
-    const instance = ProviderInstanceId.make("codex");
+    const instance = ProviderInstanceId.make("codex-local");
     const name = "docs";
     const [a, b] = [ThreadId.make("a"), ThreadId.make("b")];
     const signIn = (threadId: ThreadId) => ({
@@ -263,7 +263,7 @@ describe("McpProviderSessions tool results", () => {
         environmentId: EnvironmentId.make("env-tool-results"),
         threadId,
         providerSessionId: "session-2",
-        providerInstanceId: ProviderInstanceId.make("codex"),
+        providerInstanceId: ProviderInstanceId.make("codex-local"),
         endpoint: "http://127.0.0.1/mcp",
         authorizationHeader: "Bearer token",
         browserToolsAvailable: false,
@@ -319,7 +319,7 @@ describe("McpProviderSessions approval requests", () => {
     environmentId: EnvironmentId.make("env-approval-requests"),
     threadId,
     providerSessionId,
-    providerInstanceId: ProviderInstanceId.make("codex"),
+    providerInstanceId: ProviderInstanceId.make("codex-local"),
     endpoint: "http://127.0.0.1/mcp",
     authorizationHeader: "Bearer token",
     browserToolsAvailable: false,

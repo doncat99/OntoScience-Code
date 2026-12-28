@@ -106,7 +106,7 @@ const PREFLIGHT_PRIMARY_STATES = [
 
 it.effect.each(PREFLIGHT_PRIMARY_STATES)("text generation preflight: %s", (primaryState) =>
   Effect.gen(function* () {
-    const primary = ProviderInstanceId.make("codex");
+    const primary = ProviderInstanceId.make("codex-local");
     const fallback = ProviderInstanceId.make("claude_work");
     const projectId = ProjectId.make("project-a");
     const selection = {
@@ -251,7 +251,7 @@ it.effect.each(["openrouter", "opencode"] as const)(
   "a review guide aimed at %s falls back to an agent that can read the checkout",
   (writer) =>
     Effect.gen(function* () {
-      const claude = ProviderInstanceId.make("claudeAgent");
+      const claude = ProviderInstanceId.make("claude-local");
       const driver = ProviderDriverKind.make("claudeAgent");
       const calls: ModelSelection[] = [];
       const claudeSnapshot: ServerProvider = {
@@ -355,7 +355,7 @@ it.effect.each(["openrouter", "opencode"] as const)(
 
 it.effect("a provider update does not hold a branch name past its timeout", () =>
   Effect.gen(function* () {
-    const instanceId = ProviderInstanceId.make("codex");
+    const instanceId = ProviderInstanceId.make("codex-local");
     const driver = ProviderDriverKind.make("codex");
     const calls: ModelSelection[] = [];
     const instance = {

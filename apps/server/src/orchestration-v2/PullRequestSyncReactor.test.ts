@@ -345,7 +345,7 @@ function runUpdated(
     `event:${threadId}:${status}`,
     "run.updated",
     makeRun(threadId, runId, at, {
-      modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5" },
+      modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5" },
       userMessageId: MessageId.make(`message:${threadId}:1`),
       status,
       startedAt: at,

@@ -182,7 +182,7 @@ import {
 
 it("sameProvidersIgnoringCheckedAt ignores volatile check stamps but catches real and legacy snapshot changes", () => {
   const base: ServerProvider = {
-    instanceId: ProviderInstanceId.make("codex"),
+    instanceId: ProviderInstanceId.make("codex-local"),
     driver: ProviderDriverKind.make("codex"),
     enabled: true,
     installed: true,
@@ -268,7 +268,7 @@ const TEST_DEFAULT_DATE = DateTime.makeUnsafe(TEST_DEFAULT_ISO);
 const makeTestThreadShell = (
   overrides: Partial<OrchestrationV2ThreadShell> & { readonly id: ThreadId },
 ): OrchestrationV2ThreadShell => {
-  const instanceId = overrides.providerInstanceId ?? ProviderInstanceId.make("codex");
+  const instanceId = overrides.providerInstanceId ?? ProviderInstanceId.make("codex-local");
   return {
     createdBy: "user",
     creationSource: "web",
@@ -340,7 +340,7 @@ const makeEmptyThreadProjection = (
 });
 
 const makeTestServerProvider = (overrides: Partial<ServerProvider> = {}): ServerProvider => ({
-  instanceId: ProviderInstanceId.make("codex"),
+  instanceId: ProviderInstanceId.make("codex-local"),
   driver: ProviderDriverKind.make("codex"),
   enabled: true,
   installed: true,
@@ -355,7 +355,7 @@ const makeTestServerProvider = (overrides: Partial<ServerProvider> = {}): Server
 });
 
 const makeTestProviderInstance = (overrides: Partial<ProviderInstance> = {}): ProviderInstance => {
-  const instanceId = overrides.instanceId ?? ProviderInstanceId.make("codex");
+  const instanceId = overrides.instanceId ?? ProviderInstanceId.make("codex-local");
   const driverKind = overrides.driverKind ?? ProviderDriverKind.make("codex");
   const provider = makeTestServerProvider({ instanceId, driver: driverKind });
   return {
@@ -2307,7 +2307,7 @@ it.effect("access changes made while the snapshot loads reach the client after i
 
 it.effect("on-demand clients get provider config without workspace snapshots", () =>
   Effect.gen(function* () {
-    const instanceId = ProviderInstanceId.make("claudeAgent");
+    const instanceId = ProviderInstanceId.make("claude-local");
     const snapshotFor = (cwd: string, checkedAt: string) => ({
       cwd,
       checkedAt,
@@ -2680,7 +2680,7 @@ it.effect(
   "subscribeServerConfig with checkStampDeltas emits compact checkStampsUpdated deltas without resending catalogs",
   () =>
     Effect.gen(function* () {
-      const instanceId = ProviderInstanceId.make("claudeAgent");
+      const instanceId = ProviderInstanceId.make("claude-local");
       const hubId = UsageLimitSourceId.make("hub");
       const initialProvider = makeTestServerProvider({
         instanceId,
@@ -3095,7 +3095,7 @@ it.effect("thread resume replays a deleted thread's deletion and nothing recorde
       makeThread(threadId, DateTime.makeUnsafe(now), {
         projectId: ProjectId.make("project:deleted-resume"),
         title: "Deleted",
-        modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "default" },
+        modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "default" },
         runtimeMode: "approval-required",
         deletedAt: DateTime.makeUnsafe(now),
       }),
@@ -4470,7 +4470,7 @@ it.effect(
       ];
       const providers = [
         makeTestServerProvider({
-          instanceId: ProviderInstanceId.make("claudeAgent"),
+          instanceId: ProviderInstanceId.make("claude-local"),
           driver: ProviderDriverKind.make("claudeAgent"),
           checkedAt: "2026-11-01T00:00:00.000Z",
           models: [
@@ -4778,7 +4778,7 @@ it.effect(
       const now = DateTime.makeUnsafe("2026-11-05T00:00:00.000Z");
       const threadId = ThreadId.make("thread-targeted-projection");
       const projectId = ProjectId.make("project-targeted-projection");
-      const providerInstanceId = ProviderInstanceId.make("claudeAgent");
+      const providerInstanceId = ProviderInstanceId.make("claude-local");
       const thread = makeThread(threadId, now, {
         projectId,
         title: "Targeted",

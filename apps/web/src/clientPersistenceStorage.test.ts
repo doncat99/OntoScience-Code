@@ -37,6 +37,42 @@ afterEach(() => {
 });
 
 describe("clientPersistenceStorage", () => {
+  it("persists renamed favorites and provider preferences before adopting saved settings", async () => {
+    const testWindow = getTestWindow();
+    const key = "t3code:client-settings:v1";
+    testWindow.localStorage.setItem(
+      key,
+      JSON.stringify({
+        favorites: [{ provider: "codex", model: "sol" }],
+        providerModelPreferences: { hostClaude: { hiddenModels: ["fable"], modelOrder: [] } },
+      }),
+    );
+    const { readBrowserClientSettings } = await import("./clientPersistenceStorage");
+    expect(readBrowserClientSettings()).toMatchObject({
+      favorites: [{ provider: "codex-local", model: "sol" }],
+      providerModelPreferences: { "claude-managed": { hiddenModels: ["fable"] } },
+    });
+    const saved = testWindow.localStorage.getItem(key);
+    expect(JSON.parse(saved!)).toMatchObject({ favorites: [{ provider: "codex-local" }] });
+    readBrowserClientSettings();
+    expect(testWindow.localStorage.getItem(key)).toBe(saved);
+  });
+
+  it("does not adopt a migrated selection when durable storage refuses the write", async () => {
+    const testWindow = getTestWindow();
+    const key = "t3code:client-settings:v1";
+    const original = JSON.stringify({ favorites: [{ provider: "codex", model: "sol" }] });
+    testWindow.localStorage.setItem(key, original);
+    vi.spyOn(testWindow.localStorage, "setItem").mockImplementation(() => {
+      throw new Error("quota");
+    });
+    const { readBrowserClientSettings } = await import("./clientPersistenceStorage");
+    expect(() => readBrowserClientSettings()).toThrow(
+      expect.objectContaining({ operation: "write" }),
+    );
+    expect(testWindow.localStorage.getItem(key)).toBe(original);
+  });
+
   it.each(['{"wordWrap":"invalid"}'])(
     "does not treat invalid saved settings as absent: %s",
     async (value) => {

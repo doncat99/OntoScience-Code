@@ -177,7 +177,7 @@ describe("applyServerConfigProjection compact wire events", () => {
     ];
     const fullProviders = [
       {
-        instanceId: "claudeAgent",
+        instanceId: "claude-local",
         driver: "claudeAgent",
         enabled: true,
         installed: true,
@@ -401,7 +401,7 @@ describe("applyServerConfigProjection checkStampsUpdated", () => {
     const slashCommands = [{ name: "compact" }];
     const skills = [{ name: "review", path: "/skills/review", enabled: true }];
     const codex = {
-      instanceId: "codex",
+      instanceId: "codex-local",
       driver: "codex",
       enabled: true,
       installed: true,
@@ -424,7 +424,7 @@ describe("applyServerConfigProjection checkStampsUpdated", () => {
     } as unknown as ServerConfig["providers"][number];
     const claude = {
       ...codex,
-      instanceId: "claudeAgent",
+      instanceId: "claude-local",
       driver: "claudeAgent",
     } as unknown as ServerConfig["providers"][number];
     const hubAccounts = [
@@ -470,7 +470,7 @@ describe("applyServerConfigProjection checkStampsUpdated", () => {
       payload: {
         providers: [
           {
-            instanceId: "codex" as ServerConfig["providers"][number]["instanceId"],
+            instanceId: "codex-local" as ServerConfig["providers"][number]["instanceId"],
             checkedAt: "2026-10-25T00:05:00.000Z",
             usageLimitsCheckedAt: "2026-10-25T00:05:00.000Z",
             versionAdvisoryCheckedAt: "2026-10-25T00:05:00.000Z",
@@ -507,7 +507,7 @@ describe("applyServerConfigProjection checkStampsUpdated", () => {
       payload: {
         providers: [
           {
-            instanceId: "codex" as ServerConfig["providers"][number]["instanceId"],
+            instanceId: "codex-local" as ServerConfig["providers"][number]["instanceId"],
             checkedAt: "2026-10-25T00:05:00.000Z",
           },
         ],

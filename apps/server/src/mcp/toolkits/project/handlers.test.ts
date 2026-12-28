@@ -80,7 +80,7 @@ const clientLaunchHarness = (input: {
 }) => {
   const projectId = ProjectId.make("project:client-target");
   const modelSelection = {
-    instanceId: ProviderInstanceId.make("claudeAgent"),
+    instanceId: ProviderInstanceId.make("claude-local"),
     model: "claude-opus",
   };
   const projectDefaultModel =
@@ -438,7 +438,7 @@ it.effect(
       expect(untargeted.result).toMatchObject({ code: "target_required" });
 
       const overrideModel = {
-        instanceId: ProviderInstanceId.make("codex"),
+        instanceId: ProviderInstanceId.make("codex-local"),
         model: "gpt-settings",
       };
       const fromSettings = yield* launchWith("full-access", "full-access", {
@@ -561,9 +561,9 @@ it.effect("a worker launched by a thread starts with that thread's tool override
             activeRunId: RunId.make("run:bot"),
           }),
           projectId: ProjectId.make("project:client-target"),
-          providerInstanceId: ProviderInstanceId.make("claudeAgent"),
+          providerInstanceId: ProviderInstanceId.make("claude-local"),
           modelSelection: {
-            instanceId: ProviderInstanceId.make("claudeAgent"),
+            instanceId: ProviderInstanceId.make("claude-local"),
             model: "claude-opus",
           },
           toolOverrides,
@@ -581,7 +581,7 @@ it.effect("a launch with a model its provider does not advertise creates no thre
     Effect.gen(function* () {
       const launched: Array<ThreadLaunch.ThreadLaunchInput> = [];
       const providers: ServerProvider[] = ["claudeAgent", "codex"].map((driver) => ({
-        instanceId: ProviderInstanceId.make(driver),
+        instanceId: ProviderInstanceId.make(driver === "codex" ? "codex-local" : "claude-local"),
         driver: ProviderDriverKind.make(driver),
         enabled: true,
         installed: true,
@@ -644,11 +644,11 @@ it.effect("a launch with a model its provider does not advertise creates no thre
       }
       expect(launched).toHaveLength(0);
 
-      expect(yield* launchWith("claudeAgent", "Opus")).toMatchObject({
-        modelSelection: { instanceId: "claudeAgent", model: "Opus" },
+      expect(yield* launchWith("claude-local", "Opus")).toMatchObject({
+        modelSelection: { instanceId: "claude-local", model: "Opus" },
       });
-      expect(yield* launchWith("codex", "folder-local")).toMatchObject({
-        modelSelection: { instanceId: "codex", model: "folder-local" },
+      expect(yield* launchWith("codex-local", "folder-local")).toMatchObject({
+        modelSelection: { instanceId: "codex-local", model: "folder-local" },
       });
       expect(launched).toHaveLength(2);
     }),
@@ -1032,9 +1032,12 @@ it.effect("a client launches with the fallback for an exhausted default", () =>
   Effect.scoped(
     Effect.gen(function* () {
       const launched: ThreadLaunch.ThreadLaunchInput[] = [];
-      const fallbackModel = { instanceId: ProviderInstanceId.make("codex"), model: "gpt-6.1-sol" };
+      const fallbackModel = {
+        instanceId: ProviderInstanceId.make("codex-local"),
+        model: "gpt-6.1-sol",
+      };
       const providers: ServerProvider[] = ["claudeAgent", "codex"].map((driver) => ({
-        instanceId: ProviderInstanceId.make(driver),
+        instanceId: ProviderInstanceId.make(driver === "codex" ? "codex-local" : "claude-local"),
         driver: ProviderDriverKind.make(driver),
         enabled: true,
         installed: true,
@@ -1076,7 +1079,7 @@ it.effect("a client's launch passes over a hidden environment default", () =>
   Effect.scoped(
     Effect.gen(function* () {
       const launched: ThreadLaunch.ThreadLaunchInput[] = [];
-      const instanceId = ProviderInstanceId.make("claudeAgent");
+      const instanceId = ProviderInstanceId.make("claude-local");
       const { projectId, call } = yield* clientLaunchHarness({
         runtimeModeCeiling: "full-access",
         launched,
@@ -1152,7 +1155,7 @@ it.live("notifyOnCompletion wakes the caller after a restart resumes the launche
   Effect.gen(function* () {
     const cwd = yield* checkpointWorkspace("launch-notice-restart");
     const driver = ProviderDriverKind.make("claudeAgent");
-    const instanceId = ProviderInstanceId.make("claudeAgent");
+    const instanceId = ProviderInstanceId.make("claude-local");
     const modelSelection = { instanceId, model: "claude-test" };
     const projectId = ProjectId.make("project:launch-notice");
     const callerId = ThreadId.make("thread:launch-notice-caller");

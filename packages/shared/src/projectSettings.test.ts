@@ -50,7 +50,7 @@ describe("resolveProjectSettings", () => {
   });
 
   it("honours the aggregate's own fields only until the server has folded them", () => {
-    const aggregateModel = createModelSelection(ProviderInstanceId.make("codex"), "gpt-5.5");
+    const aggregateModel = createModelSelection(ProviderInstanceId.make("codex-local"), "gpt-5.5");
     const project = {
       defaultModelSelection: aggregateModel,
       defaultThreadEnvMode: "local" as const,
@@ -83,13 +83,16 @@ describe("resolveProjectSettings", () => {
   });
 
   it("keeps the environment default model when the override's provider is disabled", () => {
-    const envSelection = createModelSelection(ProviderInstanceId.make("codex"), "gpt-5.6-mini");
-    const disabledSelection = createModelSelection(ProviderInstanceId.make("claudeAgent"), "opus");
+    const envSelection = createModelSelection(
+      ProviderInstanceId.make("codex-local"),
+      "gpt-5.6-mini",
+    );
+    const disabledSelection = createModelSelection(ProviderInstanceId.make("claude-local"), "opus");
     const settings = applyServerSettingsPatch(DEFAULT_SERVER_SETTINGS, {
       sourceControlWriterModelSelection: envSelection,
       reviewGuideModelSelection: envSelection,
       providerInstances: {
-        [ProviderInstanceId.make("claudeAgent")]: {
+        [ProviderInstanceId.make("claude-local")]: {
           driver: ProviderDriverKind.make("claudeAgent"),
           enabled: false,
         },
@@ -118,7 +121,7 @@ describe("resolveProjectSettings", () => {
   ] as const)(
     "resolves a %s project default model against the environment default",
     (_visibility, hiddenModels, customModels, expectedModel, expectedSource) => {
-      const codex = ProviderInstanceId.make("codex");
+      const codex = ProviderInstanceId.make("codex-local");
       const settings = applyServerSettingsPatch(DEFAULT_SERVER_SETTINGS, {
         defaultModelSelection: createModelSelection(codex, "gpt-6.1-sol"),
         providerInstances: {
@@ -137,7 +140,7 @@ describe("resolveProjectSettings", () => {
   );
 
   it("moves text generation off an instance the project turned off", () => {
-    const codex = ProviderInstanceId.make("codex");
+    const codex = ProviderInstanceId.make("codex-local");
     const settings = {
       ...DEFAULT_SERVER_SETTINGS,
       textGenerationModelSelection: createModelSelection(codex, "gpt-5"),
@@ -147,7 +150,7 @@ describe("resolveProjectSettings", () => {
     };
     expect(
       resolveProjectSettings(settings, projectId).settings.textGenerationModelSelection.instanceId,
-    ).toBe(ProviderInstanceId.make("claudeAgent"));
+    ).toBe(ProviderInstanceId.make("claude-local"));
     expect(
       resolveProjectSettings(settings, otherProjectId).settings.textGenerationModelSelection,
     ).toEqual(settings.textGenerationModelSelection);

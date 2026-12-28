@@ -274,7 +274,7 @@ it("keeps list layout, resolvers, and unaffected rows stable across 12 hosts bec
     ({
       providers: [
         {
-          instanceId: "codex",
+          instanceId: "codex-local",
           driver: "codex",
           enabled: true,
           displayName: overrides?.displayName ?? `Codex ${hostNumber}`,

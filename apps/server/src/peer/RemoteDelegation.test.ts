@@ -92,7 +92,7 @@ const box = descriptorOf("environment-box", "Box", { runScopedThreadWait: true }
 /** The box on a version whose thread waits name the thread's latest answer, whoever sent it. */
 const olderBox = descriptorOf("environment-box", "Box");
 const boxProject = ProjectId.make("project:box");
-const instanceId = ProviderInstanceId.make("codex");
+const instanceId = ProviderInstanceId.make("codex-local");
 const driver = ProviderDriverKind.make("codex");
 const modelSelection = { instanceId, model: "gpt-5.4" };
 

@@ -21,7 +21,7 @@ import * as ProviderReplayHarness from "../../testkit/ProviderReplayHarness.ts";
 // imported history, which the orchestrator hands to the first run here. The run itself is
 // the orchestrator's; this covers what the import writes and that a retry writes nothing.
 
-const modelSelection = { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" };
+const modelSelection = { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.4" };
 const source = {
   environmentId: EnvironmentId.make("environment:laptop"),
   threadId: ThreadId.make("thread:on-the-laptop"),
@@ -52,7 +52,7 @@ const request = {
 };
 
 const codexAdapter: ProviderAdapter.ProviderAdapter["Service"] = {
-  instanceId: ProviderInstanceId.make("codex"),
+  instanceId: ProviderInstanceId.make("codex-local"),
   driver: ProviderDriverKind.make("codex"),
   getCapabilities: () => Effect.succeed(CodexProviderCapabilities),
   planSelectionTransition: () => Effect.succeed({ type: "apply_on_next_turn" }),

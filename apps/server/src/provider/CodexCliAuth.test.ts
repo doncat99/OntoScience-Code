@@ -12,7 +12,7 @@ import * as Stream from "effect/Stream";
 
 import { makeCodexCliAuth } from "./CodexCliAuth.ts";
 
-const instanceId = ProviderInstanceId.make("codex");
+const instanceId = ProviderInstanceId.make("codex-local");
 const apiKey = "sk-test-secret-value";
 
 const isAlive = (pid: number) => {

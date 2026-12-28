@@ -185,7 +185,7 @@ function setup() {
   });
   store.setPrompt(draftId, "Keep this prompt");
   const provider: ServerProvider = {
-    instanceId: ProviderInstanceId.make("codex"),
+    instanceId: ProviderInstanceId.make("codex-local"),
     driver: ProviderDriverKind.make("codex"),
     enabled: true,
     installed: true,
@@ -427,7 +427,7 @@ it("refreshes a stored automatic choice before sending an unsent draft", async (
   const { a, b, draftId, input, store } = fanoutSetup();
   resources.refs = [{ name: "main", current: true, isDefault: true, worktreePath: null }];
   const selections = ["model-a", "model-b"].map((model) =>
-    createModelSelection(ProviderInstanceId.make("codex"), model),
+    createModelSelection(ProviderInstanceId.make("codex-local"), model),
   );
   const threadId = input.draftThread!.threadId;
   const destinationSelections = draftFanoutSelectionsAtom(
@@ -522,7 +522,7 @@ function fanoutSetup() {
   const selectionsOn = (environmentId: EnvironmentId) =>
     draftFanoutSelectionsAtom(scopedThreadKey(scopeThreadRef(environmentId, threadId)));
   const models = (...names: string[]) =>
-    names.map((model) => createModelSelection(ProviderInstanceId.make("codex"), model));
+    names.map((model) => createModelSelection(ProviderInstanceId.make("codex-local"), model));
   appAtomRegistry.set(selectionsOn(b), null);
   appAtomRegistry.set(selectionsOn(a), models("gpt-6.1-sol", "gpt-6.1-luna"));
   store.setDraftThreadContext(draftId, {
@@ -603,7 +603,7 @@ it.each([
   { name: "keeps a model the user picked", explicit: true, remoteDefault: true, model: "sol" },
 ])("$name when the draft switches machine by hand", async ({ explicit, remoteDefault, model }) => {
   const { b, draftId, input, store } = fanoutSetup();
-  const codex = ProviderInstanceId.make("codex");
+  const codex = ProviderInstanceId.make("codex-local");
   resources.projects = resources.projects.map((project) =>
     project.environmentId === b && remoteDefault
       ? { ...project, defaultModelSelection: createModelSelection(codex, "luna") }

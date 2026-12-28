@@ -1,3 +1,4 @@
+import { driverForDefaultInstanceId } from "@t3tools/contracts/providerInstance";
 import { T, Var, msg, useGT, useMessages, type Msg } from "gt-react";
 import { textDirection } from "~/textDirection";
 import { runStopReasonLabel } from "@t3tools/client-runtime/contract-labels";
@@ -918,7 +919,7 @@ function HandoffEndpoint(props: {
         ? model
         : (entry?.displayName ?? props.instanceId);
   const labelColor = providerTextColor(
-    entry?.driverKind ?? ProviderDriverKind.make(props.instanceId),
+    entry?.driverKind ?? driverForDefaultInstanceId(props.instanceId),
   );
   return (
     <SharedTooltipTrigger
@@ -928,7 +929,7 @@ function HandoffEndpoint(props: {
           className="inline-flex min-w-0 items-center gap-1.5 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         >
           <ProviderInstanceIcon
-            driverKind={entry?.driverKind ?? ProviderDriverKind.make(props.instanceId)}
+            driverKind={entry?.driverKind ?? driverForDefaultInstanceId(props.instanceId)}
             displayName={entry?.displayName ?? props.instanceId}
             accentColor={entry?.accentColor}
             acpRegistryAgentId={entry?.acpRegistryAgentId}

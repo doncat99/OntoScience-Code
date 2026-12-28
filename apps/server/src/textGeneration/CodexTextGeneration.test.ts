@@ -23,7 +23,7 @@ import { writeFakeCli } from "@t3tools/provider-testing/fakeCli";
 const decodeCodexSettings = Schema.decodeSync(CodexSettings);
 
 const DEFAULT_TEST_MODEL_SELECTION = createModelSelection(
-  ProviderInstanceId.make("codex"),
+  ProviderInstanceId.make("codex-local"),
   "gpt-5.4-mini",
 );
 
@@ -236,7 +236,10 @@ it.layer(layerCodexTextGenerationTest)("CodexTextGeneration", (it) => {
             const result = yield* textGeneration.generateThreadTitle({
               cwd: process.cwd(),
               message: "Describe this change",
-              modelSelection: createModelSelection(ProviderInstanceId.make("codex"), selectedModel),
+              modelSelection: createModelSelection(
+                ProviderInstanceId.make("codex-local"),
+                selectedModel,
+              ),
             });
             expect(result.title).toBe("Live title");
           }),

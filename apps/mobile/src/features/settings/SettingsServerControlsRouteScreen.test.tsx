@@ -229,7 +229,7 @@ describe("SettingsServerControlsRouteScreen", () => {
     const remote = environment("remote", "Remote");
     const approval = {
       projectId: ProjectId.make("project"),
-      instanceId: ProviderInstanceId.make("codex"),
+      instanceId: ProviderInstanceId.make("codex-local"),
       server: "t3-code-direct",
       tool: "delegate_task",
     } as const;
@@ -259,7 +259,7 @@ describe("SettingsServerControlsRouteScreen", () => {
     const remote = environment("remote", "Remote");
     const delegate = {
       projectId: ProjectId.make("project"),
-      instanceId: ProviderInstanceId.make("codex"),
+      instanceId: ProviderInstanceId.make("codex-local"),
       server: "t3-code-direct",
       tool: "delegate_task",
     } as const;

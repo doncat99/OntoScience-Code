@@ -249,6 +249,103 @@ describe("runMigrations", () => {
     }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
   );
 
+  it.effect(
+    "migrates execution identities atomically while preserving native sessions and opaque content",
+    () =>
+      Effect.gen(function* () {
+        const sql = yield* SqlClient.SqlClient;
+        yield* runMigrations({ toMigrationInclusive: 191 });
+        yield* sql`CREATE TABLE orchestration_identity_fixture (
+        partition TEXT NOT NULL, sequence INTEGER NOT NULL, provider_instance_id TEXT,
+        source_provider_instance_id TEXT, target_provider_instance_id TEXT, payload_json TEXT,
+        PRIMARY KEY (partition, sequence)
+      ) WITHOUT ROWID`;
+        const pairs = [
+          ["codex", "codex-local"],
+          ["hostDefault", "codex-managed"],
+          ["claudeAgent", "claude-local"],
+          ["hostClaude", "claude-managed"],
+        ] as const;
+        for (const [id] of pairs) {
+          const payload = {
+            providerInstanceId: id,
+            driver: "codex",
+            nativeThreadRef: { nativeId: id },
+            modelSelection: { instanceId: id, model: "codex" },
+            text: id,
+            input: { instanceId: id },
+          };
+          for (const sequence of [0, 1])
+            yield* sql`INSERT INTO orchestration_identity_fixture VALUES (${id}, ${sequence}, ${id}, ${id}, ${id}, ${JSON.stringify(payload)})`;
+          yield* sql`INSERT INTO provider_session_runtime (thread_id, provider_name, adapter_key, status, last_seen_at, provider_instance_id, resume_cursor_json, runtime_payload_json)
+          VALUES (${`import:${id}:native`}, 'codex', 'codex', 'idle', '2026-01-01', ${id}, '{"nativeId":"codex"}', ${JSON.stringify({ importedTranscripts: [{ provider: "codex", providerInstanceId: id, providerSessionId: id }] })})`;
+        }
+        yield* runMigrations();
+        for (const [before, after] of pairs) {
+          const rows = yield* sql<{
+            provider_instance_id: string;
+            source_provider_instance_id: string;
+            target_provider_instance_id: string;
+            payload_json: string;
+          }>`SELECT * FROM orchestration_identity_fixture WHERE partition = ${before}`;
+          assert.equal(rows.length, 2);
+          for (const row of rows) {
+            assert.equal(row.provider_instance_id, after);
+            assert.equal(row.source_provider_instance_id, after);
+            assert.equal(row.target_provider_instance_id, after);
+            assert.deepEqual(JSON.parse(row.payload_json), {
+              providerInstanceId: after,
+              driver: "codex",
+              nativeThreadRef: { nativeId: before },
+              modelSelection: { instanceId: after, model: "codex" },
+              text: before,
+              input: { instanceId: before },
+            });
+          }
+          const [runtime] = yield* sql<{
+            thread_id: string;
+            provider_instance_id: string;
+            resume_cursor_json: string;
+            runtime_payload_json: string;
+          }>`SELECT * FROM provider_session_runtime WHERE thread_id = ${`import:${before}:native`}`;
+          assert.equal(runtime!.provider_instance_id, after);
+          assert.deepEqual(JSON.parse(runtime!.resume_cursor_json), { nativeId: "codex" });
+          assert.equal(
+            JSON.parse(runtime!.runtime_payload_json).importedTranscripts[0].providerInstanceId,
+            after,
+          );
+          assert.equal(
+            JSON.parse(runtime!.runtime_payload_json).importedTranscripts[0].providerSessionId,
+            before,
+          );
+        }
+        assert.deepEqual(yield* runMigrations(), []);
+      }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
+  );
+
+  it.effect(
+    "rolls back scalar identities and the migration ledger when a stored record is malformed",
+    () =>
+      Effect.gen(function* () {
+        const sql = yield* SqlClient.SqlClient;
+        yield* runMigrations({ toMigrationInclusive: 191 });
+        yield* sql`INSERT INTO provider_session_runtime (thread_id, provider_name, adapter_key, status, last_seen_at, provider_instance_id, runtime_payload_json)
+        VALUES ('preserved', 'codex', 'codex', 'idle', '2026-01-01', 'codex', 'not json')`;
+        assert.isTrue(Exit.isFailure(yield* Effect.exit(runMigrations())));
+        const [row] = yield* sql<{
+          provider_instance_id: string;
+        }>`SELECT provider_instance_id FROM provider_session_runtime WHERE thread_id = 'preserved'`;
+        assert.equal(row!.provider_instance_id, "codex");
+        assert.isFalse((yield* history).some(([id]) => id === 192));
+        yield* sql`UPDATE provider_session_runtime SET runtime_payload_json = '{}' WHERE thread_id = 'preserved'`;
+        yield* runMigrations();
+        const [recovered] = yield* sql<{
+          provider_instance_id: string;
+        }>`SELECT provider_instance_id FROM provider_session_runtime WHERE thread_id = 'preserved'`;
+        assert.equal(recovered!.provider_instance_id, "codex-local");
+      }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
+  );
+
   it.effect("keeps the migrations that finished before a later one failed", () =>
     Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;
@@ -315,7 +412,7 @@ describe("runMigrations", () => {
   it.effect("seeks the provider thread that owns a native id, past malformed payloads", () =>
     Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;
-      yield* runMigrations({ toMigrationInclusive: 169 });
+      yield* runMigrations();
       yield* sql`
         INSERT INTO orchestration_v2_projection_provider_threads
           (provider_thread_id, thread_id, provider, status, updated_at, payload_json, driver, provider_instance_id)
@@ -323,7 +420,6 @@ describe("runMigrations", () => {
           ('owned', 'thread-a', 'codex', 'idle', '2026-01-01', '{"nativeThreadRef":{"nativeId":"n1"}}', 'codex', 'codex'),
           ('broken', 'thread-b', 'codex', 'idle', '2026-01-01', 'not json', 'codex', 'codex')
       `;
-      yield* runMigrations();
       const rows = yield* sql<{ readonly detail: string }>`
         EXPLAIN QUERY PLAN
         SELECT 1 FROM orchestration_v2_projection_provider_threads

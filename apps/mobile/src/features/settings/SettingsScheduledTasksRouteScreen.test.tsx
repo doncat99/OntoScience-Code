@@ -179,7 +179,7 @@ beforeEach(() => {
     sendMode: "queue",
     workspaceStrategy: { type: "root" },
     modelSelection: {
-      instanceId: ProviderInstanceId.make("codex"),
+      instanceId: ProviderInstanceId.make("codex-local"),
       model: "model",
     },
     runtimeMode: "full-access",

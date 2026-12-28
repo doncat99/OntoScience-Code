@@ -4,8 +4,8 @@ import { describe, expect, it, vi } from "vite-plus/test";
 
 import { resolveUnstartedThreadModelSelection } from "./unstartedThreadModel.ts";
 
-const codex = { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" };
-const claude = { instanceId: ProviderInstanceId.make("claudeAgent"), model: "claude-opus-4-6" };
+const codex = { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.4" };
+const claude = { instanceId: ProviderInstanceId.make("claude-local"), model: "claude-opus-4-6" };
 const unstarted = { modelSelection: codex, latestRun: null, itemCount: 0, runtime: null };
 
 function codexProvider(fields: Partial<ServerProvider>): ServerProvider {
@@ -21,7 +21,7 @@ function codexProvider(fields: Partial<ServerProvider>): ServerProvider {
 
 describe("resolveUnstartedThreadModelSelection", () => {
   it("preserves an unavailable hosted selection before the first turn", () => {
-    for (const instance of ["hostDefault", "hostClaude", "hostOntoScience"]) {
+    for (const instance of ["codex-managed", "claude-managed", "hostOntoScience"]) {
       const selection = { ...codex, instanceId: ProviderInstanceId.make(instance) };
       const disabled = codexProvider({
         instanceId: selection.instanceId,

@@ -221,7 +221,7 @@ const fullStartupProperties = Effect.gen(function* () {
 });
 
 const getAutoBootstrapThreadModelSelection = (): ModelSelection => ({
-  instanceId: ProviderInstanceId.make("codex"),
+  instanceId: ProviderInstanceId.make("codex-local"),
   model: DEFAULT_MODEL,
 });
 

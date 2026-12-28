@@ -43,7 +43,7 @@ import { ProviderSessionManagerV2 } from "./ProviderSessionManager.ts";
 
 const now = DateTime.makeUnsafe(Date.parse("2026-12-10T12:00:00.000Z"));
 const threadId = ThreadId.make("thread-bg");
-const instanceId = ProviderInstanceId.make("claudeAgent");
+const instanceId = ProviderInstanceId.make("claude-local");
 const providerThreadId = ProviderThreadId.make("provider-thread-bg");
 const modelSelection = { instanceId, model: "claude-haiku-4-5" };
 const nodeId = NodeId.make("node-bg");

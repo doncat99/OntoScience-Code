@@ -56,7 +56,7 @@ class ManagedInstallError extends Schema.TaggedError<ManagedInstallError>()("Man
 const CODEX_DRIVER = ProviderDriverKind.make("codex");
 const NATIVE_CLI_DRIVER = ProviderDriverKind.make("nativeCli");
 const OPENCODE_DRIVER = ProviderDriverKind.make("opencode");
-const CODEX_INSTANCE_ID = ProviderInstanceId.make("codex");
+const CODEX_INSTANCE_ID = ProviderInstanceId.make("codex-local");
 const NATIVE_CLI_INSTANCE_ID = ProviderInstanceId.make("nativeCli");
 const OPENCODE_INSTANCE_ID = ProviderInstanceId.make("opencode");
 const encoder = new TextEncoder();

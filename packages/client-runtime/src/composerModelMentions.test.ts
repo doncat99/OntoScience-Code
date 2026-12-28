@@ -94,7 +94,13 @@ describe("collectComposerModelMentions", () => {
         start: 4,
         end: 33,
       },
-      { instanceId: "codex", model: "gpt-5.4", source: "model:codex/gpt-5.4", start: 40, end: 59 },
+      {
+        instanceId: "codex-local",
+        model: "gpt-5.4",
+        source: "model:codex/gpt-5.4",
+        start: 40,
+        end: 59,
+      },
     ]);
   });
 

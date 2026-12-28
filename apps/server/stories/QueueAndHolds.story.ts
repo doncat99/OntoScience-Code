@@ -4,7 +4,7 @@ import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 
 import { Provider, Story, Thread } from "../testkit/story/Story.ts";
 
-const codexModel = { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" };
+const codexModel = { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.4" };
 const altModel = { instanceId: ProviderInstanceId.make("codex_alt"), model: "gpt-5.5" };
 const claudeModel = { instanceId: ProviderInstanceId.make("claude"), model: "claude-sonnet-4-6" };
 

@@ -98,11 +98,11 @@ describe("descriptor helpers", () => {
   });
 
   it("compares complete model selections independent of option ordering", () => {
-    const left = createModelSelection(ProviderInstanceId.make("codex"), "gpt-5.4", [
+    const left = createModelSelection(ProviderInstanceId.make("codex-local"), "gpt-5.4", [
       { id: "reasoningEffort", value: "high" },
       { id: "fastMode", value: true },
     ]);
-    const reordered = createModelSelection(ProviderInstanceId.make("codex"), "gpt-5.4", [
+    const reordered = createModelSelection(ProviderInstanceId.make("codex-local"), "gpt-5.4", [
       { id: "fastMode", value: true },
       { id: "reasoningEffort", value: "high" },
     ]);
@@ -121,14 +121,14 @@ describe("descriptor helpers", () => {
   });
 
   it("keeps the options when the current model is picked again", () => {
-    const codex = ProviderInstanceId.make("codex");
+    const codex = ProviderInstanceId.make("codex-local");
     const current = createModelSelection(codex, "gpt-5.4", [
       { id: "reasoningEffort", value: "high" },
     ]);
 
     expect(pickModelSelection(current, codex, "gpt-5.4")).toBe(current);
     expect(pickModelSelection(current, codex, "gpt-5.5")).toEqual({
-      instanceId: "codex",
+      instanceId: "codex-local",
       model: "gpt-5.5",
     });
     expect(pickModelSelection(current, ProviderInstanceId.make("codex_work"), "gpt-5.4")).toEqual({
@@ -136,7 +136,7 @@ describe("descriptor helpers", () => {
       model: "gpt-5.4",
     });
     expect(pickModelSelection(null, codex, "gpt-5.4")).toEqual({
-      instanceId: "codex",
+      instanceId: "codex-local",
       model: "gpt-5.4",
     });
   });

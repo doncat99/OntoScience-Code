@@ -62,7 +62,7 @@ it.effect("keeps one queued occurrence of a recurring task while its bound threa
     const sentNow: Array<RunId> = [];
     const sql = yield* SqlClient.SqlClient;
     const modelSelection = {
-      instanceId: ProviderInstanceId.make("codex"),
+      instanceId: ProviderInstanceId.make("codex-local"),
       model: "gpt-5.4",
     } as const;
 
@@ -169,7 +169,7 @@ it.effect("keeps one queued occurrence of a recurring task while its bound threa
         projectId,
         threadId,
         workspaceStrategy: { type: "root" },
-        modelSelection: { instanceId: "codex", model: "gpt-5.4" },
+        modelSelection: { instanceId: "codex-local", model: "gpt-5.4" },
         runtimeMode: "full-access",
         interactionMode: "default",
       });
@@ -328,7 +328,7 @@ it.effect("keeps one queued occurrence of a recurring task while its bound threa
           projectId,
           threadId,
           workspaceStrategy: { type: "root" },
-          modelSelection: { instanceId: "codex", model: "gpt-5.4" },
+          modelSelection: { instanceId: "codex-local", model: "gpt-5.4" },
           runtimeMode: "full-access",
           interactionMode: "default",
         }),
@@ -370,7 +370,7 @@ it.effect(
             schedule: { type: "interval", everyMs: 3e14 },
             projectId: "project-idle-poll",
             workspaceStrategy: { type: "root" },
-            modelSelection: { instanceId: "codex", model: "gpt-5.4" },
+            modelSelection: { instanceId: "codex-local", model: "gpt-5.4" },
             runtimeMode: "full-access",
             interactionMode: "default",
           }),
@@ -383,7 +383,7 @@ it.effect(
             schedule: { type: "interval", everyMs: 60_000 },
             projectId: "project-idle-poll",
             workspaceStrategy: { type: "root" },
-            modelSelection: { instanceId: "codex", model: "gpt-5.4" },
+            modelSelection: { instanceId: "codex-local", model: "gpt-5.4" },
             runtimeMode: "full-access",
             interactionMode: "default",
           }),
@@ -438,7 +438,7 @@ it.effect("a fixed-time slot missed while the server was off shows on the task",
             schedule: { type: "fixed_time", timeOfDay: "09:00" },
             projectId: "project-missed-slot",
             workspaceStrategy: { type: "root" },
-            modelSelection: { instanceId: "codex", model: "gpt-5.4" },
+            modelSelection: { instanceId: "codex-local", model: "gpt-5.4" },
             runtimeMode: "full-access",
             interactionMode: "default",
           }),
@@ -560,7 +560,7 @@ it.effect(
         const service = yield* ScheduledTaskService.ScheduledTaskService;
 
         // Seed the previous occurrence that ended its turn while awaiting a running background command.
-        const claudeInstanceId = ProviderInstanceId.make("claudeAgent");
+        const claudeInstanceId = ProviderInstanceId.make("claude-local");
         const claudeModel = { instanceId: claudeInstanceId, model: "claude-haiku-4-5" };
         yield* eventSink.write({
           events: [
@@ -634,7 +634,7 @@ it.effect(
             threadId,
             threadMode: "fresh_session",
             workspaceStrategy: { type: "root" },
-            modelSelection: { instanceId: "claudeAgent", model: "claude-haiku-4-5" },
+            modelSelection: { instanceId: "claude-local", model: "claude-haiku-4-5" },
             runtimeMode: "full-access",
             interactionMode: "default",
           }),
@@ -678,7 +678,7 @@ it.effect("a dispatch that never returns does not stop other due tasks", () =>
           schedule: { type: "interval", everyMs: 60_000 },
           projectId: "project-hung-dispatch",
           workspaceStrategy: { type: "root" },
-          modelSelection: { instanceId: "codex", model: "gpt-5.4" },
+          modelSelection: { instanceId: "codex-local", model: "gpt-5.4" },
           runtimeMode: "full-access",
           interactionMode: "default",
         }).pipe(Effect.flatMap(service.upsert));
@@ -733,7 +733,7 @@ const withClockPolls = <A, E, R>(
           schedule,
           projectId: "project-clock",
           workspaceStrategy: { type: "root" },
-          modelSelection: { instanceId: "codex", model: "gpt-5.4" },
+          modelSelection: { instanceId: "codex-local", model: "gpt-5.4" },
           runtimeMode: "full-access",
           interactionMode: "default",
         }),

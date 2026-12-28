@@ -74,7 +74,7 @@ const invocation = (
     ? {
         threadId: THREAD_ID,
         providerSessionId: "provider-session-1",
-        providerInstanceId: ProviderInstanceId.make("codex"),
+        providerInstanceId: ProviderInstanceId.make("codex-local"),
       }
     : undefined,
   client: undefined,
@@ -113,7 +113,7 @@ function makeThread(pullRequests: ReadonlyArray<ThreadPullRequestLink>): PullReq
     id: THREAD_ID,
     projectId: PROJECT_ID,
     title: "Thread",
-    modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5" },
+    modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5" },
     runtimeMode: "full-access",
     interactionMode: "default",
     branch: null,
@@ -1913,7 +1913,7 @@ it.layer(layerBaseSupport)("pull requests toolkit", (it) => {
         /** The thread's requests, kept for an adapter that passes on what the person answered. */
         const shown = Effect.gen(function* () {
           const sessions = yield* McpProviderSessions.McpProviderSessions;
-          yield* sessions.showsApprovalRequests(ProviderInstanceId.make("codex"));
+          yield* sessions.showsApprovalRequests(ProviderInstanceId.make("codex-local"));
           const provide =
             (client: ReturnType<typeof asClient>) =>
             <A, E, R>(effect: Effect.Effect<A, E, R>) =>

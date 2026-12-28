@@ -10,7 +10,7 @@ import {
 } from "./handoff.ts";
 
 const from = ProviderInstanceId.make("codex_personal");
-const to = ProviderInstanceId.make("claudeAgent");
+const to = ProviderInstanceId.make("claude-local");
 const run = (
   id: string,
   ordinal: number,

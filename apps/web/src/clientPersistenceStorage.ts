@@ -1,6 +1,14 @@
+import * as Schema from "effect/Schema";
+import { migrateExecutionSettings } from "@t3tools/shared/providerInstanceIdentityMigration";
 import { ClientSettingsSchema, type ClientSettings } from "@t3tools/contracts/settings";
 
-import { getLocalStorageItem, setLocalStorageItem } from "./hooks/useLocalStorage";
+import {
+  getLocalStorageItem,
+  setLocalStorageItem,
+  LocalStorageOperationError,
+} from "./hooks/useLocalStorage";
+
+const decodeClientSettings = Schema.decodeUnknownSync(ClientSettingsSchema);
 
 const CLIENT_SETTINGS_STORAGE_KEY = "t3code:client-settings:v1";
 
@@ -13,7 +21,21 @@ export function readBrowserClientSettings(): ClientSettings | null {
     return null;
   }
 
-  return getLocalStorageItem(CLIENT_SETTINGS_STORAGE_KEY, ClientSettingsSchema);
+  const original = getLocalStorageItem(CLIENT_SETTINGS_STORAGE_KEY, Schema.Unknown);
+  if (original === null) return null;
+  const migrated = migrateExecutionSettings(original);
+  let settings: ClientSettings;
+  try {
+    settings = decodeClientSettings(migrated);
+  } catch (cause) {
+    throw new LocalStorageOperationError({
+      operation: "decode",
+      storageKey: CLIENT_SETTINGS_STORAGE_KEY,
+      cause,
+    });
+  }
+  if (migrated !== original) writeBrowserClientSettings(settings);
+  return settings;
 }
 
 export function writeBrowserClientSettings(settings: ClientSettings): void {

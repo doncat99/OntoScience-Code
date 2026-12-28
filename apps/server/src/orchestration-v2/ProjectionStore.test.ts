@@ -105,7 +105,7 @@ const layerTest = Layer.mergeAll(
   SqlitePersistence.layerMemory,
 );
 const modelSelection = {
-  instanceId: ProviderInstanceId.make("codex"),
+  instanceId: ProviderInstanceId.make("codex-local"),
   model: "gpt-5.4",
 } satisfies ModelSelection;
 const driver = ProviderDriverKind.make("codex");
@@ -4158,7 +4158,7 @@ it.effect("a fork's bounded snapshot pages into an inherited turn longer than a 
   Effect.gen(function* () {
     const store = yield* ProjectionStore.ProjectionStoreV2;
     const at = DateTime.makeUnsafe(Date.UTC(2026, 11, 11, 12));
-    const instanceId = ProviderInstanceId.make("codex");
+    const instanceId = ProviderInstanceId.make("codex-local");
     const modelSelection = { instanceId, model: "gpt-5.5" };
     const parentId = ThreadId.make("thread:fork-long-turn:parent");
     const forkId = ThreadId.make("thread:fork-long-turn:fork");
@@ -4295,7 +4295,7 @@ it.effect("a long turn opens with its prompt, then a gap, then its latest rows",
   Effect.gen(function* () {
     const store = yield* ProjectionStore.ProjectionStoreV2;
     const at = DateTime.makeUnsafe(Date.UTC(2026, 11, 13, 12));
-    const instanceId = ProviderInstanceId.make("codex");
+    const instanceId = ProviderInstanceId.make("codex-local");
     const modelSelection = { instanceId, model: "gpt-5.5" };
     const threadId = ThreadId.make("thread:prompt-gap");
     yield* store.apply(
@@ -4438,7 +4438,7 @@ it.effect("a long turn a notification started keeps an earlier prompt out of its
   Effect.gen(function* () {
     const store = yield* ProjectionStore.ProjectionStoreV2;
     const at = DateTime.makeUnsafe(Date.UTC(2026, 11, 14, 12));
-    const instanceId = ProviderInstanceId.make("codex");
+    const instanceId = ProviderInstanceId.make("codex-local");
     const modelSelection = { instanceId, model: "gpt-5.5" };
     const threadId = ThreadId.make("thread:notification-gap");
     yield* store.apply(
@@ -4722,7 +4722,7 @@ it.effect("a fork reads older local history without indexing its parent", () =>
   Effect.gen(function* () {
     const store = yield* ProjectionStore.ProjectionStoreV2;
     const at = DateTime.makeUnsafe(Date.UTC(2026, 11, 11, 12));
-    const instanceId = ProviderInstanceId.make("codex");
+    const instanceId = ProviderInstanceId.make("codex-local");
     const modelSelection = { instanceId, model: "gpt-5.5" };
     const parentId = ThreadId.make("thread:fork-local-older:parent");
     const forkId = ThreadId.make("thread:fork-local-older:fork");
@@ -12607,7 +12607,7 @@ it.layer(layerTest)("ProjectionStoreV2", (it) => {
         const threadId = ThreadId.make("thread:prune-off-window-messages");
         const projectId = ProjectId.make("project:prune-off-window-messages");
         const driver = ProviderDriverKind.make("claudeAgent");
-        const providerInstanceId = ProviderInstanceId.make("claudeAgent");
+        const providerInstanceId = ProviderInstanceId.make("claude-local");
         const modelSelection: ModelSelection = {
           instanceId: providerInstanceId,
           model: "claude-sonnet-4-6",
@@ -13070,7 +13070,7 @@ it.layer(layerTest)("ProjectionStoreV2", (it) => {
         const threadId = ThreadId.make("thread:prune-520-queued-runs");
         const projectId = ProjectId.make("project:prune-520-queued-runs");
         const driver = ProviderDriverKind.make("claudeAgent");
-        const providerInstanceId = ProviderInstanceId.make("claudeAgent");
+        const providerInstanceId = ProviderInstanceId.make("claude-local");
         const modelSelection: ModelSelection = {
           instanceId: providerInstanceId,
           model: "claude-sonnet-4-6",
@@ -14255,7 +14255,7 @@ it.layer(layerTest)("ProjectionStoreV2", (it) => {
       Effect.gen(function* () {
         const store = yield* ProjectionStore.ProjectionStoreV2;
         const now = DateTime.makeUnsafe("2026-09-29T12:00:00.000Z");
-        const providerInstanceId = ProviderInstanceId.make("codex");
+        const providerInstanceId = ProviderInstanceId.make("codex-local");
         const modelSelection = { instanceId: providerInstanceId, model: "gpt-5.4" };
         let eventSeq = 0;
         const nextEventId = () => EventId.make(`event:defer-inv:${++eventSeq}`);

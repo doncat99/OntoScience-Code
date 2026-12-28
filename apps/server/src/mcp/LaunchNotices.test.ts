@@ -116,7 +116,7 @@ it.effect(
           name: "launch-notices",
           adapterRegistry: ProviderAdapterRegistry.layerSingle(
             McpToolkitSupport.makeScriptedProviderAdapter({
-              instanceId: ProviderInstanceId.make("codex"),
+              instanceId: ProviderInstanceId.make("codex-local"),
               driver: ProviderDriverKind.make("codex"),
               model: "gpt-5",
               cwd: process.cwd(),

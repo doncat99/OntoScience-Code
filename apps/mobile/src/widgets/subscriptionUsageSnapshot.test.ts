@@ -25,7 +25,7 @@ const limits = { checkedAt, windows: [window] };
 const deepLink = "t3code-dev://settings/usage?tab=limits";
 function provider(overrides: Partial<ServerProvider> = {}): ServerProvider {
   return {
-    instanceId: ProviderInstanceId.make("codex"),
+    instanceId: ProviderInstanceId.make("codex-local"),
     driver: ProviderDriverKind.make("codex"),
     enabled: true,
     installed: true,

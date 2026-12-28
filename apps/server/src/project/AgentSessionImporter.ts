@@ -251,9 +251,17 @@ const make = Effect.gen(function* () {
           return;
         }
         const source = outcome.source;
-        const threadId = ThreadId.make(
-          `import:${source.providerInstanceId}:${source.providerSessionId}`,
+        // Existing imported thread IDs are opaque identities, even when an instance is renamed.
+        const previousImport = importedRows.find(({ sources }) =>
+          sources.some(
+            (previous) =>
+              previous.providerInstanceId === source.providerInstanceId &&
+              previous.providerSessionId === source.providerSessionId,
+          ),
         );
+        const threadId =
+          previousImport?.threadId ??
+          ThreadId.make(`import:${source.providerInstanceId}:${source.providerSessionId}`);
         if (outcome._tag === "AlreadyImported") {
           if (source.provider === "pi") {
             const previousSource = completedSources.find(

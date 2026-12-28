@@ -33,7 +33,7 @@ const scope = {
   thread: {
     threadId: ThreadId.make("thread-1"),
     providerSessionId: "provider-session-1",
-    providerInstanceId: ProviderInstanceId.make("codex"),
+    providerInstanceId: ProviderInstanceId.make("codex-local"),
   },
   client: undefined,
   capabilities: new Set(["preview"] as const),
@@ -563,7 +563,7 @@ it.effect(
         thread: {
           threadId: ThreadId.make("thread-2"),
           providerSessionId: "provider-session-2",
-          providerInstanceId: ProviderInstanceId.make("codex"),
+          providerInstanceId: ProviderInstanceId.make("codex-local"),
         },
       };
 

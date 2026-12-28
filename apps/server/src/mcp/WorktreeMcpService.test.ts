@@ -56,7 +56,7 @@ const environmentId = EnvironmentId.make("environment-worktree-test");
 const threadId = ThreadId.make("thread-worktree-test");
 const projectId = ProjectId.make("project-worktree-test");
 const workspaceRoot = "/repo/project";
-const claudeInstanceId = ProviderInstanceId.make("claudeAgent");
+const claudeInstanceId = ProviderInstanceId.make("claude-local");
 const claudeDriver = ProviderDriverKind.make("claudeAgent");
 const claudeAdapter: ProviderAdapter.ProviderAdapter["Service"] = {
   instanceId: claudeInstanceId,

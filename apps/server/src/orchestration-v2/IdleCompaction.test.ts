@@ -48,7 +48,7 @@ const MINUTE_MS = 60_000;
 const at = (offset = 0) => DateTime.makeUnsafe(NOW_MS + offset);
 const threadId = ThreadId.make("idle-thread");
 const runId = RunId.make("run-1");
-const instanceId = ProviderInstanceId.make("claudeAgent");
+const instanceId = ProviderInstanceId.make("claude-local");
 const providerThreadId = ProviderThreadId.make("provider-thread");
 const modelSelection = { instanceId, model: "claude-opus-5-5" };
 
@@ -243,7 +243,7 @@ function scheduledFreshRunAfterConversation(
 ): IdleCompactionRecords {
   const data = records(usage);
   const conversationId = ProviderThreadId.make("conversation-provider-thread");
-  const codex = ProviderInstanceId.make("codex");
+  const codex = ProviderInstanceId.make("codex-local");
   const messageId = MessageId.make("message-2");
   const scheduledTaskId = ScheduledTaskId.make("task-1");
   const conversation = data.runs[0]!;
@@ -373,7 +373,10 @@ describe("idleCompactionWindow", () => {
     ];
     expect(idleCompactionWindow(codex, NOW_MS)).toBeNull();
     const switched = records(cache);
-    switched.thread = { ...switched.thread, providerInstanceId: ProviderInstanceId.make("codex") };
+    switched.thread = {
+      ...switched.thread,
+      providerInstanceId: ProviderInstanceId.make("codex-local"),
+    };
     expect(idleCompactionWindow(switched, NOW_MS)).toBeNull();
     const remodeled = records(cache);
     remodeled.thread = {

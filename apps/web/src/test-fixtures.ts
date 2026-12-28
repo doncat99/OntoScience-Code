@@ -28,7 +28,7 @@ export type ThreadFixtureOverrides = Partial<Thread> & {
 export function makeThreadProjectionFixture(): OrchestrationV2ThreadProjection {
   const now = DateTime.makeUnsafe(DEFAULT_TIMESTAMP);
   const id = ThreadId.make("thread-test");
-  const providerInstanceId = ProviderInstanceId.make("codex");
+  const providerInstanceId = ProviderInstanceId.make("codex-local");
   return {
     thread: {
       id,
@@ -80,7 +80,7 @@ export function makeThreadFixture(overrides: ThreadFixtureOverrides = {}): Threa
   const providerInstanceId =
     overrides.providerInstanceId ??
     overrides.modelSelection?.instanceId ??
-    ProviderInstanceId.make("codex");
+    ProviderInstanceId.make("codex-local");
   const modelSelection = overrides.modelSelection ?? {
     instanceId: providerInstanceId,
     model: "gpt-5.4",

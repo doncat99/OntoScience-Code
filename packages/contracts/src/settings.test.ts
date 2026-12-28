@@ -41,13 +41,13 @@ const decodeClaudeSettings = Schema.decodeUnknownSync(ClaudeSettings);
 
 it("keeps hosted usage grants independent of locked provider instances", () => {
   const settings = decodeServerSettings({
-    providerInstances: { hostClaude: { driver: "claudeAgent", usageAccess: "allowed" } },
-    managedUsageAccess: { hostClaude: "denied" },
+    providerInstances: { "claude-managed": { driver: "claudeAgent", usageAccess: "allowed" } },
+    managedUsageAccess: { "claude-managed": "denied" },
   });
-  expect(providerUsageAccess(settings, "hostClaude")).toBe("denied");
-  expect(providerUsageAccess(decodeServerSettings({}), "hostClaude")).toBeUndefined();
+  expect(providerUsageAccess(settings, "claude-managed")).toBe("denied");
+  expect(providerUsageAccess(decodeServerSettings({}), "claude-managed")).toBeUndefined();
   expect(() =>
-    decodeServerSettingsPatch({ managedUsageAccess: { hostClaude: "unknown" } }),
+    decodeServerSettingsPatch({ managedUsageAccess: { "claude-managed": "unknown" } }),
   ).toThrow();
   expect(() => decodeServerSettingsPatch({ managedUsageAccess: { other: "allowed" } })).toThrow();
 });
@@ -104,7 +104,7 @@ describe("ServerSettings secret providers", () => {
     });
     const secret = { provider: "personal", reference: "op://Private/OpenAI/credential" };
     const environment = decodeServerSettings({ providerInstances: providerInstances(secret) })
-      .providerInstances[ProviderInstanceId.make("codex")]?.environment;
+      .providerInstances[ProviderInstanceId.make("codex-local")]?.environment;
     expect(environment).toEqual([
       { name: "OPENAI_API_KEY", value: secret, sensitive: true },
       { name: "BASE_URL", value: "https://example.test", sensitive: false },
@@ -170,7 +170,7 @@ describe("resolveIdleCompaction", () => {
       "onReturn",
     );
     expect(resolveIdleCompaction(settings, ProviderInstanceId.make("claude_personal"))).toBe("off");
-    expect(resolveIdleCompaction(settings, ProviderInstanceId.make("claudeAgent"))).toBe("off");
+    expect(resolveIdleCompaction(settings, ProviderInstanceId.make("claude-local"))).toBe("off");
   });
 
   it("keeps the legacy switch a boolean, as shipped clients decode it", () => {

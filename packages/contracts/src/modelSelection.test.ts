@@ -15,7 +15,7 @@ it.effect("ModelSelection migrates legacy `provider` field to `instanceId`", () 
       model: "gpt-5-codex",
       options: [{ id: "reasoningEffort", value: "high" }],
     });
-    assert.strictEqual(parsed.instanceId, ProviderInstanceId.make("codex"));
+    assert.strictEqual(parsed.instanceId, ProviderInstanceId.make("codex-local"));
     assert.strictEqual(parsed.model, "gpt-5-codex");
     assert.deepStrictEqual(parsed.options, [{ id: "reasoningEffort", value: "high" }]);
   }),

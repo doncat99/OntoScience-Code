@@ -259,7 +259,7 @@ describe("Spec: Selection Restart & Account Switches", () => {
 
 describe("Regressions: Selection Restart & Workspace Handoff", () => {
   const codexModel = {
-    instanceId: ProviderInstanceId.make("codex"),
+    instanceId: ProviderInstanceId.make("codex-local"),
     model: "restart-model-a",
   };
 

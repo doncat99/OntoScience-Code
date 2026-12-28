@@ -17,7 +17,7 @@ const recording = ChatFileAttachment.make({
 
 describe("Spec: Provider Switch & Context Handoff", () => {
   const codexModel = {
-    instanceId: ProviderInstanceId.make("codex"),
+    instanceId: ProviderInstanceId.make("codex-local"),
     model: "gpt-5.4",
   };
   const claudeModel = {
@@ -682,7 +682,7 @@ describe("Spec: Provider Switch & Context Handoff", () => {
     () => {
       const t1 = Thread.ref("same-provider-model-change");
       const nextCodexModel = {
-        instanceId: ProviderInstanceId.make("codex"),
+        instanceId: ProviderInstanceId.make("codex-local"),
         model: "gpt-5.4-mini",
       };
       return story(
@@ -823,7 +823,7 @@ describe("Spec: Turn Lifecycle, Runtime Requests & Provider Switch", () => {
  */
 describe("Regressions: Provider Switch & Fork Recovery", () => {
   const codexModel = {
-    instanceId: ProviderInstanceId.make("codex"),
+    instanceId: ProviderInstanceId.make("codex-local"),
     model: "gpt-5.4",
   };
   const claudeModel = {

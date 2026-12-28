@@ -64,7 +64,7 @@ const taskId = NodeId.make("node-mcp-task-1");
 const now = DateTime.makeUnsafe("2026-08-04T12:00:00.000Z");
 
 const customCodexInstanceId = ProviderInstanceId.make("codex-custom-workspace");
-const parentInstanceId = ProviderInstanceId.make("codex");
+const parentInstanceId = ProviderInstanceId.make("codex-local");
 
 const makeScope = (): McpInvocationContext.McpInvocationScope => ({
   environmentId,

@@ -575,7 +575,7 @@ it.effect(
       },
     };
     const otherEnvironmentProvider = (checkedAt: string): ServerProvider => ({
-      instanceId: ProviderInstanceId.make("codex"),
+      instanceId: ProviderInstanceId.make("codex-local"),
       driver: ProviderDriverKind.make("codex"),
       enabled: true,
       installed: true,

@@ -246,7 +246,7 @@ describe("CodexAdapter runtime policy", () => {
               codexInput: [{ type: "text", text: "test" }],
               runtimePolicy: { runtimeMode: "full-access", interactionMode, cwd: null },
               modelSelection: {
-                instanceId: ProviderInstanceId.make("codex"),
+                instanceId: ProviderInstanceId.make("codex-local"),
                 model: "gpt-5.4",
                 ...(reasoningEffort === undefined
                   ? {}
@@ -285,7 +285,7 @@ describe("CodexAdapter runtime policy", () => {
             cwd: null,
           },
           modelSelection: {
-            instanceId: ProviderInstanceId.make("codex"),
+            instanceId: ProviderInstanceId.make("codex-local"),
             model: "gpt-5.4",
           },
         });
@@ -329,7 +329,7 @@ describe("CodexAdapter runtime policy", () => {
           nativeThreadId: `native-workspace-${runtimeMode}`,
           codexInput: [{ type: "text", text: "test" }],
           runtimePolicy: { runtimeMode, interactionMode: "default", cwd: "/work/app", workspace },
-          modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
+          modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.4" },
           hasT3Mcp: false,
         });
 
@@ -352,7 +352,10 @@ describe("CodexAdapter runtime policy", () => {
   it.effect("sends MCP app model context as untrusted Codex context", () =>
     Effect.gen(function* () {
       const policy = { runtimeMode: "full-access", interactionMode: "default", cwd: null } as const;
-      const modelSelection = { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" };
+      const modelSelection = {
+        instanceId: ProviderInstanceId.make("codex-local"),
+        model: "gpt-5.4",
+      };
       const appContext = [{ key: "mcp_app_todos_list_todos_item-1", text: "Filtered to overdue" }];
       const alone = yield* CodexAdapter.buildCodexTurnStartParams({
         nativeThreadId: "native-app-context",
@@ -389,7 +392,7 @@ describe("CodexAdapter runtime policy", () => {
         codexInput: prompt,
         runtimePolicy: { runtimeMode: "full-access", interactionMode: "default", cwd: null },
         modelSelection: {
-          instanceId: ProviderInstanceId.make("codex"),
+          instanceId: ProviderInstanceId.make("codex-local"),
           model: "gpt-5.4",
         },
         appContext: [{ key: "ontoscience_workbench", text: hostContext }],
@@ -530,7 +533,7 @@ describe("CodexAdapter rollback mapping", () => {
       const providerThread: OrchestrationV2ProviderThread = {
         id: providerThreadId,
         driver: CODEX_DRIVER_KIND,
-        providerInstanceId: ProviderInstanceId.make("codex"),
+        providerInstanceId: ProviderInstanceId.make("codex-local"),
         providerSessionId: ProviderSessionId.make("provider-session-codex-rollback"),
         appThreadId: ThreadId.make("thread-codex-rollback"),
         ownerNodeId: null,
@@ -597,7 +600,7 @@ describe("CodexAdapter fork boundary", () => {
   const makeProviderThread = (now: DateTime.Utc): OrchestrationV2ProviderThread => ({
     id: providerThreadId,
     driver: CODEX_DRIVER_KIND,
-    providerInstanceId: ProviderInstanceId.make("codex"),
+    providerInstanceId: ProviderInstanceId.make("codex-local"),
     providerSessionId: ProviderSessionId.make("provider-session-codex-fork-boundary"),
     appThreadId: ThreadId.make("thread-codex-fork-boundary"),
     ownerNodeId: null,
@@ -1965,7 +1968,7 @@ describe("CodexAdapter model, approvals, MCP & steering", () => {
         environmentId: EnvironmentId.make("environment-codex-mcp"),
         threadId: ThreadId.make(`thread-${scenario}`),
         providerSessionId: `provider-session-${scenario}`,
-        providerInstanceId: ProviderInstanceId.make("codex"),
+        providerInstanceId: ProviderInstanceId.make("codex-local"),
         endpoint: "http://127.0.0.1:43123/mcp",
         authorizationHeader: "Bearer secret-codex-token",
         browserToolsAvailable: true,
@@ -2885,7 +2888,7 @@ describe("CodexAdapter compaction, hooks, audio, effort & thread resume", () => 
           environmentId: EnvironmentId.make("test"),
           threadId: thread.threadId,
           providerSessionId: "context-session",
-          providerInstanceId: ProviderInstanceId.make("codex"),
+          providerInstanceId: ProviderInstanceId.make("codex-local"),
           endpoint: "http://127.0.0.1:43123/mcp",
           authorizationHeader: "Bearer test",
           browserToolsAvailable: true,
@@ -7810,7 +7813,7 @@ describe("CodexAdapter native goals", () => {
           environmentId: EnvironmentId.make("test"),
           threadId: thread.threadId,
           providerSessionId: "wake-session",
-          providerInstanceId: ProviderInstanceId.make("codex"),
+          providerInstanceId: ProviderInstanceId.make("codex-local"),
           endpoint: "http://127.0.0.1:43123/mcp",
           authorizationHeader: "Bearer test",
           browserToolsAvailable: true,

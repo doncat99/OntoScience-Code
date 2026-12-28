@@ -105,7 +105,7 @@ it.each([":", "$", ":range", ":timeout"])(
         hasThread: true,
         hasCompactableConversation: false,
         selectedProviderStatus: {
-          instanceId: "codex",
+          instanceId: "codex-local",
           driver: "codex",
           slashCommands: [],
           skills: [{ name: "verify", path: "/skills/verify/SKILL.md", enabled: true }],

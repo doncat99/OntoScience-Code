@@ -66,7 +66,7 @@ it.live("starts a server on each client's first call, once a thread has saved it
         environmentId: EnvironmentId.make("environment"),
         threadId: ThreadId.make(thread),
         providerSessionId: thread,
-        providerInstanceId: ProviderInstanceId.make("codex"),
+        providerInstanceId: ProviderInstanceId.make("codex-local"),
         endpoint: "http://127.0.0.1:3773/mcp",
         authorizationHeader: `Bearer ${thread}`,
         browserToolsAvailable: false,

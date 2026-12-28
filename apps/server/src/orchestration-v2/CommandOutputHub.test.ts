@@ -44,7 +44,7 @@ const layerTest = Layer.mergeAll(
 ).pipe(Layer.provide(NodeCrypto.layerSecureRandom));
 
 const modelSelection = {
-  instanceId: ProviderInstanceId.make("codex"),
+  instanceId: ProviderInstanceId.make("codex-local"),
   model: "gpt-5.4",
 } satisfies ModelSelection;
 const CODEX_DRIVER = ProviderDriverKind.make("codex");

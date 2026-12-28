@@ -21,7 +21,7 @@ describe("provider instance draft", () => {
       } as unknown as ServerConfig,
       providers: [],
       row: {
-        instanceId: ProviderInstanceId.make("claudeAgent"),
+        instanceId: ProviderInstanceId.make("claude-local"),
         driver,
         isDefault: true,
         explicitInstance: { driver, ...saved },

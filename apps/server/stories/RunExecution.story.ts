@@ -186,7 +186,7 @@ describe("Spec: Run Execution", () => {
 
   it.effect("[#38930] starts a turn without work that ended while its thread loaded", () => {
     const t1 = Thread.ref("roster-clear-during-load");
-    const instanceId = ProviderInstanceId.make("codex");
+    const instanceId = ProviderInstanceId.make("codex-local");
     return Story.make({
       name: "roster-clear-during-load",
       providers: { codex: { driver: "codex", scriptResumeThread: true } },

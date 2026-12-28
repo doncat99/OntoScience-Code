@@ -377,7 +377,7 @@ it("signs in to Claude Code with a pasted code, opening claude.ai only when aske
   await click("Set up Claude Code");
   await vi.waitFor(() => expect(state.startProviderAuth).toHaveBeenCalledOnce());
   expect(state.startProviderAuth.mock.calls[0]![0].input).toEqual({
-    instanceId: "claudeAgent",
+    instanceId: "claude-local",
     callbackMode: "client",
   });
   await vi.waitFor(() => expect(pageText()).toContain("Step 2 of 3"));
@@ -395,7 +395,7 @@ it("signs in to Claude Code with a pasted code, opening claude.ai only when aske
   expect(state.completeProviderAuth).toHaveBeenCalledWith({
     environmentId: primaryId,
     input: {
-      instanceId: "claudeAgent",
+      instanceId: "claude-local",
       flowId: "claudeAgent-flow",
       callbackUrl: "pasted-code#state",
     },
@@ -542,7 +542,7 @@ it("stops a sign-in that was still starting when setup is cancelled", async () =
   await vi.waitFor(() =>
     expect(state.cancelProviderAuth).toHaveBeenCalledWith({
       environmentId: primaryId,
-      input: { instanceId: "claudeAgent", flowId: "claudeAgent-flow" },
+      input: { instanceId: "claude-local", flowId: "claudeAgent-flow" },
     }),
   );
 });
@@ -582,7 +582,7 @@ it("stops an install that was still starting when setup is cancelled", async () 
   await vi.waitFor(() =>
     expect(state.cancelProviderInstall).toHaveBeenCalledWith({
       environmentId: primaryId,
-      input: { instanceId: "claudeAgent", operationId: "claudeAgent-install" },
+      input: { instanceId: "claude-local", operationId: "claudeAgent-install" },
     }),
   );
 });
@@ -644,7 +644,7 @@ it("keeps a sign-in handed to a terminal from starting again by itself", async (
   await click("Use a terminal");
   expect(state.cancelProviderAuth).toHaveBeenCalledWith({
     environmentId: primaryId,
-    input: { instanceId: "claudeAgent", flowId: "claudeAgent-flow" },
+    input: { instanceId: "claude-local", flowId: "claudeAgent-flow" },
   });
   await act(async () => setAuth("claudeAgent", signIn("claudeAgent", { phase: "cancelled" })));
   await vi.waitFor(() => expect(pageText()).toContain("Sign-in stopped."));
@@ -719,7 +719,7 @@ it("signs in through the terminal on a server that cannot sign in for the user",
 it("keeps a signed-in ChatGPT account ready, and moves a signed-out one to the Codex CLI", async () => {
   const codexWork = ProviderInstanceId.make("codex-work");
   const managed = {
-    [ProviderInstanceId.make("codex")]: {
+    [ProviderInstanceId.make("codex-local")]: {
       driver: ProviderDriverKind.make("codex"),
       config: { setupMode: "managed" },
     },
@@ -765,7 +765,7 @@ it("follows the Codex CLI install after Set up moves a signed-out ChatGPT accoun
   type Config = { readonly settings: { readonly providerInstances: Instances } };
   type Mutation = { readonly instanceId: string; readonly instance: Instances[string] };
   setup([agent("codex", "Codex", notInstalled), agent("claudeAgent", "Claude Code")], {
-    [ProviderInstanceId.make("codex")]: {
+    [ProviderInstanceId.make("codex-local")]: {
       driver: ProviderDriverKind.make("codex"),
       config: { setupMode: "managed" },
     },
@@ -794,7 +794,7 @@ it("follows the Codex CLI install after Set up moves a signed-out ChatGPT accoun
     "codex",
     Atom.make((get) =>
       get(
-        appAtomRegistry.get(config).settings.providerInstances.codex?.config?.setupMode ===
+        appAtomRegistry.get(config).settings.providerInstances["codex-local"]?.config?.setupMode ===
           "managed"
           ? managedStream
           : cliStream,
@@ -820,7 +820,7 @@ it("follows the Codex CLI install after Set up moves a signed-out ChatGPT accoun
   await vi.waitFor(() =>
     expect(state.refreshProviders).toHaveBeenCalledWith({
       environmentId: primaryId,
-      input: { instanceId: "codex" },
+      input: { instanceId: "codex-local" },
     }),
   );
   expect(pageText()).not.toContain("Installing");

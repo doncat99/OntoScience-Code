@@ -131,7 +131,7 @@ describe("Spec: Provider Event Ingestion", () => {
       const parent = Thread.ref("workflow-metadata-parent");
       const coordinator = Thread.ref("workflow-metadata-coordinator");
       const member = Thread.ref("workflow-metadata-member");
-      const codex = ProviderInstanceId.make("codex");
+      const codex = ProviderInstanceId.make("codex-local");
       return story(
         Story.runningTurn(parent, "run a review workflow"),
         Story.emit(
@@ -197,7 +197,7 @@ describe("Spec: Provider Event Ingestion", () => {
   );
 });
 
-const codex = ProviderInstanceId.make("codex");
+const codex = ProviderInstanceId.make("codex-local");
 
 const layerGit = GitVcsDriver.layer.pipe(
   Layer.provide(ServerConfig.layerTest(process.cwd(), { prefix: "ingestor-story-git-" })),

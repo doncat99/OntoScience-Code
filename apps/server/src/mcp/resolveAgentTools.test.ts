@@ -12,8 +12,8 @@ import {
 } from "@t3tools/provider-core/server/mcpSession";
 
 const projectId = ProjectId.make("project-a");
-const claude = ProviderInstanceId.make("claudeAgent");
-const codex = ProviderInstanceId.make("codex");
+const claude = ProviderInstanceId.make("claude-local");
+const codex = ProviderInstanceId.make("codex-local");
 
 const skill = (name: string, enabled = true) => ({ name, path: `/skills/${name}`, enabled });
 const provider = (

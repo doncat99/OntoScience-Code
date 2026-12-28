@@ -16,8 +16,8 @@ const broker = JSON.stringify({
   endpoint: "http://127.0.0.1:4321/api/t3/provider-execution",
   token: "broker-token",
   instances: [
-    { instanceId: "hostDefault", provider: "codex" },
-    { instanceId: "hostClaude", provider: "claude" },
+    { instanceId: "codex-managed", provider: "codex" },
+    { instanceId: "claude-managed", provider: "claude" },
     { instanceId: "hostOntoScience", provider: "ontoscience" },
   ],
 });
@@ -25,7 +25,7 @@ const attempt: HostProviderAttempt = {
   attemptId: RunAttemptId.make("attempt-1"),
   runId: RunId.make("run-1"),
   threadId: ThreadId.make("thread-1"),
-  instanceId: ProviderInstanceId.make("hostDefault"),
+  instanceId: ProviderInstanceId.make("codex-managed"),
   provider: "codex",
   model: "codex-model",
 };
@@ -265,7 +265,7 @@ describe("attempt-time host provider execution", () => {
     const claudeOnlyBroker = JSON.stringify({
       endpoint: "http://127.0.0.1:4321/api/t3/provider-execution",
       token: "broker-token",
-      instances: [{ instanceId: "hostClaude", provider: "claude" }],
+      instances: [{ instanceId: "claude-managed", provider: "claude" }],
     });
     await expect(
       acquireHostProviderExecution(claudeOnlyBroker, attempt, signal(), request),
@@ -290,7 +290,7 @@ describe("attempt-time host provider execution", () => {
     const claude = {
       ...attempt,
       provider: "claude",
-      instanceId: ProviderInstanceId.make("hostClaude"),
+      instanceId: ProviderInstanceId.make("claude-managed"),
       model: "claude-model",
     };
     const lease = await acquireHostProviderExecution(broker, claude, signal(), request);

@@ -372,7 +372,7 @@ describe("resolvePromptLinkModelSelection", () => {
     expect(
       resolvePromptLinkModelSelection(providers, { provider: "codex", model: "nope" }),
     ).toEqual({
-      selection: { instanceId: "codex", model: "big" },
+      selection: { instanceId: "codex-local", model: "big" },
       exact: false,
     });
     expect(

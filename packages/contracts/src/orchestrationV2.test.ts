@@ -150,8 +150,8 @@ describe("orchestration V2 contracts", () => {
         id: "thread-1",
         projectId: "project-1",
         title: "Thread",
-        providerInstanceId: "codex",
-        modelSelection: { instanceId: "codex", model: "gpt-5-codex" },
+        providerInstanceId: "codex-local",
+        modelSelection: { instanceId: "codex-local", model: "gpt-5-codex" },
         runtimeMode: "full-access",
         interactionMode: "default",
         branch: null,
@@ -436,7 +436,7 @@ describe("orchestration V2 contracts", () => {
     const providerThread = decodeOrchestrationV2ProviderThreadJson({
       id: "provider-thread-1",
       driver: "claude",
-      providerInstanceId: "claudeAgent",
+      providerInstanceId: "claude-local",
       providerSessionId: "provider-session-1",
       appThreadId: "thread-1",
       ownerNodeId: null,
@@ -462,7 +462,7 @@ describe("orchestration V2 contracts", () => {
     const runtimeThread = decodeOrchestrationV2ProviderThread({
       id: "provider-thread-2",
       driver: "claude",
-      providerInstanceId: "claudeAgent",
+      providerInstanceId: "claude-local",
       providerSessionId: null,
       appThreadId: "thread-2",
       ownerNodeId: null,
@@ -565,7 +565,7 @@ describe("background work kinds from older or newer servers", () => {
     const providerThread = decodeOrchestrationV2ProviderThreadJson({
       id: "provider-thread-1",
       driver: "claude",
-      providerInstanceId: "claudeAgent",
+      providerInstanceId: "claude-local",
       providerSessionId: null,
       appThreadId: "thread-1",
       ownerNodeId: null,
@@ -590,7 +590,7 @@ describe("background work kinds from older or newer servers", () => {
         },
         { taskId: "bg-4", description: "npm test", kind: "command" },
         { taskId: "bg-5", kind: "subagent", childThreadId: "thread-child" },
-        { taskId: "bg-6", kind: "subagent", providerInstanceId: "claudeAgent" },
+        { taskId: "bg-6", kind: "subagent", providerInstanceId: "claude-local" },
       ],
     });
     expect(providerThread.pendingBackgroundTasks).toEqual([
@@ -599,7 +599,7 @@ describe("background work kinds from older or newer servers", () => {
       { taskId: "bg-3", description: "Nightly", kind: "background_task", runId: "run-1" },
       { taskId: "bg-4", description: "npm test", kind: "command" },
       { taskId: "bg-5", kind: "subagent", childThreadId: "thread-child" },
-      { taskId: "bg-6", kind: "subagent", providerInstanceId: "claudeAgent" },
+      { taskId: "bg-6", kind: "subagent", providerInstanceId: "claude-local" },
     ]);
     const encoded = encodeOrchestrationV2ProviderThreadJson(providerThread).pendingBackgroundTasks;
     expect(encoded).toEqual(providerThread.pendingBackgroundTasks);

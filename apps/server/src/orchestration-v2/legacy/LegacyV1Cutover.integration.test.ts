@@ -76,7 +76,7 @@ const CONTINUATION_PROMPT = "Continue the migrated thread.";
 const CONTINUATION_RESPONSE = "codex continuation response";
 
 const driver = ProviderDriverKind.make("codex");
-const instanceId = ProviderInstanceId.make("codex");
+const instanceId = ProviderInstanceId.make("codex-local");
 const modelSelectionJson = '{"instanceId":"codex","model":"gpt-5.4"}';
 const codexModelSelection = {
   instanceId,

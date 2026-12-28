@@ -72,7 +72,7 @@ const decodeStreamItem = Schema.decodeUnknownSync(
 );
 const encodeStreamItem = Schema.encodeSync(Schema.toCodecJson(OrchestrationV2ThreadStreamItem));
 
-const provider = ProviderInstanceId.make("codex");
+const provider = ProviderInstanceId.make("codex-local");
 const modelSelection = { instanceId: provider, model: "gpt-5.4" };
 const projectId = ProjectId.make("project:compact-transport");
 const PARENT = ThreadId.make("thread:compact-transport:parent");

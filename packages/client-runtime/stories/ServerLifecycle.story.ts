@@ -534,7 +534,7 @@ describe("Spec: Server Config Cache and Provider Catalog Digests", () => {
         }),
         ...refreshProviderSteps(
           host,
-          { instanceId: "claudeAgent", cwd: "/repo" },
+          { instanceId: "claude-local", cwd: "/repo" },
           Server.provider("claudeAgent", "claudeAgent", { catalogDigest: "d1", slashCommands }),
         ),
         Server.expectConfig(
@@ -579,7 +579,7 @@ describe("Spec: Server Config Cache and Provider Catalog Digests", () => {
         // Stale digest (d0) is ignored; newer digest (d2) is buffered until config advances.
         ...refreshProviderSteps(
           host,
-          { instanceId: "claudeAgent", cwd: "/repo" },
+          { instanceId: "claude-local", cwd: "/repo" },
           Server.provider("claudeAgent", "claudeAgent", {
             catalogDigest: "d0",
             slashCommands: [{ name: "old" }],
@@ -587,7 +587,7 @@ describe("Spec: Server Config Cache and Provider Catalog Digests", () => {
         ),
         ...refreshProviderSteps(
           host,
-          { instanceId: "codex", cwd: "/repo" },
+          { instanceId: "codex-local", cwd: "/repo" },
           Server.provider("codex", "codex", { catalogDigest: "c1" }),
         ),
         Server.expectConfig(
@@ -604,7 +604,7 @@ describe("Spec: Server Config Cache and Provider Catalog Digests", () => {
 
         ...refreshProviderSteps(
           host,
-          { instanceId: "claudeAgent", cwd: "/repo" },
+          { instanceId: "claude-local", cwd: "/repo" },
           Server.provider("claudeAgent", "claudeAgent", {
             catalogDigest: "d2",
             slashCommands: newerCommands,
@@ -653,7 +653,7 @@ describe("Spec: Server Config Cache and Provider Catalog Digests", () => {
       scope,
       enabled: true,
     });
-    const retained = [{ instanceId: "claudeAgent", skills: ["land"] }];
+    const retained = [{ instanceId: "claude-local", skills: ["land"] }];
     const scan = (
       instanceId: string,
       cwd: string,
@@ -699,7 +699,10 @@ describe("Spec: Server Config Cache and Provider Catalog Digests", () => {
       // The server answers another folder from a scan it ran before `old` was renamed to `land`.
       ...scan("claudeAgent", "/other", "2026-04-10T00:01:00.000Z", [skill("old", "user")]),
       ...scan("codex", "/repo", "2026-04-10T00:03:00.000Z", [skill("review", "user")]),
-      Server.expectSkillMentions(host, [...retained, { instanceId: "codex", skills: ["review"] }]),
+      Server.expectSkillMentions(host, [
+        ...retained,
+        { instanceId: "codex-local", skills: ["review"] },
+      ]),
     );
   });
 });

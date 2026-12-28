@@ -10,7 +10,7 @@ it("puts every sample title first about equally often across seeds", () => {
   for (let seed = 0; seed < seeds; seed += 1) {
     const [first] = previewThreads({
       environmentId: EnvironmentId.make("environment-1"),
-      providerInstanceId: ProviderInstanceId.make("codex"),
+      providerInstanceId: ProviderInstanceId.make("codex-local"),
       now: 0,
       random: seededPreviewRandom(seed),
     });

@@ -5,7 +5,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { modelSwitchSince } from "./modelSwitch.ts";
 
-const instanceId = ProviderInstanceId.make("codex");
+const instanceId = ProviderInstanceId.make("codex-local");
 const selection = (model: string) => ({ instanceId, model });
 const run = (
   message: string,

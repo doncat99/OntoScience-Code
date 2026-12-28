@@ -3120,7 +3120,7 @@ export default function ChatView(props: ChatViewProps) {
     !freshSessionPending &&
     resolveIdleCompaction(
       settings,
-      activeProviderInstanceId ?? ProviderInstanceId.make("claudeAgent"),
+      activeProviderInstanceId ?? ProviderInstanceId.make("claude-local"),
     ) !== "off" &&
     !resumeCompactionPermanentlyDismissed &&
     !nativeResumeCompactionDismissed &&

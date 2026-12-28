@@ -29,7 +29,7 @@ import * as RuntimePolicy from "./RuntimePolicy.ts";
 import * as AgentSourceControlEnvironment from "../sourceControl/AgentSourceControlEnvironment.ts";
 
 const projectId = ProjectId.make("project:runtime-policy");
-const providerInstanceId = ProviderInstanceId.make("codex");
+const providerInstanceId = ProviderInstanceId.make("codex-local");
 const modelSelection = {
   instanceId: providerInstanceId,
   model: "gpt-5.5",

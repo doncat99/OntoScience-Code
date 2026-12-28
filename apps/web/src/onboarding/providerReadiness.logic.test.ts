@@ -9,7 +9,7 @@ import {
 } from "./providerReadiness.logic";
 
 const readyCodex: ServerProvider = {
-  instanceId: ProviderInstanceId.make("codex"),
+  instanceId: ProviderInstanceId.make("codex-local"),
   driver: ProviderDriverKind.make("codex"),
   enabled: true,
   installed: true,
@@ -70,7 +70,7 @@ describe("resolveOnboardingProviderLoginCommand", () => {
         {
           ...DEFAULT_SERVER_SETTINGS,
           providerInstances: {
-            [ProviderInstanceId.make("codex")]: {
+            [ProviderInstanceId.make("codex-local")]: {
               driver: ProviderDriverKind.make("codex"),
               config: {
                 binaryPath: "C:\\Program Files\\Codex & Tools\\codex.exe",

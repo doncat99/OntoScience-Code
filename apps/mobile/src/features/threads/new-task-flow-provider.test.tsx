@@ -314,7 +314,7 @@ it.each(["new", "saved"])("blocks a %s draft after its project is removed", asyn
     settings: DEFAULT_SERVER_SETTINGS,
     providers: [
       {
-        instanceId: "codex",
+        instanceId: "codex-local",
         driver: "codex",
         displayName: "Codex",
         enabled: true,
@@ -339,7 +339,7 @@ it.each(["new", "saved"])("blocks a %s draft after its project is removed", asyn
   act(() =>
     mocks.writeSettings(draftId, {
       text,
-      modelSelection: { instanceId: "codex", model: "test-model" },
+      modelSelection: { instanceId: "codex-local", model: "test-model" },
       workspaceSelection: { mode: "local", branch: "main", worktreePath: null },
     }),
   );
@@ -405,7 +405,7 @@ it("keeps the first line's indentation in a multiline first message", async () =
     settings: DEFAULT_SERVER_SETTINGS,
     providers: [
       {
-        instanceId: "codex",
+        instanceId: "codex-local",
         driver: "codex",
         displayName: "Codex",
         enabled: true,
@@ -422,7 +422,7 @@ it("keeps the first line's indentation in a multiline first message", async () =
   });
   mocks.writeSettings(draftId, {
     text: '\n    if ready:\n        print("go")\n',
-    modelSelection: { instanceId: "codex", model: "test-model" },
+    modelSelection: { instanceId: "codex-local", model: "test-model" },
     workspaceSelection: { mode: "local", branch: "main", worktreePath: null },
   });
   await screen.render(true, undefined, draftId);
@@ -503,7 +503,7 @@ it("saves the effort chosen in the picker over the previously remembered effort"
     settings: DEFAULT_SERVER_SETTINGS,
     providers: [
       {
-        instanceId: "codex",
+        instanceId: "codex-local",
         driver: "codex",
         displayName: "Codex",
         enabled: true,
@@ -515,12 +515,12 @@ it("saves the effort chosen in the picker over the previously remembered effort"
   });
   await screen.render(true);
   const options = [{ id: "reasoningEffort", value: "high" }];
-  const selection = { instanceId: "codex", model: "test-model" };
+  const selection = { instanceId: "codex-local", model: "test-model" };
   mocks.restoreModelOptions.mockReturnValueOnce({
     ...selection,
     options: [{ id: "reasoningEffort", value: "low" }],
   });
-  act(() => screen.current.setSelectedModelKey("codex:test-model", options));
+  act(() => screen.current.setSelectedModelKey("codex-local:test-model", options));
   expect(screen.snapshot(screen.current.draftKey).modelSelection).toEqual({
     ...selection,
     options,

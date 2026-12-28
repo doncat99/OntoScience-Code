@@ -60,7 +60,7 @@ export const HostedDefault = Schema.Struct({
   ),
 });
 
-export const HOSTED_DEFAULT_INSTANCE_ID = ProviderInstanceId.make("hostDefault");
-export const HOSTED_CLAUDE_INSTANCE_ID = ProviderInstanceId.make("hostClaude");
+export const HOSTED_DEFAULT_INSTANCE_ID = ProviderInstanceId.make("codex-managed");
+export const HOSTED_CLAUDE_INSTANCE_ID = ProviderInstanceId.make("claude-managed");
 
 export const HOSTED_ONTOSCIENCE_INSTANCE_ID = ProviderInstanceId.make("hostOntoScience");

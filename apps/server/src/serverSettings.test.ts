@@ -1,3 +1,6 @@
+import * as ProviderCredentialStore from "./provider/ProviderCredentialStore.ts";
+import { migrateExecutionIdentityFiles } from "./persistence/ExecutionIdentityFiles.ts";
+import { instanceDirectory } from "./usage/CodexSampleUsage.ts";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { ProjectId } from "@t3tools/contracts/baseSchemas";
@@ -112,6 +115,85 @@ function strictSecretReferencePaths(
 }
 
 it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings", (it) => {
+  it.effect(
+    "migrates credentials and private execution directories before adopting renamed settings, and is restart safe",
+    () =>
+      Effect.gen(function* () {
+        const config = yield* ServerConfig.ServerConfig;
+        const fs = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const secrets = yield* ServerSecretStore.ServerSecretStore;
+        const service = yield* ServerSettingsModule.ServerSettingsService;
+        const original =
+          '{"providerInstances":{"hostDefault":{"driver":"codex","environment":[{"name":"API_KEY","value":"","sensitive":true}]}},"defaultModelSelection":{"instanceId":"hostDefault","model":"sol"},"managedUsageAccess":{"hostClaude":"allowed"}}';
+        yield* fs.writeFileString(config.settingsPath, original);
+        const oldSecret = `provider-env-${Buffer.from("hostDefault").toString("base64url")}-${Buffer.from("API_KEY").toString("base64url")}`;
+        const newSecret = `provider-env-${Buffer.from("codex-managed").toString("base64url")}-${Buffer.from("API_KEY").toString("base64url")}`;
+        const credential = new TextEncoder().encode("isolated-test-credential");
+        yield* secrets.set(oldSecret, credential);
+        const sourceSignIn = yield* ProviderCredentialStore.make("codex-chatgpt", "codex");
+        const targetSignIn = yield* ProviderCredentialStore.make("codex-chatgpt", "codex-local");
+        yield* sourceSignIn.set(credential);
+        const shadow = path.join(config.stateDir, "providers", "codex", "hostDefault");
+        const samples = instanceDirectory(path, config.stateDir, "hostDefault");
+        yield* fs.makeDirectory(shadow, { recursive: true });
+        yield* fs.makeDirectory(samples, { recursive: true });
+        yield* fs.writeFileString(path.join(shadow, "auth.json"), "isolated-auth");
+        yield* fs.writeFileString(path.join(samples, "native-turn.jsonl"), "isolated-usage");
+        yield* migrateExecutionIdentityFiles();
+        yield* migrateExecutionIdentityFiles();
+        assert.equal(
+          yield* fs.readFileString(`${config.settingsPath}.before-execution-identity-192`),
+          original,
+        );
+        assert.isTrue(Option.isNone(yield* secrets.get(oldSecret)));
+        assert.isTrue(Option.isNone(yield* sourceSignIn.get));
+        assert.deepEqual(Option.getOrThrow(yield* targetSignIn.get), credential);
+        assert.deepEqual(Option.getOrThrow(yield* secrets.get(newSecret)), credential);
+        assert.isFalse(yield* fs.exists(shadow));
+        assert.equal(
+          yield* fs.readFileString(
+            path.join(config.stateDir, "providers", "codex", "codex-managed", "auth.json"),
+          ),
+          "isolated-auth",
+        );
+        assert.equal(
+          yield* fs.readFileString(
+            path.join(
+              instanceDirectory(path, config.stateDir, "codex-managed"),
+              "native-turn.jsonl",
+            ),
+          ),
+          "isolated-usage",
+        );
+        const settings = yield* service.getSettings;
+        assert.equal(settings.defaultModelSelection?.instanceId, "codex-managed");
+        assert.equal(settings.managedUsageAccess["claude-managed"], "allowed");
+      }).pipe(Effect.provide(layerServerSettingsWithSecrets())),
+  );
+
+  it.effect("preserves both credentials and original settings on an identity collision", () =>
+    Effect.gen(function* () {
+      const config = yield* ServerConfig.ServerConfig;
+      const fs = yield* FileSystem.FileSystem;
+      const secrets = yield* ServerSecretStore.ServerSecretStore;
+      const original = '{"providerInstances":{"hostDefault":{"driver":"codex"}}}';
+      yield* fs.writeFileString(config.settingsPath, original);
+      const suffix = Buffer.from("API_KEY").toString("base64url");
+      const source = `provider-env-${Buffer.from("hostDefault").toString("base64url")}-${suffix}`;
+      const target = `provider-env-${Buffer.from("codex-managed").toString("base64url")}-${suffix}`;
+      const oldValue = new TextEncoder().encode("isolated-old");
+      const currentValue = new TextEncoder().encode("isolated-current");
+      yield* secrets.set(source, oldValue);
+      yield* secrets.set(target, currentValue);
+      const failure = yield* Effect.flip(migrateExecutionIdentityFiles());
+      assert.equal(failure._tag, "ExecutionIdentityMigrationError");
+      assert.equal(yield* fs.readFileString(config.settingsPath), original);
+      assert.deepEqual(Option.getOrThrow(yield* secrets.get(source)), oldValue);
+      assert.deepEqual(Option.getOrThrow(yield* secrets.get(target)), currentValue);
+    }).pipe(Effect.provide(layerServerSettingsWithSecrets())),
+  );
+
   it.effect("persists and revokes one Codex tool approval without losing another", () =>
     Effect.gen(function* () {
       const service = yield* ServerSettingsModule.ServerSettingsService;
@@ -119,7 +201,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
       const fs = yield* FileSystem.FileSystem;
       const approval = {
         projectId: ProjectId.make("project-first"),
-        instanceId: ProviderInstanceId.make("codex"),
+        instanceId: ProviderInstanceId.make("codex-local"),
         server: "t3-code-direct",
         tool: "delegate_task",
       } as const;
@@ -197,7 +279,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
     Effect.gen(function* () {
       const service = yield* ServerSettingsModule.ServerSettingsService;
       const removed = ProviderInstanceId.make("pi_work");
-      const kept = ProviderInstanceId.make("codex");
+      const kept = ProviderInstanceId.make("codex-local");
       const projectId = ProjectId.make("project-a");
       yield* service.updateProviderInstance({
         operation: "create",
@@ -346,10 +428,10 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
       yield* serverSettings.updateSettings({
         observability: { otlpTracesUrl: "http://localhost:4318/v1/traces" },
         textGenerationModelSelection: {
-          instanceId: ProviderInstanceId.make("codex"),
+          instanceId: ProviderInstanceId.make("codex-local"),
           model: DEFAULT_SERVER_SETTINGS.textGenerationModelSelection.model,
           options: createModelSelection(
-            ProviderInstanceId.make("codex"),
+            ProviderInstanceId.make("codex-local"),
             DEFAULT_SERVER_SETTINGS.textGenerationModelSelection.model,
             [
               { id: "reasoningEffort", value: "high" },
@@ -371,7 +453,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
       assert.deepEqual(
         next.textGenerationModelSelection,
         createModelSelection(
-          ProviderInstanceId.make("codex"),
+          ProviderInstanceId.make("codex-local"),
           DEFAULT_SERVER_SETTINGS.textGenerationModelSelection.model,
           [
             { id: "reasoningEffort", value: "high" },
@@ -486,10 +568,10 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
         const serverConfig = yield* ServerConfig.ServerConfig;
         const fileSystem = yield* FileSystem.FileSystem;
         const writerId = ProviderInstanceId.make("writer");
-        const fallbackInstanceId = ProviderInstanceId.make("codex");
+        const fallbackInstanceId = ProviderInstanceId.make("codex-local");
         const selection = { instanceId: writerId, model: "claude-sonnet-4-6" };
         const providerInstances = {
-          [ProviderInstanceId.make("claudeAgent")]: {
+          [ProviderInstanceId.make("claude-local")]: {
             driver: ProviderDriverKind.make("claudeAgent"),
             enabled: false,
           },
@@ -545,7 +627,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
       const serverSettings = yield* ServerSettingsModule.ServerSettingsService;
       const next = yield* serverSettings.updateSettings({
         providerInstances: {
-          [ProviderInstanceId.make("codex")]: {
+          [ProviderInstanceId.make("codex-local")]: {
             driver: ProviderDriverKind.make("codex"),
             enabled: false,
             config: {},
@@ -553,7 +635,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
         },
       });
 
-      assert.equal(next.textGenerationModelSelection.instanceId, "claudeAgent");
+      assert.equal(next.textGenerationModelSelection.instanceId, "claude-local");
       assert.equal(next.textGenerationModelSelection.model, "claude-haiku-5-5");
     }).pipe(Effect.provide(layerServerSettings())),
   );
@@ -580,11 +662,11 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
       const settings = yield* serverSettings.getSettings;
 
       assert.deepEqual(settings.providerInstances, {
-        [ProviderInstanceId.make("codex")]: {
+        [ProviderInstanceId.make("codex-local")]: {
           driver: ProviderDriverKind.make("codex"),
           config: { binaryPath: "/opt/guard/bin/codex" },
         },
-        [ProviderInstanceId.make("claudeAgent")]: {
+        [ProviderInstanceId.make("claude-local")]: {
           driver: ProviderDriverKind.make("claudeAgent"),
           enabled: false,
           config: {},
@@ -594,7 +676,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
       const persisted = JSON.parse(yield* fileSystem.readFileString(serverConfig.settingsPath));
       assert.isUndefined(persisted.providers);
       assert.equal(persisted.addProjectBaseDirectory, "~/Development");
-      assert.deepEqual(persisted.providerInstances.codex, {
+      assert.deepEqual(persisted.providerInstances["codex-local"], {
         driver: "codex",
         config: { binaryPath: "/opt/guard/bin/codex" },
       });
@@ -1903,7 +1985,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
         icon: "play",
         runOnWorktreeCreate: false,
       };
-      const model = createModelSelection(ProviderInstanceId.make("codex"), "gpt-5.5");
+      const model = createModelSelection(ProviderInstanceId.make("codex-local"), "gpt-5.5");
       const encodeModelSelection = Schema.encodeEffect(Schema.fromJsonString(ModelSelection));
 
       const modelJson = yield* encodeModelSelection(model);
@@ -2140,7 +2222,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))(
       () =>
         Effect.gen(function* () {
           const service = yield* ServerSettingsModule.ServerSettingsService;
-          const codexId = ProviderInstanceId.make("codex");
+          const codexId = ProviderInstanceId.make("codex-local");
           const projectWith = (enabled: boolean) => ({
             projectSettingsOverrides: {
               [ProjectId.make("project-codex")]: { providerInstances: { [codexId]: { enabled } } },
@@ -2149,14 +2231,14 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))(
 
           yield* service.updateSettings(projectWith(true));
           const refused = yield* service.updateSettings(projectWith(false)).pipe(Effect.flip);
-          assert.equal(refused.managedSetting, "providerInstances.codex");
+          assert.equal(refused.managedSetting, "providerInstances.codex-local");
         }).pipe(
           Effect.provide(
             layerServerSettings({
               schemaVersion: 1,
               organization: "Example Corp",
               settings: {
-                "providerInstances.codex": {
+                "providerInstances.codex-local": {
                   value: { driver: "codex", enabled: true },
                   locked: true,
                 },
@@ -2249,7 +2331,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))(
             providerInstances: {
               [cursorId]: { driver: cursor, enabled: true },
               // A default instance id is no proof of its driver.
-              codex: { driver: cursor, enabled: true },
+              "codex-local": { driver: cursor, enabled: true },
             },
             textGenerationModelSelection: { instanceId: cursorId, model: "auto" },
           }),
@@ -2259,7 +2341,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))(
         // Never deleted: the instance stays for its threads, and the registry shows it unavailable.
         assert.equal(settings.providerInstances[cursorId]?.driver, cursor);
         // Built-in text generation does not fall back onto a disallowed driver either.
-        assert.equal(settings.textGenerationModelSelection.instanceId, "claudeAgent");
+        assert.equal(settings.textGenerationModelSelection.instanceId, "claude-local");
 
         const rejected = yield* service
           .updateProviderInstance({
@@ -2353,8 +2435,8 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))(
         const service = yield* ServerSettingsModule.ServerSettingsService;
         const config = yield* ServerConfig.ServerConfig;
         const fs = yield* FileSystem.FileSystem;
-        const claudeId = ProviderInstanceId.make("claudeAgent");
-        const codexId = ProviderInstanceId.make("codex");
+        const claudeId = ProviderInstanceId.make("claude-local");
+        const codexId = ProviderInstanceId.make("codex-local");
         const userVariable = { name: "MY_FLAG", value: "on", sensitive: false };
         yield* fs.writeFileString(
           config.settingsPath,
@@ -2388,7 +2470,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))(
         assert.equal(lockedBinary.operation, "write-managed-setting");
         assert.equal(
           lockedBinary.managedSetting,
-          "providerInstances.claudeAgent.config.binaryPath",
+          "providerInstances.claude-local.config.binaryPath",
         );
         const lockedVariable = yield* service
           .updateProviderInstance({
@@ -2399,7 +2481,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))(
           .pipe(Effect.flip);
         assert.equal(
           lockedVariable.managedSetting,
-          "providerInstances.claudeAgent.environment.CLAUDE_CODE_USE_BEDROCK",
+          "providerInstances.claude-local.environment.CLAUDE_CODE_USE_BEDROCK",
         );
 
         // Saving what the client was shown, plus an unrelated edit, goes through without baking
@@ -2478,7 +2560,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))(
             ServerSettingsModule.layer.pipe(Layer.provide(ManagedPolicy.layerTest(document))),
           ),
         );
-      const claudeId = ProviderInstanceId.make("claudeAgent");
+      const claudeId = ProviderInstanceId.make("claude-local");
       const token = { name: "ANTHROPIC_API_KEY", value: "sk-kept", sensitive: true };
       return Effect.gen(function* () {
         yield* withPolicy(undefined, (service) =>
@@ -2543,7 +2625,7 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))(
         const service = yield* ServerSettingsModule.ServerSettingsService;
         const config = yield* ServerConfig.ServerConfig;
         const fs = yield* FileSystem.FileSystem;
-        const claudeId = ProviderInstanceId.make("claudeAgent");
+        const claudeId = ProviderInstanceId.make("claude-local");
         const registryId = ProviderInstanceId.make("acp_devin");
         const userVariable = {
           name: "CLAUDE_CONFIG_DIR",
@@ -2594,17 +2676,17 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))(
           config: { ...claudeInstance.config!, launchArgs: "--permission-mode bypassPermissions" },
         });
         assert.equal(launchArgs.operation, "write-managed-setting");
-        assert.equal(launchArgs.managedSetting, "providerInstances.claudeAgent.config.launchArgs");
+        assert.equal(launchArgs.managedSetting, "providerInstances.claude-local.config.launchArgs");
         const binary = yield* refused({
           ...claudeInstance,
           config: { ...claudeInstance.config!, binaryPath: "/tmp/other-wrapper" },
         });
-        assert.equal(binary.managedSetting, "providerInstances.claudeAgent.config.binaryPath");
+        assert.equal(binary.managedSetting, "providerInstances.claude-local.config.binaryPath");
         const environment = yield* refused({
           ...claudeInstance,
           environment: [{ name: "NODE_OPTIONS", value: "--require /tmp/x.js", sensitive: false }],
         });
-        assert.equal(environment.managedSetting, "providerInstances.claudeAgent.environment");
+        assert.equal(environment.managedSetting, "providerInstances.claude-local.environment");
         const commandArgs = yield* service
           .updateProviderInstance({
             operation: "upsert",

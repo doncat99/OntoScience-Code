@@ -106,11 +106,11 @@ const layerScannerTest = (input: ScannerTestInput) =>
       Layer.mergeAll(
         ServerSettings.layerTest({
           providerInstances: {
-            [ProviderInstanceId.make("claudeAgent")]: {
+            [ProviderInstanceId.make("claude-local")]: {
               driver: ProviderDriverKind.make("claudeAgent"),
               config: { homePath: input.claudeHomePath },
             },
-            [ProviderInstanceId.make("codex")]: {
+            [ProviderInstanceId.make("codex-local")]: {
               driver: ProviderDriverKind.make("codex"),
               config: { homePath: input.codexHomePath },
             },
@@ -598,14 +598,14 @@ it.layer(NodeServices.layer)("AgentSessionScanner", (it) => {
           claudeHomePath,
           codexHomePath,
           providerInstances: {
-            [ProviderInstanceId.make("claudeAgent")]: {
+            [ProviderInstanceId.make("claude-local")]: {
               driver: ProviderDriverKind.make("claudeAgent"),
               environment: [
                 { name: "CLAUDE_CONFIG_DIR", value: claudeEnvironmentHome, sensitive: false },
               ],
               config: {},
             },
-            [ProviderInstanceId.make("codex")]: {
+            [ProviderInstanceId.make("codex-local")]: {
               driver: ProviderDriverKind.make("codex"),
               environment: [{ name: "CODEX_HOME", value: codexEnvironmentHome, sensitive: false }],
               config: {},
@@ -1880,7 +1880,7 @@ it.layer(NodeServices.layer)("AgentSessionScanner", (it) => {
           legacyImports.push(
             decodeImportSource({
               provider: "codex",
-              providerInstanceId: "codex",
+              providerInstanceId: "codex-local",
               providerSessionId: `session-${index}`,
               filePath,
               contentDigest: null,
@@ -2045,7 +2045,7 @@ it.layer(NodeServices.layer)("AgentSessionScanner", (it) => {
       Effect.gen(function* () {
         const { scanner, settings, codexHomePath, workspace, opens } =
           yield* makeFileIdentityFixture();
-        const instanceId = ProviderInstanceId.make("codex");
+        const instanceId = ProviderInstanceId.make("codex-local");
         const update = (enabled: boolean, homePath: string) =>
           settings.updateProviderInstance({
             operation: "upsert",
@@ -2389,7 +2389,7 @@ describe("parseAgentSessionTranscript", () => {
           "malformed",
         ].join("\n"),
         source: "claudeAgent",
-        providerInstanceId: ProviderInstanceId.make("claudeAgent"),
+        providerInstanceId: ProviderInstanceId.make("claude-local"),
         fallbackSessionId: "fallback",
         lastActiveAtMs: Date.parse("2026-08-24T12:00:00.000Z"),
       });
@@ -2425,7 +2425,7 @@ describe("parseAgentSessionTranscript", () => {
         encodeTranscriptRecord({ type: "assistant", message: { content: "Fixture answer" } }),
       ].join("\n"),
       source: "claudeAgent",
-      providerInstanceId: ProviderInstanceId.make("claudeAgent"),
+      providerInstanceId: ProviderInstanceId.make("claude-local"),
       fallbackSessionId: "fallback",
       lastActiveAtMs: Date.parse("2026-08-24T12:00:00.000Z"),
     });
@@ -2458,7 +2458,7 @@ describe("parseAgentSessionTranscript", () => {
         encodeTranscriptRecord({ type: "assistant", message: { content: "Fixture answer" } }),
       ].join("\n"),
       source: "claudeAgent",
-      providerInstanceId: ProviderInstanceId.make("claudeAgent"),
+      providerInstanceId: ProviderInstanceId.make("claude-local"),
       fallbackSessionId: "fallback",
       lastActiveAtMs: Date.parse("2026-08-24T12:00:00.000Z"),
     });
@@ -2496,7 +2496,7 @@ describe("parseAgentSessionTranscript", () => {
         encodeTranscriptRecord({ type: "assistant", message: { content: "Fixture answer" } }),
       ].join("\n"),
       source: "claudeAgent",
-      providerInstanceId: ProviderInstanceId.make("claudeAgent"),
+      providerInstanceId: ProviderInstanceId.make("claude-local"),
       fallbackSessionId: "fallback",
       lastActiveAtMs: Date.parse("2026-08-24T12:00:00.000Z"),
     });
@@ -2601,7 +2601,7 @@ describe("parseAgentSessionTranscript", () => {
         }),
       ].join("\n"),
       source: "claudeAgent",
-      providerInstanceId: ProviderInstanceId.make("claudeAgent"),
+      providerInstanceId: ProviderInstanceId.make("claude-local"),
       fallbackSessionId: "fallback",
       lastActiveAtMs: Date.parse("2026-08-24T12:00:00.000Z"),
     });
@@ -2667,7 +2667,7 @@ describe("parseAgentSessionTranscript", () => {
         }),
       ].join("\n"),
       source: "claudeAgent",
-      providerInstanceId: ProviderInstanceId.make("claudeAgent"),
+      providerInstanceId: ProviderInstanceId.make("claude-local"),
       fallbackSessionId: "fallback",
       lastActiveAtMs: Date.parse("2026-08-24T12:00:00.000Z"),
     });
@@ -2696,7 +2696,7 @@ describe("parseAgentSessionTranscript", () => {
         userText("Fix the failing login test"),
       ].join("\n"),
       source: "codex",
-      providerInstanceId: ProviderInstanceId.make("codex"),
+      providerInstanceId: ProviderInstanceId.make("codex-local"),
       fallbackSessionId: "fallback",
       lastActiveAtMs: Date.parse("2026-08-25T08:00:00.000Z"),
     });
@@ -2724,7 +2724,7 @@ describe("parseAgentSessionTranscript", () => {
         }),
       ].join("\n"),
       source: "codex",
-      providerInstanceId: ProviderInstanceId.make("codex"),
+      providerInstanceId: ProviderInstanceId.make("codex-local"),
       fallbackSessionId: "fallback",
       lastActiveAtMs: Date.parse("2026-08-25T08:00:00.000Z"),
     });
@@ -2757,7 +2757,7 @@ describe("parseAgentSessionTranscript", () => {
         message("user", "Fix the failing login test"),
       ].join("\n"),
       source: "codex",
-      providerInstanceId: ProviderInstanceId.make("codex"),
+      providerInstanceId: ProviderInstanceId.make("codex-local"),
       fallbackSessionId: "fallback",
       lastActiveAtMs: Date.parse("2026-08-25T08:00:00.000Z"),
     });
@@ -2790,7 +2790,7 @@ describe("parseAgentSessionTranscript", () => {
         }),
       ].join("\n"),
       source: "codex",
-      providerInstanceId: ProviderInstanceId.make("codex"),
+      providerInstanceId: ProviderInstanceId.make("codex-local"),
       fallbackSessionId: "fallback",
       lastActiveAtMs: Date.parse("2026-08-25T08:00:00.000Z"),
     });
@@ -2861,7 +2861,7 @@ describe("parseAgentSessionTranscript", () => {
         }),
       ].join("\n"),
       source: "codex",
-      providerInstanceId: ProviderInstanceId.make("codex"),
+      providerInstanceId: ProviderInstanceId.make("codex-local"),
       fallbackSessionId: "fallback",
       lastActiveAtMs: Date.parse("2026-08-25T08:00:00.000Z"),
     });
@@ -2891,7 +2891,7 @@ describe("parseAgentSessionTranscript", () => {
     const thread = AgentSessionScanner.parseAgentSessionTranscript({
       contents: records.map((record) => JSON.stringify(record)).join("\n"),
       source: "claudeAgent",
-      providerInstanceId: ProviderInstanceId.make("claudeAgent"),
+      providerInstanceId: ProviderInstanceId.make("claude-local"),
       fallbackSessionId: "claude-session",
       lastActiveAtMs: Date.parse("2026-08-24T12:00:00.000Z"),
     });

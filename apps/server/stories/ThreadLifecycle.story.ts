@@ -55,7 +55,7 @@ describe("Spec: Thread Lifecycle (Settle and Archive)", () => {
                 subagentId: NodeId.make("node:settle-bg-subagent"),
                 origin: "provider_native",
                 driver: ProviderDriverKind.make("codex"),
-                providerInstanceId: ProviderInstanceId.make("codex"),
+                providerInstanceId: ProviderInstanceId.make("codex-local"),
                 childThreadId: null,
                 prompt: "Review the change",
                 result: null,

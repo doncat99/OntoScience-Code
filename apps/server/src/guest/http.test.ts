@@ -59,7 +59,7 @@ const decodeHistoryPage = Schema.decodeUnknownSync(
   Schema.toCodecJson(OrchestrationV2ThreadHistoryPage),
 );
 
-const instanceId = ProviderInstanceId.make("codex");
+const instanceId = ProviderInstanceId.make("codex-local");
 const adapter = {
   instanceId,
   driver: ProviderDriverKind.make("codex"),

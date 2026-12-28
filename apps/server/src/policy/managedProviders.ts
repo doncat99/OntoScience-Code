@@ -1,3 +1,4 @@
+import { driverForDefaultInstanceId } from "@t3tools/contracts/providerInstance";
 import type {
   ManagedProviderInstance,
   ManagedProviderLimits,
@@ -387,7 +388,7 @@ export function makeManagedProviders(
     selection == null ||
     isDriverAllowed(
       settings.providerInstances[selection.instanceId]?.driver ??
-        ProviderDriverKind.make(selection.instanceId),
+        driverForDefaultInstanceId(selection.instanceId),
     );
 
   const cache = new WeakMap<ServerSettings, ServerSettings>();
@@ -588,7 +589,7 @@ export function makeManagedProviders(
       for (const [instanceId, override] of Object.entries(overrides.providerInstances ?? {})) {
         const driver =
           next.providerInstances[instanceId as ProviderInstanceId]?.driver ??
-          ProviderDriverKind.make(instanceId);
+          driverForDefaultInstanceId(instanceId as ProviderInstanceId);
         if (
           override.enabled === true &&
           storedOverrides?.[instanceId as ProviderInstanceId]?.enabled !== true &&

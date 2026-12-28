@@ -29,7 +29,7 @@ const withPreviewScope = Function.flow(
     thread: {
       threadId: ThreadId.make("thread-1"),
       providerSessionId: "provider-session-1",
-      providerInstanceId: ProviderInstanceId.make("codex"),
+      providerInstanceId: ProviderInstanceId.make("codex-local"),
     },
     client: undefined,
     capabilities: new Set(["preview"] as const),

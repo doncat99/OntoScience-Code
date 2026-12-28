@@ -497,7 +497,7 @@ const awaitPersistedProvider = (
 
 const codexUpdateSnapshot = (advisory: "current" | "behind_latest") =>
   ({
-    instanceId: ProviderInstanceId.make("codex"),
+    instanceId: ProviderInstanceId.make("codex-local"),
     driver: ProviderDriverKind.make("codex"),
     status: "ready",
     enabled: true,
@@ -534,7 +534,7 @@ const buildRegistryOverSnapshot = Effect.fn("buildRegistryOverSnapshot")(functio
 ) {
   const driver = ProviderDriverKind.make("codex");
   const instance = {
-    instanceId: ProviderInstanceId.make("codex"),
+    instanceId: ProviderInstanceId.make("codex-local"),
     driverKind: driver,
     continuationIdentity: { driverKind: driver, continuationKey: "codex:instance:codex" },
     displayName: undefined,
@@ -786,7 +786,7 @@ it.layer(
         assert.match(status.message ?? "", /^Codex app-server provider probe failed: /);
         const classified = withBundledCompatibility({
           ...status,
-          instanceId: ProviderInstanceId.make("codex"),
+          instanceId: ProviderInstanceId.make("codex-local"),
           driver: ProviderDriverKind.make("codex"),
         });
         assert.strictEqual(classified.compatibilityAdvisory?.status, "broken");
@@ -911,7 +911,7 @@ it.layer(
 
     it("stores workspace skills, commands and options without changing machine metadata", () => {
       const provider = {
-        instanceId: ProviderInstanceId.make("codex"),
+        instanceId: ProviderInstanceId.make("codex-local"),
         driver: ProviderDriverKind.make("codex"),
         status: "ready",
         enabled: true,
@@ -1240,7 +1240,7 @@ it.layer(
 
     it("marks a ready catalog retained for one failed check", () => {
       const readyProvider = {
-        instanceId: ProviderInstanceId.make("codex"),
+        instanceId: ProviderInstanceId.make("codex-local"),
         driver: ProviderDriverKind.make("codex"),
         status: "ready",
         enabled: true,
@@ -1331,7 +1331,7 @@ it.layer(
         endpoint: "http://127.0.0.1:15721",
       } as const;
       const previousProvider = {
-        instanceId: ProviderInstanceId.make("claudeAgent"),
+        instanceId: ProviderInstanceId.make("claude-local"),
         driver: ProviderDriverKind.make("claudeAgent"),
         status: "ready",
         enabled: true,
@@ -2346,7 +2346,7 @@ it.layer(
       () =>
         Effect.gen(function* () {
           const driver = ProviderDriverKind.make("codex");
-          const instanceId = ProviderInstanceId.make("codex");
+          const instanceId = ProviderInstanceId.make("codex-local");
           const provider = {
             instanceId,
             driver,
@@ -2636,7 +2636,7 @@ it.layer(
     it.effect("scans scanCwd for a missing cwd, then the cwd once its folder is back", () =>
       Effect.gen(function* () {
         const driver = ProviderDriverKind.make("codex");
-        const instanceId = ProviderInstanceId.make("codex");
+        const instanceId = ProviderInstanceId.make("codex-local");
         const provider = {
           instanceId,
           driver,
@@ -2747,7 +2747,7 @@ it.layer(
     it.effect("shares one in-flight pass between concurrent untargeted refreshes", () =>
       Effect.gen(function* () {
         const driver = ProviderDriverKind.make("codex");
-        const instanceId = ProviderInstanceId.make("codex");
+        const instanceId = ProviderInstanceId.make("codex-local");
         const provider = {
           instanceId,
           driver,
@@ -3302,7 +3302,7 @@ it.layer(
     it.effect("returns the cached provider list when a manual refresh fails", () =>
       Effect.gen(function* () {
         const codexDriver = ProviderDriverKind.make("codex");
-        const codexInstanceId = ProviderInstanceId.make("codex");
+        const codexInstanceId = ProviderInstanceId.make("codex-local");
         const cachedProvider = {
           instanceId: codexInstanceId,
           driver: codexDriver,
@@ -3387,7 +3387,7 @@ it.layer(
     );
 
     describe("update results across refreshes", () => {
-      const instanceId = ProviderInstanceId.make("codex");
+      const instanceId = ProviderInstanceId.make("codex-local");
 
       it.effect.each([
         { status: "unchanged", advisory: "current", retired: true },
@@ -3431,7 +3431,7 @@ it.layer(
             deepMerge(encodedDefaultServerSettings, {
               providerInstances: {
                 ...disabledDefaultSlots("claudeAgent", "cursor", "grok", "opencode"),
-                [ProviderInstanceId.make("codex")]: {
+                [ProviderInstanceId.make("codex-local")]: {
                   driver: ProviderDriverKind.make("codex"),
                   enabled: true,
                   config: { binaryPath: firstMissing },
@@ -3510,7 +3510,7 @@ it.layer(
           const registry = yield* ProviderRegistry.ProviderRegistry;
           const codexSnapshots = registry.streamChanges.pipe(
             Stream.map((providers) =>
-              providers.find((provider) => provider.instanceId === "codex"),
+              providers.find((provider) => provider.instanceId === "codex-local"),
             ),
             Stream.filter((provider): provider is ServerProvider => provider !== undefined),
           );
@@ -3518,7 +3518,7 @@ it.layer(
             codexSnapshots.pipe(Stream.filter((provider) => provider.status === "error")),
           );
           const currentCodex = (yield* registry.getProviders).find(
-            (provider) => provider.instanceId === "codex",
+            (provider) => provider.instanceId === "codex-local",
           );
           const initialCodex =
             currentCodex?.status === "error" ? currentCodex : (yield* firstError)[0];
@@ -3534,7 +3534,7 @@ it.layer(
           yield* serverSettings.updateSettings({
             providerInstances: {
               ...disabledDefaultSlots("claudeAgent", "cursor", "grok", "opencode"),
-              [ProviderInstanceId.make("codex")]: {
+              [ProviderInstanceId.make("codex-local")]: {
                 driver: ProviderDriverKind.make("codex"),
                 enabled: true,
                 config: { binaryPath: secondMissing },
@@ -3560,7 +3560,7 @@ it.layer(
     it.effect("ignores streamChanges from a replaced instance draining an active session", () =>
       Effect.gen(function* () {
         const driver = ProviderDriverKind.make("claudeAgent");
-        const instanceId = ProviderInstanceId.make("claudeAgent");
+        const instanceId = ProviderInstanceId.make("claude-local");
         const builtInModel = {
           slug: "claude-sonnet-5-5",
           name: "Sonnet 5.5",

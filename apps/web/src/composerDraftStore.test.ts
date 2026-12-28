@@ -42,8 +42,8 @@ import {
 import type { ServerProvider } from "@t3tools/contracts/server";
 import { createModelSelection } from "@t3tools/shared/model";
 
-const CODEX_INSTANCE = ProviderInstanceId.make("codex");
-const CLAUDE_AGENT_INSTANCE = ProviderInstanceId.make("claudeAgent");
+const CODEX_INSTANCE = ProviderInstanceId.make("codex-local");
+const CLAUDE_AGENT_INSTANCE = ProviderInstanceId.make("claude-local");
 const CODEX_DRIVER = ProviderDriverKind.make("codex");
 const CLAUDE_AGENT_DRIVER = ProviderDriverKind.make("claudeAgent");
 
@@ -1994,9 +1994,9 @@ describe("composerDraftStore sticky composer settings", () => {
 
     expect(draftFor(threadId, TEST_ENVIRONMENT_ID)).toMatchObject({
       modelSelectionByProvider: {
-        claudeAgent: modelSelection(CLAUDE_AGENT_DRIVER, "claude-opus-4-6"),
+        "claude-local": modelSelection(CLAUDE_AGENT_DRIVER, "claude-opus-4-6"),
       },
-      activeProvider: "claudeAgent",
+      activeProvider: "claude-local",
     });
   });
 });

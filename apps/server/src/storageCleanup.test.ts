@@ -79,8 +79,8 @@ function shell(overrides: Partial<OrchestrationV2ThreadShell> = {}): Orchestrati
     id: ThreadId.make("thread-1"),
     projectId: ProjectId.make("project-1"),
     title: "Thread",
-    providerInstanceId: ProviderInstanceId.make("codex"),
-    modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
+    providerInstanceId: ProviderInstanceId.make("codex-local"),
+    modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.4" },
     runtimeMode: "full-access",
     interactionMode: "default",
     worktreePath: null,
@@ -539,7 +539,7 @@ const cleanupFixture = (
                         payload_json: JSON.stringify({
                           id: "session-1",
                           driver: "codex",
-                          providerInstanceId: "codex",
+                          providerInstanceId: "codex-local",
                           status: "ready",
                           cwd: openSessionCwd,
                           model: null,
@@ -2646,7 +2646,7 @@ describe("deleted thread worktrees", () => {
         payload: {
           id: ProviderSessionId.make("session-1"),
           driver: ProviderDriverKind.make("codex"),
-          providerInstanceId: ProviderInstanceId.make("codex"),
+          providerInstanceId: ProviderInstanceId.make("codex-local"),
           status: "stopped",
           cwd,
           model: null,
@@ -3324,7 +3324,7 @@ describe("storage cleanup reports and local file policies", () => {
           payload_json: JSON.stringify({
             id: "session-wsl",
             driver: "codex",
-            providerInstanceId: "codex",
+            providerInstanceId: "codex-local",
             status: "error",
             cwd: wslRoot,
             model: null,

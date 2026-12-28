@@ -43,7 +43,7 @@ const threadId = ThreadId.make("thread:handoff");
 const providerThread: OrchestrationV2ProviderThread = {
   id: ProviderThreadId.make("provider-thread:target"),
   driver: ProviderDriverKind.make("codex"),
-  providerInstanceId: ProviderInstanceId.make("codex"),
+  providerInstanceId: ProviderInstanceId.make("codex-local"),
   providerSessionId: null,
   appThreadId: threadId,
   ownerNodeId: null,

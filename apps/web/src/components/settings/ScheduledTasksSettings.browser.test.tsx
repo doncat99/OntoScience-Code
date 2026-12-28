@@ -34,7 +34,7 @@ const task: ScheduledTask = {
   threadId: ThreadId.make("older-thread"),
   sendMode: "queue",
   workspaceStrategy: { type: "root" },
-  modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
+  modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.4" },
   runtimeMode: "full-access",
   interactionMode: "default",
   createdBy: "user",
@@ -55,7 +55,7 @@ const threadFamilyRead = {
     {
       id: task.threadId,
       title: "Fix login bug",
-      modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.5" },
+      modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.5" },
     },
   ],
 };

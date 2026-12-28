@@ -134,7 +134,7 @@ const decoratedCheckpointServiceLayer = (
   );
 
 const projectId = ProjectId.make("project:checkpoint-capture-delegated");
-const providerInstanceId = ProviderInstanceId.make("codex");
+const providerInstanceId = ProviderInstanceId.make("codex-local");
 const driver = ProviderDriverKind.make("codex");
 const modelSelection = {
   instanceId: providerInstanceId,

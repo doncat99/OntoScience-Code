@@ -1,3 +1,5 @@
+import { migrateExecutionIdentityFiles } from "./persistence/ExecutionIdentityFiles.ts";
+import { driverForDefaultInstanceId } from "@t3tools/contracts/providerInstance";
 import type { McpServerName, McpServerProjectOverride } from "@t3tools/contracts/agentTools";
 import { ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { ManagedPolicySummary } from "@t3tools/contracts/managedPolicy";
@@ -1125,7 +1127,7 @@ function resolveTextGenerationProvider(
   return isModelSelectionProviderEnabled(settings, selection) &&
     isDriverAllowed(
       settings.providerInstances[selection.instanceId]?.driver ??
-        ProviderDriverKind.make(selection.instanceId),
+        driverForDefaultInstanceId(selection.instanceId),
     )
     ? settings
     : fallbackTextGenerationProvider(settings, isDriverAllowed);
@@ -1281,6 +1283,11 @@ const make = Effect.gen(function* () {
   const fs = yield* FileSystem.FileSystem;
   const pathService = yield* Path.Path;
   const secretStore = yield* ServerSecretStore.ServerSecretStore;
+  yield* migrateExecutionIdentityFiles().pipe(
+    Effect.mapError(
+      (cause) => new ServerSettingsError({ settingsPath, operation: "normalize", cause }),
+    ),
+  );
   const sql = yield* SqlClient.SqlClient;
   const {
     settings: managed,

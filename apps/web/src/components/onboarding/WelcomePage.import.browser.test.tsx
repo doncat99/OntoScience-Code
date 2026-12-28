@@ -195,7 +195,7 @@ import { WelcomePage } from "./WelcomePage";
 
 const primaryId = EnvironmentId.make("primary");
 const readyClaude: ServerProvider = {
-  instanceId: ProviderInstanceId.make("claudeAgent"),
+  instanceId: ProviderInstanceId.make("claude-local"),
   driver: ProviderDriverKind.make("claudeAgent"),
   enabled: true,
   installed: true,

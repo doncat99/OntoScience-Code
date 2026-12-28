@@ -20,7 +20,7 @@ const CAN_SET_UP = { canInstall: true, canAuthenticate: true } as const;
 
 function codex(overrides: Partial<ServerProvider> = {}): ServerProvider {
   return {
-    instanceId: ProviderInstanceId.make("codex"),
+    instanceId: ProviderInstanceId.make("codex-local"),
     driver: ProviderDriverKind.make("codex"),
     enabled: true,
     installed: true,
@@ -55,7 +55,7 @@ function install(overrides: Partial<ProviderInstallState>): ProviderInstallState
 
 function auth(overrides: Partial<ProviderAuthState>): ProviderAuthState {
   return {
-    instanceId: ProviderInstanceId.make("codex"),
+    instanceId: ProviderInstanceId.make("codex-local"),
     phase: "idle",
     flowId: "flow-1",
     authorizationUrl: null,
@@ -70,7 +70,10 @@ function settingsWith(
 ): Pick<ServerSettings, "providerInstances" | "projectSettingsOverrides"> {
   return {
     providerInstances: {
-      [ProviderInstanceId.make("codex")]: { driver: ProviderDriverKind.make("codex"), config },
+      [ProviderInstanceId.make("codex-local")]: {
+        driver: ProviderDriverKind.make("codex"),
+        config,
+      },
     },
     projectSettingsOverrides: {},
   };

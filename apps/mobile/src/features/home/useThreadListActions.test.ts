@@ -216,7 +216,7 @@ function makeThread(input: Partial<EnvironmentThreadShell> = {}): EnvironmentThr
     title: "Thread",
     environmentId: primaryEnvironmentId,
     projectId: ProjectId.make("project"),
-    modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "model" },
+    modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "model" },
     ...input,
   });
 }
@@ -470,7 +470,7 @@ describe("thread archive guard", () => {
       runtime: {
         status: "running",
         activeRunId: RunId.make("active-run"),
-        providerInstanceId: ProviderInstanceId.make("codex"),
+        providerInstanceId: ProviderInstanceId.make("codex-local"),
         providerName: "codex",
         lastError: null,
         updatedAt: "2026-09-02T00:00:00.000Z",

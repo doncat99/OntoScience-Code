@@ -115,6 +115,17 @@ export type ProviderInstanceMutation = typeof ProviderInstanceMutation.Type;
 export const ProviderInstanceConfigMap = Schema.Record(ProviderInstanceId, ProviderInstanceConfig);
 export type ProviderInstanceConfigMap = typeof ProviderInstanceConfigMap.Type;
 
-/** Driver-kind ids keep stored selections routable without migration. */
+/** Execution instances are distinct from their provider driver. */
 export const defaultInstanceIdForDriver = (driver: ProviderDriverKind): ProviderInstanceId =>
-  ProviderInstanceId.make(driver);
+  ProviderInstanceId.make(
+    driver === "codex" ? "codex-local" : driver === "claudeAgent" ? "claude-local" : driver,
+  );
+
+export const driverForDefaultInstanceId = (instanceId: ProviderInstanceId): ProviderDriverKind =>
+  ProviderDriverKind.make(
+    instanceId === "codex-local"
+      ? "codex"
+      : instanceId === "claude-local"
+        ? "claudeAgent"
+        : instanceId,
+  );

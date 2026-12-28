@@ -122,7 +122,7 @@ const project = (id: string, workspaceRoot: string) => ({
 const launched = {
   threadId: "thread-1",
   projectId: "p-app",
-  modelSelection: { provider: "codex", instanceId: "codex", model: "gpt-5" },
+  modelSelection: { provider: "codex", instanceId: "codex-local", model: "gpt-5" },
   runId: "turn-1",
   status: "running",
 };
@@ -135,7 +135,7 @@ const threadDetail = {
   status: "idle",
   latestRunId: "turn-1",
   activeRunId: null,
-  providerInstanceId: "codex",
+  providerInstanceId: "codex-local",
   model: "gpt-5",
   runtimeMode: "full-access",
   interactionMode: "default",
@@ -160,7 +160,7 @@ const threadRun = (runId: string, status: string, ordinal = 1) => ({
   runId,
   ordinal,
   status,
-  providerInstanceId: "codex",
+  providerInstanceId: "codex-local",
   model: "gpt-5",
   requestedAt: TIMESTAMP,
   startedAt: TIMESTAMP,

@@ -1801,9 +1801,9 @@ export const layer: Layer.Layer<
           const sessionResult = yield* Effect.result(
             Effect.gen(function* () {
               const hostedProvider =
-                run.modelSelection.instanceId === "hostDefault"
+                run.modelSelection.instanceId === "codex-managed"
                   ? "codex"
-                  : run.modelSelection.instanceId === "hostClaude"
+                  : run.modelSelection.instanceId === "claude-managed"
                     ? "claude"
                     : run.modelSelection.instanceId === "hostOntoScience"
                       ? "ontoscience"

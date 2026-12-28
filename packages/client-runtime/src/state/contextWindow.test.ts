@@ -13,10 +13,10 @@ import { compactBeforeSendTokens } from "./contextWindow.ts";
 import type { ThreadStructure } from "./models.ts";
 import { v2Projection } from "./orchestrationV2TestFixtures.ts";
 
-const claude = ProviderInstanceId.make("claudeAgent");
+const claude = ProviderInstanceId.make("claude-local");
 const claudeWork = ProviderInstanceId.make("claude_work");
 const claudeOtherHome = ProviderInstanceId.make("claude_other_home");
-const codex = ProviderInstanceId.make("codex");
+const codex = ProviderInstanceId.make("codex-local");
 const lastTurnAt = "2026-10-30T14:23:02.000Z";
 const returnedAt = "2026-10-30T23:03:21.000Z";
 

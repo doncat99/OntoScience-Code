@@ -93,8 +93,8 @@ const makeRun = (threadId: ThreadId, status: OrchestrationV2Run["status"]): Orch
   id: boxRun,
   threadId,
   ordinal: 1,
-  providerInstanceId: ProviderInstanceId.make("codex"),
-  modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
+  providerInstanceId: ProviderInstanceId.make("codex-local"),
+  modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.4" },
   providerThreadId: null,
   userMessageId: MessageId.make(`msg:${threadId}:1`),
   rootNodeId: null,
@@ -313,7 +313,7 @@ const wrapBoxLaunches = (seen: Ref.Ref<Seen>) =>
                 projectId: input.projectId,
                 title: input.title,
                 modelSelection: input.modelSelection ?? {
-                  instanceId: ProviderInstanceId.make("codex"),
+                  instanceId: ProviderInstanceId.make("codex-local"),
                   model: "gpt-5.4",
                 },
               }),
@@ -578,7 +578,7 @@ const makeLaptop = Effect.gen(function* () {
     thread: {
       threadId: ThreadId.make(caller),
       providerSessionId: `provider-session:${caller}`,
-      providerInstanceId: ProviderInstanceId.make("codex"),
+      providerInstanceId: ProviderInstanceId.make("codex-local"),
     },
     client: undefined,
     capabilities,
@@ -862,7 +862,7 @@ it.effect("launches in a linked environment with the caller's modes, retry-safe"
   Effect.scoped(
     Effect.gen(function* () {
       const { a, b, seen } = yield* setupLinked("full-access");
-      const codex = { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5" };
+      const codex = { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5" };
       const launch = (caller: string, args: Record<string, unknown> = {}) =>
         a.call(caller, "t3_thread_launch", {
           environmentId: box.environmentId,
@@ -1051,7 +1051,7 @@ it.effect("refuses what a linked environment cannot take before anything leaves"
             environmentId: box.environmentId,
             projectId: boxProject,
             title: "Start there",
-            modelSelection: { instanceId: "codex", model: "gpt-5" },
+            modelSelection: { instanceId: "codex-local", model: "gpt-5" },
             message: "Start there.",
           },
         ],

@@ -37,7 +37,7 @@ import type { McpInvocationScope } from "./McpInvocationContext.ts";
 import * as OrchestratorMcpService from "./OrchestratorMcpService.ts";
 
 const driver = ProviderDriverKind.make("claudeAgent");
-const instanceId = ProviderInstanceId.make("claudeAgent");
+const instanceId = ProviderInstanceId.make("claude-local");
 const modelSelection = { instanceId, model: "claude-test" };
 const provider: ServerProvider = {
   instanceId,

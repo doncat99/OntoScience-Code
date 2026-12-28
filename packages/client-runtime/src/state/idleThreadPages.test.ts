@@ -43,7 +43,7 @@ function thread(
     runtime: {
       status: working ? ("running" as const) : ("completed" as const),
       activeRunId: working ? runId : null,
-      providerInstanceId: ProviderInstanceId.make("codex"),
+      providerInstanceId: ProviderInstanceId.make("codex-local"),
       providerName: "Codex",
       lastError: null,
       updatedAt: "2026-06-01T00:00:00.000Z",

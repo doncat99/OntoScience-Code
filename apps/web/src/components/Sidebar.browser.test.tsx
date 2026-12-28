@@ -1378,7 +1378,7 @@ describe("sidebar thread card layout", () => {
           runtime: {
             status: "running" as const,
             activeRunId: null,
-            providerInstanceId: ProviderInstanceId.make("codex"),
+            providerInstanceId: ProviderInstanceId.make("codex-local"),
             providerName: "Codex",
             lastError: null,
             updatedAt: "2026-01-01T00:00:00.000Z",
@@ -1542,7 +1542,7 @@ describe("sidebar thread card layout", () => {
       runtime: {
         status: "running",
         activeRunId: RunId.make("run-active"),
-        providerInstanceId: ProviderInstanceId.make("codex"),
+        providerInstanceId: ProviderInstanceId.make("codex-local"),
         providerName: "codex",
         lastError: null,
         updatedAt: "2026-06-20T00:05:00.000Z",
@@ -1566,7 +1566,7 @@ describe("sidebar thread card layout", () => {
       runtime: {
         status: "running",
         activeRunId: RunId.make("run-solo"),
-        providerInstanceId: ProviderInstanceId.make("codex"),
+        providerInstanceId: ProviderInstanceId.make("codex-local"),
         providerName: "codex",
         lastError: null,
         updatedAt: "2026-06-20T00:05:00.000Z",

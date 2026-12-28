@@ -92,7 +92,7 @@ function makeThread(overrides: Partial<Thread> = {}): Thread {
     projectId,
     title: "Thread",
     modelSelection: {
-      instanceId: ProviderInstanceId.make("codex"),
+      instanceId: ProviderInstanceId.make("codex-local"),
       model: "gpt-5.4",
     },
     runtimeMode: "full-access",
@@ -123,7 +123,7 @@ const completedTurn = {
 const readySession = {
   status: "completed" as const,
   providerName: "codex",
-  providerInstanceId: ProviderInstanceId.make("codex"),
+  providerInstanceId: ProviderInstanceId.make("codex-local"),
   activeRunId: null,
   lastError: null,
   updatedAt: "2026-03-29T00:00:10.000Z",
@@ -384,8 +384,33 @@ describe("resolveComposerProviderSelection", () => {
     ).toBe("Sign in to Antigravity in provider settings before sending.");
   });
 
+  it.each([
+    ["codex", "codex-local", "codex-managed"],
+    ["claudeAgent", "claude-local", "claude-managed"],
+  ])(
+    "preserves saved %s identity when its managed counterpart is enabled",
+    (driver, localId, managedId) => {
+      const local = entry(driver, localId, { models: catalogModels });
+      const managed = entry(driver, managedId, {
+        models: [{ ...catalogModels[0]!, slug: "managed-only" }],
+      });
+      const entries = deriveProviderInstanceEntries([local.snapshot, managed.snapshot]);
+      const selection = resolveComposerProviderSelection({
+        entries,
+        candidateInstanceIds: [local.instanceId],
+        lockedProvider: null,
+        lockedInstanceId: null,
+      });
+      expect(selection.selectedProviderEntry?.instanceId).toBe(local.instanceId);
+      expect(selection.selectedProviderEntry?.models).toEqual(catalogModels);
+      expect(
+        entries.find((candidate) => candidate.instanceId === managed.instanceId)?.models,
+      ).toEqual(managed.models);
+    },
+  );
+
   it("keeps an unavailable hosted selection from switching to a local account", () => {
-    const hosted = entry("codex", "hostDefault", { enabled: false });
+    const hosted = entry("codex", "codex-managed", { enabled: false });
     const selection = resolveComposerProviderSelection({
       entries: [entry("codex"), hosted],
       candidateInstanceIds: [hosted.instanceId],

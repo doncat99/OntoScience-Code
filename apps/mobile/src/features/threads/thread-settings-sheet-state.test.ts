@@ -57,7 +57,7 @@ function modelOption(
       ],
     },
     selection: {
-      instanceId: ProviderInstanceId.make("codex"),
+      instanceId: ProviderInstanceId.make("codex-local"),
       model,
       options,
     },

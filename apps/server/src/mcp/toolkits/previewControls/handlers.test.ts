@@ -27,7 +27,7 @@ it.effect("list and close require the preview capability before closing a tab", 
       thread: {
         threadId,
         providerSessionId: "preview-controls-provider-session",
-        providerInstanceId: ProviderInstanceId.make("codex"),
+        providerInstanceId: ProviderInstanceId.make("codex-local"),
       },
       client: undefined,
       capabilities: new Set(capabilities),

@@ -89,7 +89,7 @@ const scope: McpInvocationContext.McpInvocationScope = {
   thread: {
     threadId,
     providerSessionId: "mcp-core-session",
-    providerInstanceId: ProviderInstanceId.make("codex"),
+    providerInstanceId: ProviderInstanceId.make("codex-local"),
   },
   client: undefined,
   issuedAt: 0,
@@ -788,7 +788,7 @@ it.effect("a read-only client reads threads and is refused every write before it
 
     const configure = yield* call("t3_thread_configure", {
       threadId: otherThreadId,
-      modelSelection: { instanceId: "codex", model: "gpt-5" },
+      modelSelection: { instanceId: "codex-local", model: "gpt-5" },
     });
     expect(declaredFailure(configure)).toMatchObject({ code: "capability_denied" });
     expect(dispatched).toEqual([]);
@@ -912,7 +912,7 @@ function scheduledTask(id: string, runtimeMode: "auto" | "full-access"): Schedul
       baseRef: GitRefName.make("main"),
       startFromOrigin: true,
     },
-    modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5" },
+    modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5" },
     runtimeMode,
     interactionMode: "default",
     createdBy: "user",
@@ -1128,7 +1128,7 @@ it.effect("discovers workflow stop targets and requires orchestration capability
       subagentId,
       origin: "provider_native",
       driver: ProviderDriverKind.make("claudeAgent"),
-      providerInstanceId: ProviderInstanceId.make("claudeAgent"),
+      providerInstanceId: ProviderInstanceId.make("claude-local"),
       childThreadId: ThreadId.make("workflow-child"),
       prompt: "Review checkout",
       result: null,
@@ -1380,7 +1380,7 @@ it.effect("replays an attachment send after the client loses the reply", () => {
             seedThreads: [McpToolAccessTestkit.liveThreadShell(threadId, { activeRunId: null })],
             adapterRegistry: ProviderAdapterRegistry.layerSingle(
               McpToolkitSupport.makeScriptedProviderAdapter({
-                instanceId: ProviderInstanceId.make("codex"),
+                instanceId: ProviderInstanceId.make("codex-local"),
                 driver: ProviderDriverKind.make("codex"),
                 model: "gpt-5",
                 cwd: process.cwd(),

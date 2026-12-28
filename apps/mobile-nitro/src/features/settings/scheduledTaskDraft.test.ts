@@ -22,7 +22,7 @@ import { scheduleFromDraft } from "./scheduledTaskForm.ts";
 const projectA = ProjectId.make("project-a");
 const projectB = ProjectId.make("project-b");
 const thread1 = ThreadId.make("thread-1");
-const selection = { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" };
+const selection = { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.4" };
 
 const task = {
   id: ScheduledTaskId.make("task"),

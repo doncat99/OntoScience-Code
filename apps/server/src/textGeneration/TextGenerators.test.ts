@@ -74,7 +74,7 @@ it.effect.each([
       Effect.provideService(FetchHttpClient.Fetch, upstream),
     );
     expect(result).toEqual({ title: "Fix login" });
-    expect(yield* generators.runner(ProviderInstanceId.make("codex"))).toBeUndefined();
+    expect(yield* generators.runner(ProviderInstanceId.make("codex-local"))).toBeUndefined();
 
     upstream.mockResolvedValueOnce(
       Response.json({ error: { message: "Incorrect API key provided" } }, { status: 401 }),

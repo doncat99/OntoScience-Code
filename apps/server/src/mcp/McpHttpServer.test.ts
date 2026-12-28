@@ -181,7 +181,7 @@ const invocation = {
   thread: {
     threadId,
     providerSessionId: "provider-session-mcp-test",
-    providerInstanceId: ProviderInstanceId.make("codex"),
+    providerInstanceId: ProviderInstanceId.make("codex-local"),
   },
   client: undefined,
   capabilities: new Set(["preview"] as const),
@@ -579,7 +579,7 @@ it.effect("decodes a JSON-stringified delegate target as the same object", () =>
   return Effect.gen(function* () {
     const task = "Inspect";
     const target = {
-      providerInstanceId: "codex",
+      providerInstanceId: "codex-local",
       model: "gpt-6.2-sol",
       options: { reasoningEffort: "medium" },
     };
@@ -751,7 +751,7 @@ it.effect(
         const registry = Context.get(registryContext, McpSessionRegistry.McpSessionRegistry);
         const issued = yield* registry.issue({
           threadId: ThreadId.make("thread-provider"),
-          providerInstanceId: ProviderInstanceId.make("claudeAgent"),
+          providerInstanceId: ProviderInstanceId.make("claude-local"),
           capabilities: new Set(["orchestration"]),
         });
         const token = issued.config.authorizationHeader.slice("Bearer ".length);
@@ -867,7 +867,7 @@ it.effect("answers 2026-07-28 discovery and keeps 2025-06-18 as the initialize f
       const registry = Context.get(registryContext, McpSessionRegistry.McpSessionRegistry);
       const issued = yield* registry.issue({
         threadId: ThreadId.make("thread-provider"),
-        providerInstanceId: ProviderInstanceId.make("codex"),
+        providerInstanceId: ProviderInstanceId.make("codex-local"),
         capabilities: new Set(["orchestration"]),
       });
       const token = issued.config.authorizationHeader.slice("Bearer ".length);
@@ -1002,7 +1002,7 @@ it.effect("admits provider and OAuth client credentials and points only clients 
       const registry = Context.get(registryContext, McpSessionRegistry.McpSessionRegistry);
       const providerIssued = yield* registry.issue({
         threadId: ThreadId.make("thread-provider"),
-        providerInstanceId: ProviderInstanceId.make("codex"),
+        providerInstanceId: ProviderInstanceId.make("codex-local"),
         capabilities: new Set(["orchestration"]),
       });
       const providerToken = providerIssued.config.authorizationHeader.slice("Bearer ".length);
@@ -1182,7 +1182,7 @@ it.effect("accepts case-insensitive MCP bearer schemes and diagnoses rejected cr
       const registry = yield* McpSessionRegistry.McpSessionRegistry;
       const issued = yield* registry.issue({
         threadId,
-        providerInstanceId: ProviderInstanceId.make("codex"),
+        providerInstanceId: ProviderInstanceId.make("codex-local"),
       });
       const providerToken = issued.config.authorizationHeader.slice("Bearer ".length);
       const oauth = yield* auth.issueMcpClientSession({
@@ -1364,7 +1364,7 @@ it.effect("offers agent feedback tools only while the setting is on, to every cl
       const registry = Context.get(registryContext, McpSessionRegistry.McpSessionRegistry);
       const agentIssued = yield* registry.issue({
         threadId: ThreadId.make("thread-feedback"),
-        providerInstanceId: ProviderInstanceId.make("codex"),
+        providerInstanceId: ProviderInstanceId.make("codex-local"),
         capabilities: new Set(["orchestration"]),
       });
       const agentToken = agentIssued.config.authorizationHeader.slice("Bearer ".length);
@@ -1505,7 +1505,7 @@ it.effect(
             yield* seedThread(eventSink, tid, ProjectId.make(`project-${name}`));
             const issued = yield* registry.issue({
               threadId: tid,
-              providerInstanceId: ProviderInstanceId.make("codex"),
+              providerInstanceId: ProviderInstanceId.make("codex-local"),
               capabilities: new Set(["pull-requests"]),
               subagent,
             });
@@ -1613,7 +1613,7 @@ it.effect("waits on a thread's unanswered forge lookup once, not once per MCP re
       yield* seedThread(eventSink, hungThreadId, ProjectId.make("project-1"));
       const issued = yield* registry.issue({
         threadId: hungThreadId,
-        providerInstanceId: ProviderInstanceId.make("claudeAgent"),
+        providerInstanceId: ProviderInstanceId.make("claude-local"),
         capabilities: new Set(["pull-requests"]),
         subagent: false,
       });

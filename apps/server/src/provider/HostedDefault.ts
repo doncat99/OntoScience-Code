@@ -42,7 +42,7 @@ export const hostedDefaultEnvironment = (environment: NodeJS.ProcessEnv) => {
 
 export const hostedDefaultInstance = (host: typeof HostedDefault.Type) => ({
   driver: ProviderDriverKind.make("codex"),
-  displayName: "Default",
+  displayName: "Codex · Managed",
   enabled: host.executionModes.codex,
   config: {
     setupMode: "existing" as const,
@@ -72,7 +72,7 @@ export const hostedDefaultInstance = (host: typeof HostedDefault.Type) => ({
 
 export const hostedClaudeInstance = (host: typeof HostedDefault.Type) => ({
   driver: ProviderDriverKind.make("claudeAgent"),
-  displayName: "OntoScience",
+  displayName: "Claude · Managed",
   enabled: host.executionModes.claude,
   config: {
     enabled: host.executionModes.claude,

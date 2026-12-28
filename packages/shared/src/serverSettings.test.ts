@@ -38,10 +38,15 @@ const FOLDED_SERVER_SETTINGS = { ...DEFAULT_SERVER_SETTINGS, projectSettingsFold
 it("merges hosted usage grants without rewriting provider instances", () => {
   const current = {
     ...DEFAULT_SERVER_SETTINGS,
-    managedUsageAccess: { hostDefault: "allowed" as const },
+    managedUsageAccess: { "codex-managed": "allowed" as const },
   };
-  const next = applyServerSettingsPatch(current, { managedUsageAccess: { hostClaude: "denied" } });
-  expect(next.managedUsageAccess).toEqual({ hostDefault: "allowed", hostClaude: "denied" });
+  const next = applyServerSettingsPatch(current, {
+    managedUsageAccess: { "claude-managed": "denied" },
+  });
+  expect(next.managedUsageAccess).toEqual({
+    "codex-managed": "allowed",
+    "claude-managed": "denied",
+  });
   expect(next.providerInstances).toBe(current.providerInstances);
 });
 
@@ -227,7 +232,7 @@ describe("serverSettings helpers", () => {
     const current = {
       ...DEFAULT_SERVER_SETTINGS,
       textGenerationModelSelection: createModelSelection(
-        ProviderInstanceId.make("codex"),
+        ProviderInstanceId.make("codex-local"),
         "gpt-5.4-mini",
         [
           { id: "reasoningEffort", value: "high" },
@@ -243,7 +248,7 @@ describe("serverSettings helpers", () => {
         },
       }).textGenerationModelSelection,
     ).toEqual({
-      instanceId: "codex",
+      instanceId: "codex-local",
       model: "gpt-5.4-mini",
       options: [
         { id: "reasoningEffort", value: "high" },
@@ -256,7 +261,7 @@ describe("serverSettings helpers", () => {
     const current = {
       ...DEFAULT_SERVER_SETTINGS,
       textGenerationModelSelection: createModelSelection(
-        ProviderInstanceId.make("codex"),
+        ProviderInstanceId.make("codex-local"),
         "gpt-5.4-mini",
         [
           { id: "reasoningEffort", value: "high" },
@@ -379,7 +384,7 @@ describe("serverSettings helpers", () => {
   });
 
   it("replaces providerInstances maps so omitted instance fields are cleared", () => {
-    const codexId = ProviderInstanceId.make("codex");
+    const codexId = ProviderInstanceId.make("codex-local");
     const current = {
       ...DEFAULT_SERVER_SETTINGS,
       providerInstances: {
@@ -581,7 +586,7 @@ describe("serverSettings helpers", () => {
 
     const next = applyServerSettingsPatch(current, {
       sourceControlWriterModelSelection: createModelSelection(
-        ProviderInstanceId.make("codex"),
+        ProviderInstanceId.make("codex-local"),
         "gpt-5.4-mini",
       ),
     });
@@ -735,8 +740,11 @@ describe("synchronized model preferences", () => {
 
 describe("resolveSpeechPostProcessingModelSelection", () => {
   it("follows the text generation model until a usable cleanup model is set", () => {
-    const textGeneration = createModelSelection(ProviderInstanceId.make("codex"), "gpt-6-luna");
-    const cleanup = createModelSelection(ProviderInstanceId.make("claudeAgent"), "claude-haiku", [
+    const textGeneration = createModelSelection(
+      ProviderInstanceId.make("codex-local"),
+      "gpt-6-luna",
+    );
+    const cleanup = createModelSelection(ProviderInstanceId.make("claude-local"), "claude-haiku", [
       { id: "effort", value: "low" },
     ]);
     const base = { ...DEFAULT_SERVER_SETTINGS, textGenerationModelSelection: textGeneration };
@@ -747,7 +755,7 @@ describe("resolveSpeechPostProcessingModelSelection", () => {
       resolveSpeechPostProcessingModelSelection({
         ...pinned,
         providerInstances: {
-          [ProviderInstanceId.make("claudeAgent")]: {
+          [ProviderInstanceId.make("claude-local")]: {
             driver: ProviderDriverKind.make("claudeAgent"),
             enabled: false,
             config: {},
@@ -758,7 +766,7 @@ describe("resolveSpeechPostProcessingModelSelection", () => {
     expect(
       resolveSpeechPostProcessingModelSelection(pinned, [
         {
-          instanceId: "claudeAgent",
+          instanceId: "claude-local",
           enabled: true,
           installed: true,
           supportsTextGeneration: false,
@@ -774,7 +782,7 @@ describe("resolveSpeechPostProcessingModelSelection", () => {
 
 describe("resolveReviewGuideModelSelection", () => {
   it("falls back when the saved review guide provider cannot investigate a checkout", () => {
-    const writer = createModelSelection(ProviderInstanceId.make("codex"), "gpt-6-luna");
+    const writer = createModelSelection(ProviderInstanceId.make("codex-local"), "gpt-6-luna");
     const openCode = createModelSelection(ProviderInstanceId.make("opencode"), "gpt-5");
     const settings = {
       ...DEFAULT_SERVER_SETTINGS,

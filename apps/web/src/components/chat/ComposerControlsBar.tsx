@@ -251,25 +251,25 @@ export function ComposerControlsBar(props: {
       {...(onAddProvider ? { onAddProvider } : {})}
     />
   );
-  return showProviderUnavailable ? (
-    <ComposerControl
-      type="button"
-      disabled={!providerSetupInstanceId}
-      onClick={() => {
-        if (providerSetupInstanceId) {
-          onOpenProviderSetup(providerSetupInstanceId);
-        }
-      }}
-      data-chat-provider-unavailable="true"
-      className="shrink-0"
-    >
-      <CircleAlertIcon className="size-4" />
-      {providerSetupInstanceId ? gt`Open provider settings` : gt`No provider available`}
-    </ComposerControl>
-  ) : (
+  return (
     <>
       {composerModelPicker}
-
+      {showProviderUnavailable ? (
+        <ComposerControl
+          type="button"
+          disabled={!providerSetupInstanceId}
+          onClick={() => {
+            if (providerSetupInstanceId) {
+              onOpenProviderSetup(providerSetupInstanceId);
+            }
+          }}
+          data-chat-provider-unavailable="true"
+          className="shrink-0"
+        >
+          <CircleAlertIcon className="size-4" />
+          {providerSetupInstanceId ? gt`Open provider settings` : gt`No provider available`}
+        </ComposerControl>
+      ) : null}
       <>
         {restingBlockDefs.map((def, index) => {
           const hidden = index >= restingBlockDefs.length - restingHiddenBlockCount;

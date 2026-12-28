@@ -238,7 +238,7 @@ describe("applyShellStreamEvents", () => {
     const tracked = {
       ...a,
       pendingBackgroundTasks: [],
-      providerInstanceHistory: [ProviderInstanceId.make("codex")],
+      providerInstanceHistory: [ProviderInstanceId.make("codex-local")],
     };
     const seed = {
       ...v2ShellSnapshot,
@@ -307,7 +307,9 @@ describe("applyShellStreamEvents", () => {
     expect(batched.threads[0]?.itemCount).toBe(3);
     expect(batched.threads[0]?.visibleItemCount).toBe(3);
     expect(batched.threads[0]?.lastVisitedAt).toEqual(later);
-    expect(batched.threads[0]?.providerInstanceHistory).toEqual([ProviderInstanceId.make("codex")]);
+    expect(batched.threads[0]?.providerInstanceHistory).toEqual([
+      ProviderInstanceId.make("codex-local"),
+    ]);
   });
 
   it("flags missing active thread.patched targets without advancing snapshotSequence past them", () => {

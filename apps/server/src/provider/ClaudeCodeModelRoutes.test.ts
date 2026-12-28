@@ -18,7 +18,7 @@ describe("Claude Code model routes", () => {
     () =>
       Effect.gen(function* () {
         const haiku = {
-          instanceId: ProviderInstanceId.make("claudeAgent"),
+          instanceId: ProviderInstanceId.make("claude-local"),
           model: "claude-haiku-4-5",
         } satisfies ModelSelection;
         const routes = yield* makeClaudeCodeModelRoutes(

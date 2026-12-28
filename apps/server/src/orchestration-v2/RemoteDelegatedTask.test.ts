@@ -35,7 +35,7 @@ import * as SqlitePersistence from "../persistence/Sqlite.ts";
 // its parent without a child thread here, and completing it wakes the parent
 // the way a local child's result does.
 
-const instanceId = ProviderInstanceId.make("codex");
+const instanceId = ProviderInstanceId.make("codex-local");
 const driver = ProviderDriverKind.make("codex");
 const modelSelection = { instanceId, model: "gpt-5.4" };
 const adapter = {

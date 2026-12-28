@@ -200,7 +200,7 @@ describe("compact bounded snapshots", () => {
     const base = makeProjection();
     const projection = {
       ...base,
-      thread: { ...base.thread, modelSelection: { instanceId: "codex", model: "gpt-5" } },
+      thread: { ...base.thread, modelSelection: { instanceId: "codex-local", model: "gpt-5" } },
     } as OrchestrationV2ThreadProjection;
     const full = buildBoundedThreadStreamSnapshot({ snapshotSequence: 44, projection });
     const compact = buildBoundedThreadStreamSnapshot({
@@ -262,7 +262,7 @@ describe("compact bounded snapshots", () => {
       subagentId,
       origin: "app_owned",
       driver: ProviderDriverKind.make("codex"),
-      providerInstanceId: ProviderInstanceId.make("codex"),
+      providerInstanceId: ProviderInstanceId.make("codex-local"),
       childThreadId: null,
       title: "Inspect stream",
       prompt: "Long subagent prompt. ".repeat(30),
@@ -282,7 +282,7 @@ describe("compact bounded snapshots", () => {
       ...base,
       thread: {
         ...base.thread,
-        modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5" },
+        modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5" },
       },
       subagents: [
         {
@@ -293,7 +293,7 @@ describe("compact bounded snapshots", () => {
           origin: "app_owned",
           createdBy: "agent",
           driver: ProviderDriverKind.make("codex"),
-          providerInstanceId: ProviderInstanceId.make("codex"),
+          providerInstanceId: ProviderInstanceId.make("codex-local"),
           providerThreadId: null,
           childThreadId: null,
           nativeTaskRef: null,

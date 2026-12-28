@@ -1,3 +1,4 @@
+import { migrateExecutionSettings } from "@t3tools/shared/providerInstanceIdentityMigration";
 import { ThreadSwipePreferences } from "@t3tools/client-runtime/state/thread-list";
 import { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import { IssueInvolvement, IssueListSort, IssueListState } from "@t3tools/contracts/issue";
@@ -779,7 +780,12 @@ const make = Effect.fn("MobilePreferencesStore.make")(function* () {
       }
     }
 
-    const preferences = parsed === null ? {} : sanitizePreferences(parsed);
+    const migrated = yield* Effect.try({
+      try: () => migrateExecutionSettings(parsed),
+      catch: (cause) => new MobileStorageDecodeError({ key: PREFERENCES_KEY, cause }),
+    });
+    const preferences = migrated === null ? {} : sanitizePreferences(migrated as Preferences);
+    if (migrated !== parsed) yield* saveJson(yield* encodeJson(preferences));
     const fallbackAbsent = fallbackResult._tag === "Success" && fallbackJson === null;
     const freshInstall = databaseAvailable && Option.isNone(storedJson) && legacyAbsent;
     if (fallbackAbsent && (freshInstall || (parsed !== null && parsed === storedPreferences))) {

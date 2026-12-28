@@ -446,8 +446,8 @@ export async function acquireHostProviderExecution(
   );
   if (instances.length === 0) {
     if (
-      attempt.instanceId === "hostDefault" ||
-      attempt.instanceId === "hostClaude" ||
+      attempt.instanceId === "codex-managed" ||
+      attempt.instanceId === "claude-managed" ||
       attempt.instanceId === "hostOntoScience"
     ) {
       throw new Error("Host execution broker does not authorize the selected instance.");

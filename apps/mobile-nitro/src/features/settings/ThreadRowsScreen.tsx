@@ -51,7 +51,7 @@ import { threadCardLines } from "../home/ThreadListRow.tsx";
 import { SettingsPage } from "./controls.tsx";
 
 const SAMPLE_ENVIRONMENT_ID = EnvironmentId.make("thread-rows-sample");
-const FALLBACK_PROVIDER_INSTANCE_ID = ProviderInstanceId.make("codex");
+const FALLBACK_PROVIDER_INSTANCE_ID = ProviderInstanceId.make("codex-local");
 const FALLBACK_PROVIDERS: ReadonlyArray<ThreadListProvider> = [
   {
     instanceId: FALLBACK_PROVIDER_INSTANCE_ID,

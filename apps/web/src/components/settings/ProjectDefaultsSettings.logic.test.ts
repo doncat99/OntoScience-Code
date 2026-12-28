@@ -7,7 +7,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { providerInstanceEntriesFor } from "../../providerInstances";
 import { resolveDefaultModelSettingsPresentation } from "./ProjectDefaultsSettings.logic";
 
-const claudeId = ProviderInstanceId.make("claudeAgent");
+const claudeId = ProviderInstanceId.make("claude-local");
 const high = [{ id: "effort", value: "high" }];
 const savedClaude = createModelSelection(claudeId, "claude-opus-4-8", high);
 function provider(input: {
@@ -40,8 +40,8 @@ function provider(input: {
 }
 
 const claudeAndCodex = [
-  provider({ instanceId: "codex", driver: "codex", models: ["gpt-5.6"] }),
-  provider({ instanceId: "claudeAgent", driver: "claudeAgent", models: ["claude-opus-4-8"] }),
+  provider({ instanceId: "codex-local", driver: "codex", models: ["gpt-5.6"] }),
+  provider({ instanceId: "claude-local", driver: "claudeAgent", models: ["claude-opus-4-8"] }),
 ];
 
 function present(

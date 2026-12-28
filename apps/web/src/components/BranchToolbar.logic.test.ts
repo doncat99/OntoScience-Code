@@ -207,7 +207,7 @@ describe("isWorktreeChangeBlocked", () => {
   const runtime = (status: "preparing" | "running" | "completed") => ({
     status,
     activeRunId: status === "completed" ? null : RunId.make("run"),
-    providerInstanceId: ProviderInstanceId.make("codex"),
+    providerInstanceId: ProviderInstanceId.make("codex-local"),
     providerName: null,
     lastError: null,
   });

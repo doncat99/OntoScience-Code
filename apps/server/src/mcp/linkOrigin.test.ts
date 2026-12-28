@@ -65,7 +65,7 @@ import * as SpawnGroup from "./spawnGroup.ts";
 // its real T3 tools. What the link starts carries its origin, and the link
 // changes only that.
 
-const instanceId = ProviderInstanceId.make("codex");
+const instanceId = ProviderInstanceId.make("codex-local");
 const projectId = ProjectId.make("project:link-origin");
 const boxEnvironmentId = EnvironmentId.make("environment:box");
 const adapter: ProviderAdapter.ProviderAdapter["Service"] = {

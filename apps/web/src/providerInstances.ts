@@ -79,109 +79,16 @@ export function isProviderInstancePickerVisible(
   return (
     entry.enabled &&
     (includeHostDefault ||
-      (entry.instanceId !== ProviderInstanceId.make("hostDefault") &&
-        entry.instanceId !== ProviderInstanceId.make("hostClaude") &&
+      (entry.instanceId !== ProviderInstanceId.make("codex-managed") &&
+        entry.instanceId !== ProviderInstanceId.make("claude-managed") &&
         entry.instanceId !== ProviderInstanceId.make("hostOntoScience")))
   );
-}
-
-type LogicalProviderGroup = "ontoscience" | "codex" | "claude";
-
-function logicalProviderGroup(entry: ProviderInstanceEntry): LogicalProviderGroup | undefined {
-  if (entry.instanceId === ProviderInstanceId.make("hostOntoScience")) return "ontoscience";
-  if (
-    entry.instanceId === defaultInstanceIdForDriver(ProviderDriverKind.make("codex")) ||
-    entry.instanceId === ProviderInstanceId.make("hostDefault")
-  )
-    return "codex";
-  if (
-    entry.instanceId === defaultInstanceIdForDriver(ProviderDriverKind.make("claudeAgent")) ||
-    entry.instanceId === ProviderInstanceId.make("hostClaude")
-  )
-    return "claude";
-  return undefined;
-}
-
-function logicalProviderDisplayName(group: LogicalProviderGroup): string {
-  if (group === "ontoscience") return "OntoScience";
-  if (group === "codex") return "Codex";
-  return "Claude";
-}
-
-function mergeLogicalProviderEntries(
-  entries: ReadonlyArray<ProviderInstanceEntry>,
-): ReadonlyArray<ProviderInstanceEntry> {
-  const groups = new Map<LogicalProviderGroup, ProviderInstanceEntry[]>();
-  for (const entry of entries) {
-    const group = logicalProviderGroup(entry);
-    if (!group) continue;
-    const current = groups.get(group) ?? [];
-    current.push(entry);
-    groups.set(group, current);
-  }
-
-  const replacements = new Map<LogicalProviderGroup, ProviderInstanceEntry>();
-  for (const [group, members] of groups) {
-    const managedInstanceId =
-      group === "codex"
-        ? ProviderInstanceId.make("hostDefault")
-        : group === "claude"
-          ? ProviderInstanceId.make("hostClaude")
-          : null;
-    const managed = managedInstanceId
-      ? members.find((member) => member.instanceId === managedInstanceId && member.enabled)
-      : undefined;
-    const localMembers = members.filter((member) => member.instanceId !== managedInstanceId);
-    const sourceMembers = managed ? [managed] : localMembers.length > 0 ? localMembers : members;
-    const ready = sourceMembers.filter(isProviderInstancePickerReady);
-    const source = ready[0] ?? sourceMembers[0]!;
-    const models = new Map<string, ServerProviderModel>();
-    for (const member of ready.length > 0 ? ready : sourceMembers) {
-      for (const model of member.models) if (!models.has(model.slug)) models.set(model.slug, model);
-    }
-    const canonicalId = source.instanceId;
-    const enabled = managed?.enabled ?? members.some((member) => member.enabled);
-    const installed = managed?.installed ?? members.some((member) => member.installed);
-    const available = members.some((member) => member.isAvailable);
-    const mergedSnapshot: ServerProvider = {
-      ...source.snapshot,
-      instanceId: canonicalId,
-      displayName: logicalProviderDisplayName(group),
-      models: [...models.values()],
-      enabled,
-    };
-    replacements.set(group, {
-      ...source,
-      instanceId: canonicalId,
-      displayName: logicalProviderDisplayName(group),
-      snapshot: mergedSnapshot,
-      models: [...models.values()],
-      enabled,
-      installed,
-      isAvailable: managed?.isAvailable ?? available,
-      isDefault: canonicalId === defaultInstanceIdForDriver(source.driverKind),
-    });
-  }
-
-  const result: ProviderInstanceEntry[] = [];
-  const inserted = new Set<LogicalProviderGroup>();
-  for (const entry of entries) {
-    const group = logicalProviderGroup(entry);
-    if (!group) {
-      result.push(entry);
-      continue;
-    }
-    if (inserted.has(group)) continue;
-    inserted.add(group);
-    result.push(replacements.get(group)!);
-  }
-  return result;
 }
 
 export function deriveProviderInstanceEntries(
   providers: ReadonlyArray<ServerProvider>,
 ): ReadonlyArray<ProviderInstanceEntry> {
-  const entries = providers.map((snapshot) => {
+  return providers.map((snapshot) => {
     const instanceId = snapshot.instanceId;
     const driverKind = snapshot.driver;
     const defaultId = defaultInstanceIdForDriver(driverKind);
@@ -204,7 +111,6 @@ export function deriveProviderInstanceEntries(
       models: snapshot.models,
     } satisfies ProviderInstanceEntry;
   });
-  return mergeLogicalProviderEntries(entries);
 }
 
 /** Instance ids repeat across environments; lookups must stay scoped. */

@@ -76,7 +76,7 @@ const turn = (id: string, usage: TurnTokenUsage): OrchestrationV2ProviderTurn =>
 const context = (runId: string, segment: ProviderTurnSegment): ProviderTurnAnalyticsContext => ({
   runId: RunId.make(runId),
   modelSelection: {
-    instanceId: ProviderInstanceId.make("codex"),
+    instanceId: ProviderInstanceId.make("codex-local"),
     model: "gpt-6-sol",
     options: [
       { id: "reasoningEffort", value: "xhigh" },

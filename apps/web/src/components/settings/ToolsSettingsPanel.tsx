@@ -336,7 +336,7 @@ function ToolsSections({ environmentId }: { readonly environmentId: EnvironmentI
             const checkout = checkouts.get(approval.projectId)?.label ?? approval.projectId;
             const provider =
               settings?.providerInstances[approval.instanceId]?.displayName ??
-              (approval.instanceId === "codex" ? "Codex" : approval.instanceId);
+              (approval.instanceId === "codex-local" ? "Codex" : approval.instanceId);
             const detail = [checkout, provider].join(" · ");
             return (
               <SettingsRow

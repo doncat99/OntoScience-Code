@@ -114,7 +114,7 @@ describe("scheduled task worktree base", () => {
     threadId: null,
     sendMode: "queue",
     workspaceStrategy: { type: "root" },
-    modelSelection: { instanceId: ProviderInstanceId.make("codex"), model: "gpt-5.4" },
+    modelSelection: { instanceId: ProviderInstanceId.make("codex-local"), model: "gpt-5.4" },
     runtimeMode: "full-access",
     interactionMode: "default",
     createdBy: "user",

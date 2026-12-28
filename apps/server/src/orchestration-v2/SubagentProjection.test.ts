@@ -29,7 +29,7 @@ import {
 import * as ProjectionStore from "./ProjectionStore.ts";
 
 const parentThreadId = ThreadId.make("thread:subagent-snoozed-parent");
-const parentProviderInstanceId = ProviderInstanceId.make("codex");
+const parentProviderInstanceId = ProviderInstanceId.make("codex-local");
 const parentModelSelection = {
   instanceId: parentProviderInstanceId,
   model: "gpt-5.4",

@@ -905,8 +905,8 @@ describe("partial object patches at project scope", () => {
 });
 
 describe("model selection patches at project scope", () => {
-  const codex = ProviderInstanceId.make("codex");
-  const claude = ProviderInstanceId.make("claudeAgent");
+  const codex = ProviderInstanceId.make("codex-local");
+  const claude = ProviderInstanceId.make("claude-local");
   const saved = {
     instanceId: codex,
     model: "gpt-5.6",

@@ -1,3 +1,4 @@
+import { migrateExecutionDrafts } from "@t3tools/shared/providerInstanceIdentityMigration";
 import {
   composerFileAttachmentMimeType,
   composerImageDedupKey,
@@ -46,6 +47,7 @@ import { ModelSelection } from "@t3tools/contracts/modelSelection";
 import { ThreadGroup, sameThreadGroup } from "@t3tools/contracts/orchestrationV2";
 import {
   defaultInstanceIdForDriver,
+  driverForDefaultInstanceId,
   ProviderInstanceId,
   ProviderDriverKind,
 } from "@t3tools/contracts/providerInstance";
@@ -185,8 +187,15 @@ function readStoredComposerDraftState(): PersistedComposerDraftStoreState | null
   }
   let parsed: StorageValue<PersistedComposerDraftStoreState> | null = null;
   try {
-    if (typeof text === "string") parsed = JSON.parse(text);
+    if (typeof text === "string")
+      parsed = JSON.parse(text) as StorageValue<PersistedComposerDraftStoreState>;
   } catch {}
+  const migrated = migrateExecutionDrafts(
+    parsed,
+  ) as StorageValue<PersistedComposerDraftStoreState> | null;
+  if (migrated !== parsed)
+    composerDraftBaseStorage.setItem(COMPOSER_DRAFT_STORAGE_KEY, JSON.stringify(migrated));
+  parsed = migrated;
   composerDraftImages.restore(parsed);
   return parsed?.version === COMPOSER_DRAFT_STORAGE_VERSION ? parsed.state : null;
 }
@@ -316,7 +325,11 @@ const composerPersistStorage: PersistStorage<ComposerPersistState> = {
     if (typeof raw !== "string") {
       return null;
     }
-    const parsed = JSON.parse(raw) as StorageValue<PersistedComposerDraftStoreState>;
+    const original = JSON.parse(raw) as StorageValue<PersistedComposerDraftStoreState>;
+    const parsed = migrateExecutionDrafts(
+      original,
+    ) as StorageValue<PersistedComposerDraftStoreState>;
+    if (parsed !== original) composerDraftBaseStorage.setItem(name, JSON.stringify(parsed));
     composerDraftImages.restore(parsed);
     try {
       composerDraftImages.removeUnused();
@@ -1290,7 +1303,7 @@ function normalizeModelSelection(
     const selections = coerceProviderOptionSelections(candidate.options);
     return createModelSelection(instanceId, model, selections) as NormalizedModelSelection;
   }
-  const kindForLegacyOptions = normalizeProviderDriverKind(instanceId);
+  const kindForLegacyOptions = normalizeProviderDriverKind(driverForDefaultInstanceId(instanceId));
   const modelOptions = kindForLegacyOptions
     ? normalizeProviderModelOptions(
         candidate?.options ? { [kindForLegacyOptions]: candidate.options } : legacy?.modelOptions,
@@ -1313,7 +1326,7 @@ function legacySyncModelSelectionOptions(
   if (modelSelection === null) {
     return null;
   }
-  const kind = normalizeProviderDriverKind(modelSelection.instanceId);
+  const kind = normalizeProviderDriverKind(driverForDefaultInstanceId(modelSelection.instanceId));
   const options = kind ? modelOptions?.[kind] : undefined;
   return createModelSelection(
     modelSelection.instanceId,
@@ -1329,7 +1342,7 @@ function legacyMergeModelSelectionIntoProviderModelOptions(
   if (!modelSelection?.options || modelSelection.options.length === 0) {
     return normalizeProviderModelOptions(currentModelOptions);
   }
-  const kind = normalizeProviderDriverKind(modelSelection.instanceId);
+  const kind = normalizeProviderDriverKind(driverForDefaultInstanceId(modelSelection.instanceId));
   if (!kind) {
     return normalizeProviderModelOptions(currentModelOptions);
   }

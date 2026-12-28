@@ -213,7 +213,7 @@ it.effect("only a full-access link's own session reaches the box's pairing route
       );
       const thread = yield* Context.get(registry, McpSessionRegistry.McpSessionRegistry).issue({
         threadId: ThreadId.make("thread:box-link-started"),
-        providerInstanceId: ProviderInstanceId.make("codex"),
+        providerInstanceId: ProviderInstanceId.make("codex-local"),
       });
       expect(yield* askBox(b, thread.config.authorizationHeader.slice("Bearer ".length))).toBe(401);
 

@@ -120,7 +120,7 @@ const reviewGuideInput = {
   baseCommit: "base",
   settledReview: "",
   modelSelection: createModelSelection(
-    ProviderInstanceId.make("claudeAgent"),
+    ProviderInstanceId.make("claude-local"),
     SYNTHETIC_CLAUDE_CAPABLE_MODEL,
   ),
 };
@@ -190,7 +190,7 @@ it.layer(layerClaudeTextGenerationTest)("ClaudeTextGeneration", (it) => {
               cwd: process.cwd(),
               message: "/call-script",
               modelSelection: {
-                instanceId: ProviderInstanceId.make("claudeAgent"),
+                instanceId: ProviderInstanceId.make("claude-local"),
                 model: SYNTHETIC_CLAUDE_STANDARD_MODEL,
               },
             });
@@ -226,7 +226,7 @@ it.layer(layerClaudeTextGenerationTest)("ClaudeTextGeneration", (it) => {
               { text: "", selection: { start: 0, end: 0 } },
             ),
             modelSelection: {
-              instanceId: ProviderInstanceId.make("claudeAgent"),
+              instanceId: ProviderInstanceId.make("claude-local"),
               model: SYNTHETIC_CLAUDE_STANDARD_MODEL,
             },
           });
@@ -269,7 +269,7 @@ it.layer(layerClaudeTextGenerationTest)("ClaudeTextGeneration", (it) => {
                 },
               ],
               modelSelection: {
-                instanceId: ProviderInstanceId.make("claudeAgent"),
+                instanceId: ProviderInstanceId.make("claude-local"),
                 model: SYNTHETIC_CLAUDE_STANDARD_MODEL,
               },
             });
@@ -307,7 +307,7 @@ it.layer(layerClaudeTextGenerationTest)("ClaudeTextGeneration", (it) => {
               cwd: process.cwd(),
               message: "thread title",
               modelSelection: {
-                instanceId: ProviderInstanceId.make("claudeAgent"),
+                instanceId: ProviderInstanceId.make("claude-local"),
                 model: SYNTHETIC_CLAUDE_STANDARD_MODEL,
               },
             });
@@ -337,7 +337,7 @@ it.layer(layerClaudeTextGenerationTest)("ClaudeTextGeneration", (it) => {
             cwd: process.cwd(),
             message: "thread title",
             modelSelection: {
-              instanceId: ProviderInstanceId.make("claudeAgent"),
+              instanceId: ProviderInstanceId.make("claude-local"),
               model: SYNTHETIC_CLAUDE_STANDARD_MODEL,
             },
           });
@@ -369,7 +369,7 @@ it.layer(layerClaudeTextGenerationTest)("ClaudeTextGeneration", (it) => {
             cwd: process.cwd(),
             message: "Refresh ev-stg APP ASG instances",
             modelSelection: {
-              instanceId: ProviderInstanceId.make("claudeAgent"),
+              instanceId: ProviderInstanceId.make("claude-local"),
               model: SYNTHETIC_CLAUDE_STANDARD_MODEL,
             },
           });
@@ -395,7 +395,7 @@ it.layer(layerClaudeTextGenerationTest)("ClaudeTextGeneration", (it) => {
               cwd: process.cwd(),
               message: "Name this thread",
               modelSelection: {
-                instanceId: ProviderInstanceId.make("claudeAgent"),
+                instanceId: ProviderInstanceId.make("claude-local"),
                 model: SYNTHETIC_CLAUDE_STANDARD_MODEL,
               },
             }),
