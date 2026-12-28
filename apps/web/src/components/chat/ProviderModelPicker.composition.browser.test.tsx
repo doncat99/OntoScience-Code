@@ -67,6 +67,7 @@ function HostedPicker({
   withPricing = true,
   withChannels = false,
   emptyOntoScience = false,
+  missingSelection = false,
   selectedChannel,
   onSelect,
 }: {
@@ -74,6 +75,7 @@ function HostedPicker({
   withPricing?: boolean;
   withChannels?: boolean;
   emptyOntoScience?: boolean;
+  missingSelection?: boolean;
   selectedChannel?: string;
   onSelect?: (instanceId: ProviderInstanceId, model: string) => void;
 }) {
@@ -127,9 +129,19 @@ function HostedPicker({
     <ProviderModelPicker
       environmentId={null}
       activeInstanceId={selectedChannel ? hostOntoScienceId : hostDefaultId}
-      model={selectedChannel ? `${selectedChannel}:gpt` : "codex-model"}
+      model={
+        missingSelection
+          ? "removed-model"
+          : selectedChannel
+            ? `${selectedChannel}:gpt`
+            : "codex-model"
+      }
       lockedProvider={null}
-      instanceEntries={entries}
+      instanceEntries={
+        missingSelection
+          ? entries.map((entry) => ({ ...entry, enabled: false, isAvailable: false }))
+          : entries
+      }
       modelOptionsByInstance={
         new Map([
           [
@@ -338,6 +350,16 @@ it("clears selected details and controls while browsing an empty executor", asyn
     .toBeVisible();
   await page.getByRole("button", { name: "Codex", exact: true }).click();
   await expect.element(page.getByText("Native model controls")).toBeVisible();
+});
+
+it("keeps an unavailable saved label without attaching options from a different model", async () => {
+  await using screen = await render(<HostedPicker showDetails missingSelection />);
+  await page.getByRole("button", { name: "Choose hosted model" }).click();
+  await expect.element(page.getByText("Native model controls")).not.toBeInTheDocument();
+  expect(screen.container.ownerDocument.querySelector("[data-model-pricing]")).toBeNull();
+  await expect
+    .element(page.getByText("Select a model to view its details and options."))
+    .toBeVisible();
 });
 
 it("uses the selected Model Bank provider logo in model details", async () => {

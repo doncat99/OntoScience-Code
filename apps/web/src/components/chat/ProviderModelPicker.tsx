@@ -413,14 +413,15 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
     activeInstanceId,
   );
   const selectedInstanceOptions = props.modelOptionsByInstance.get(activeInstanceId) ?? [];
+  const catalogSelectedModel = resolveModelPickerSelectedModel({
+    driverKind: activeEntry?.driverKind,
+    model: props.model,
+    options: selectedInstanceOptions,
+  });
   const selectedModel =
-    resolveModelPickerSelectedModel({
-      driverKind: activeEntry?.driverKind,
-      model: props.model,
-      options: selectedInstanceOptions,
-    }) ?? retainedModelWhileProviderLocked(activeEntry, props.model);
+    catalogSelectedModel ?? retainedModelWhileProviderLocked(activeEntry, props.model);
   const showsSelectedModel =
-    selectedModel !== undefined &&
+    catalogSelectedModel !== undefined &&
     (browsedInstanceId === activeInstanceId || browsedInstanceId === "favorites");
   const triggerTitle = selectedModel
     ? getTriggerDisplayModelName(selectedModel, activeEntry?.driverKind)
