@@ -6,10 +6,7 @@ import type { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import * as Atom from "effect/reactivity/Atom";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { AuthProvidersManageScope } from "@t3tools/contracts/auth";
-import {
-  HOSTED_DEFAULT_INSTANCE_ID,
-  HOSTED_CLAUDE_INSTANCE_ID,
-} from "@t3tools/contracts/hostedDefault";
+import { isManagedUsageInstance } from "@t3tools/contracts/settings";
 import {
   USAGE_CONTRACT_VERSION,
   type UsageProviderKind,
@@ -271,12 +268,7 @@ export function UsagePage() {
     const config = presentationsWithProviders.get(environment.environmentId)?.serverConfig;
     if (!config) return [];
     return config.providers
-      .filter(
-        (provider) =>
-          provider.enabled &&
-          (provider.instanceId === HOSTED_DEFAULT_INSTANCE_ID ||
-            provider.instanceId === HOSTED_CLAUDE_INSTANCE_ID),
-      )
+      .filter((provider) => provider.enabled && isManagedUsageInstance(provider.instanceId))
       .map((provider) => ({
         environmentId: environment.environmentId,
         environmentLabel: environment.label,
