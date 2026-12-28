@@ -1104,6 +1104,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
             )}
           >
             <ComboboxSearchInput
+              showDivider={false}
               ref={searchInputRef}
               placeholder={gt`Search models...`}
               value={searchQuery}
