@@ -332,6 +332,7 @@ function ModelPickerList({
               bottom: showBottomScrollFade,
             }),
           )}
+          data-model-picker-list-scroll="true"
         />
       </ComboboxListVirtualized>
     </div>

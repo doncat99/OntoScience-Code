@@ -66,6 +66,7 @@ function HostedPicker({
   showDetails = false,
   withPricing = true,
   withChannels = false,
+  manyModels = false,
   emptyOntoScience = false,
   missingSelection = false,
   selectedChannel,
@@ -74,6 +75,7 @@ function HostedPicker({
   showDetails?: boolean;
   withPricing?: boolean;
   withChannels?: boolean;
+  manyModels?: boolean;
   emptyOntoScience?: boolean;
   missingSelection?: boolean;
   selectedChannel?: string;
@@ -232,6 +234,12 @@ function HostedPicker({
                     : {}),
                 },
               },
+              ...(manyModels
+                ? Array.from({ length: 40 }, (_, index) => ({
+                    slug: `scrollable-model-${index}`,
+                    name: `Scrollable model ${index}`,
+                  }))
+                : []),
             ],
           ],
           [
@@ -447,6 +455,39 @@ it("keeps the details column scrollable while the picker footer stays visible", 
   popup!.scrollTop = popup!.scrollHeight;
   expect(popup!.scrollTop).toBeGreaterThan(0);
   expect(footer!.getBoundingClientRect().top).toBe(footerBounds.top);
+});
+
+it("forwards unconsumed details-column wheel input to the model list", async () => {
+  await using screen = await render(<HostedPicker showDetails manyModels />);
+  await page.getByRole("button", { name: "Choose hosted model" }).click();
+
+  const detailsColumn = screen.container.ownerDocument.querySelector<HTMLElement>(
+    "[data-model-picker-effort]",
+  );
+  const modelList = screen.container.ownerDocument.querySelector<HTMLElement>(
+    "[data-model-picker-list-scroll]",
+  );
+  expect(detailsColumn).not.toBeNull();
+  expect(modelList).not.toBeNull();
+  expect(detailsColumn!.scrollHeight).toBeGreaterThan(detailsColumn!.clientHeight);
+  expect(modelList!.scrollHeight).toBeGreaterThan(modelList!.clientHeight);
+
+  const wheel = (deltaY: number) => {
+    const event = new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaY });
+    detailsColumn!.dispatchEvent(event);
+    return event;
+  };
+
+  detailsColumn!.scrollTop = 10;
+  modelList!.scrollTop = 0;
+  const detailsWheel = wheel(120);
+  expect(detailsWheel.defaultPrevented).toBe(false);
+  expect(modelList!.scrollTop).toBe(0);
+
+  detailsColumn!.scrollTop = detailsColumn!.scrollHeight - detailsColumn!.clientHeight;
+  const listWheel = wheel(120);
+  expect(listWheel.defaultPrevented).toBe(true);
+  expect(modelList!.scrollTop).toBeGreaterThan(0);
 });
 
 it("keeps composition keys out of model selection and dismissal", async () => {
