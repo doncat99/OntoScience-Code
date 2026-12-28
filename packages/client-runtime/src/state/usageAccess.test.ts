@@ -1,9 +1,15 @@
 import { AuthOrchestrationReadScope } from "@t3tools/contracts/auth";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { ServerConfig } from "@t3tools/contracts/server";
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 
-import { resolveUsageAccess, unansweredUsageAccessRequests } from "./usageAccess.ts";
+import {
+  resolveUsageAccess,
+  saveUsageAccess,
+  unansweredUsageAccessRequests,
+} from "./usageAccess.ts";
 
 describe("resolveUsageAccess", () => {
   it.each(["offline"] as const)(
@@ -108,5 +114,74 @@ describe("unansweredUsageAccessRequests", () => {
         config: managedConfig,
       }),
     ).toEqual([]);
+  });
+});
+
+describe("saveUsageAccess", () => {
+  it("writes one merged managed grant map per environment without overwriting revoked grants", async () => {
+    const first = EnvironmentId.make("first");
+    const second = EnvironmentId.make("second");
+    const prompts = [
+      [first, "hostDefault"],
+      [first, "hostClaude"],
+      [first, "hostOntoScience"],
+      [second, "hostDefault"],
+    ].map(([environmentId, instanceId]) => ({
+      environmentId: EnvironmentId.make(environmentId!),
+      environmentLabel: environmentId!,
+      instanceId: ProviderInstanceId.make(instanceId!),
+      driver: ProviderDriverKind.make("codex"),
+    }));
+    const readConfig = () =>
+      ({
+        settings: {
+          providerInstances: {},
+          managedUsageAccess: {
+            hostDefault: "allowed",
+            hostClaude: "allowed",
+            hostOntoScience: "allowed",
+          },
+        },
+      }) as unknown as Pick<ServerConfig, "settings">;
+    const mutate = vi.fn(async () => AsyncResult.success(undefined));
+    const updateManaged = vi.fn<Parameters<typeof saveUsageAccess>[4]>(async () =>
+      AsyncResult.success(undefined),
+    );
+    expect(
+      await saveUsageAccess(
+        prompts,
+        (prompt) => prompt.instanceId === "hostClaude",
+        readConfig,
+        mutate,
+        updateManaged,
+      ),
+    ).toBeNull();
+    expect(mutate).not.toHaveBeenCalled();
+    expect(updateManaged.mock.calls.map(([target]) => target)).toEqual([
+      {
+        environmentId: first,
+        input: {
+          patch: {
+            managedUsageAccess: {
+              hostDefault: "denied",
+              hostClaude: "allowed",
+              hostOntoScience: "denied",
+            },
+          },
+        },
+      },
+      {
+        environmentId: second,
+        input: {
+          patch: {
+            managedUsageAccess: {
+              hostDefault: "denied",
+              hostClaude: "allowed",
+              hostOntoScience: "allowed",
+            },
+          },
+        },
+      },
+    ]);
   });
 });

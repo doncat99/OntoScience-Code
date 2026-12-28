@@ -218,39 +218,43 @@ export async function saveUsageAccess(
   const answers = prompts.map((prompt) => ({ prompt, config: readConfig(prompt.environmentId) }));
   // A save rewrites the instance from its saved settings, so it waits until they have loaded.
   if (answers.some(({ config }) => config === null)) return { cause: null };
-  const results = await Promise.all(
-    answers.map(({ prompt, config }) => {
-      const access = isAllowed(prompt) ? "allowed" : "denied";
-      if (isManagedUsageInstance(prompt.instanceId)) {
-        return updateManagedUsageAccess({
+  const managedByEnvironment = new Map<EnvironmentId, Record<string, "allowed" | "denied">>();
+  for (const { prompt, config } of answers) {
+    if (!isManagedUsageInstance(prompt.instanceId)) continue;
+    const grants = managedByEnvironment.get(prompt.environmentId) ?? {
+      ...config!.settings.managedUsageAccess,
+    };
+    grants[prompt.instanceId] = isAllowed(prompt) ? "allowed" : "denied";
+    managedByEnvironment.set(prompt.environmentId, grants);
+  }
+  // Each environment saves one map, so concurrent answers cannot restore stale grants.
+  const results = await Promise.all([
+    ...[...managedByEnvironment].map(([environmentId, managedUsageAccess]) =>
+      updateManagedUsageAccess({
+        environmentId,
+        input: { patch: { managedUsageAccess } },
+      }),
+    ),
+    ...answers
+      .filter(({ prompt }) => !isManagedUsageInstance(prompt.instanceId))
+      .map(({ prompt, config }) =>
+        mutate({
           environmentId: prompt.environmentId,
           input: {
-            patch: {
-              managedUsageAccess: {
-                ...config!.settings.managedUsageAccess,
-                [prompt.instanceId]: access,
-              },
+            patch: {},
+            providerInstanceMutation: {
+              operation: "upsert",
+              instanceId: prompt.instanceId,
+              instance: withProviderUsageAccess(
+                config!.settings.providerInstances[prompt.instanceId],
+                prompt.driver,
+                isAllowed(prompt) ? "allowed" : "denied",
+              ),
             },
           },
-        });
-      }
-      return mutate({
-        environmentId: prompt.environmentId,
-        input: {
-          patch: {},
-          providerInstanceMutation: {
-            operation: "upsert",
-            instanceId: prompt.instanceId,
-            instance: withProviderUsageAccess(
-              config!.settings.providerInstances[prompt.instanceId],
-              prompt.driver,
-              access,
-            ),
-          },
-        },
-      });
-    }),
-  );
+        }),
+      ),
+  ]);
   for (const result of results) {
     if (result._tag === "Failure" && !isAtomCommandInterrupted(result)) {
       return { cause: squashAtomCommandFailure(result) };
