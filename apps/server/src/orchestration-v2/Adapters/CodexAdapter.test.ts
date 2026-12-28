@@ -379,6 +379,28 @@ describe("CodexAdapter runtime policy", () => {
       assert.isDefined(withT3.additionalContext?.["t3_code_runtime"]);
     }),
   );
+
+  it.effect("keeps OntoScience workbench context out of the visible Codex prompt", () =>
+    Effect.gen(function* () {
+      const prompt = [{ type: "text", text: "Summarize this project" }] as const;
+      const hostContext = '{"projectId":"project-one","projectContext":"Current project"}';
+      const params = yield* CodexAdapter.buildCodexTurnStartParams({
+        nativeThreadId: "native-ontoscience-context",
+        codexInput: prompt,
+        runtimePolicy: { runtimeMode: "full-access", interactionMode: "default", cwd: null },
+        modelSelection: {
+          instanceId: ProviderInstanceId.make("codex"),
+          model: "gpt-5.4",
+        },
+        appContext: [{ key: "ontoscience_workbench", text: hostContext }],
+      });
+
+      assert.deepEqual(params.input, prompt);
+      assert.deepEqual(params.additionalContext, {
+        ontoscience_workbench: { kind: "untrusted", value: hostContext },
+      });
+    }),
+  );
 });
 
 describe("CodexAdapter native protocol logging", () => {

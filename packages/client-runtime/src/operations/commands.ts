@@ -225,6 +225,7 @@ export interface StartThreadTurnInput extends ThreadCommandInput {
     readonly text: string;
     readonly attachments: ReadonlyArray<ChatAttachment | UploadChatAttachment>;
     readonly context?: import("@t3tools/contracts/composerContext").OrchestrationMessageContext;
+    readonly hostContext?: string;
     readonly idleCompaction?: import("@t3tools/contracts/orchestrationV2").OrchestrationV2IdleCompaction;
   };
   readonly modelSelection?: ModelSelection;
@@ -966,6 +967,9 @@ export const startThreadTurn = Effect.fn("EnvironmentCommands.startThreadTurn")(
         messageId: input.message.messageId,
         text: input.message.text,
         ...(context ? { context } : {}),
+        ...(input.message.hostContext === undefined
+          ? {}
+          : { hostContext: input.message.hostContext }),
         attachments,
       },
     });
@@ -992,6 +996,9 @@ export const startThreadTurn = Effect.fn("EnvironmentCommands.startThreadTurn")(
             ? MANUAL_CONTINUATION_FALLBACK_TEXT
             : input.message.text,
         ...(context ? { context } : {}),
+        ...(input.message.hostContext === undefined
+          ? {}
+          : { hostContext: input.message.hostContext }),
         ...(input.message.idleCompaction === undefined
           ? {}
           : { idleCompaction: input.message.idleCompaction }),
@@ -1022,6 +1029,9 @@ export const startThreadTurn = Effect.fn("EnvironmentCommands.startThreadTurn")(
       messageId: input.message.messageId,
       text: input.message.text,
       ...(context ? { context } : {}),
+      ...(input.message.hostContext === undefined
+        ? {}
+        : { hostContext: input.message.hostContext }),
       ...(input.message.idleCompaction === undefined
         ? {}
         : { idleCompaction: input.message.idleCompaction }),

@@ -42,7 +42,7 @@ import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as HostProcess from "@t3tools/shared/HostProcess";
-import { acquireHostProviderExecution, capturedHostContext } from "./HostProviderExecution.ts";
+import { acquireHostProviderExecution, validateHostContext } from "./HostProviderExecution.ts";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Path from "effect/Path";
@@ -1842,9 +1842,7 @@ export const layer: Layer.Layer<
                                 instanceId: run.modelSelection.instanceId,
                                 provider: hostedProvider!,
                                 model: run.modelSelection.model,
-                                ...(message
-                                  ? { hostContext: capturedHostContext(message.text) }
-                                  : {}),
+                                ...(message ? { hostContext: message.hostContext } : {}),
                               },
                               signal,
                             ),
@@ -2345,7 +2343,22 @@ export const layer: Layer.Layer<
                     pullRequests: projection.thread.pullRequests,
                     compactionMessageIds: compactionMessageIds(),
                   });
+              const hostContext = yield* Effect.try({
+                try: () => validateHostContext(providerMessage.hostContext),
+                catch: (cause) =>
+                  new ProviderAdapter.ProviderAdapterProtocolError({
+                    driver: session.driver,
+                    detail: cause instanceof Error ? cause.message : "Host context is invalid.",
+                  }),
+              });
+              const codexHostContext =
+                hostContext !== undefined && !slashCommand && session.driver === "codex"
+                  ? [{ key: "ontoscience_workbench", text: hostContext }]
+                  : undefined;
               const turnContext = [
+                hostContext === undefined || slashCommand || session.driver === "codex"
+                  ? ""
+                  : `<ontoscience-context>\n${hostContext}\n</ontoscience-context>`,
                 !compactionMessageIds().has(run.userMessageId) &&
                 previousTurnInterruptedOnFailure({ run, runs: projection.runs, providerTurns })
                   ? SERVER_FAILURE_INTERRUPT_NOTE
@@ -2541,7 +2554,11 @@ export const layer: Layer.Layer<
                     return handoffBudget({
                       tokenCap,
                       modelContextWindow,
-                      userText: turnContext === "" ? userText : `${turnContext}\n\n${userText}`,
+                      userText: [
+                        ...(codexHostContext ?? []).map((entry) => entry.text),
+                        ...(turnContext === "" ? [] : [turnContext]),
+                        userText,
+                      ].join("\n\n"),
                       attachments: promptAttachments,
                       providerThread: budgetProviderThread,
                       nativeContextEstimate:
@@ -3795,7 +3812,10 @@ export const layer: Layer.Layer<
                             ),
                         );
                   // Like pending history, pending images need a prompt; native resume carries none.
-                  const prompted = context !== "" || missedAttachments.length > 0;
+                  const prompted =
+                    context !== "" ||
+                    codexHostContext !== undefined ||
+                    missedAttachments.length > 0;
                   // A resume that must be prompted still needs a request, or the agent has nothing to do.
                   // A resume has no text of its own; any other start may have steers joined to it.
                   const ownText = turnInput.resume ? userText : turnInput.message.text;
@@ -3874,6 +3894,11 @@ export const layer: Layer.Layer<
                       : start({
                           ...(prompted ? contextInput : startInput),
                           ...(conversationHistory ? { conversationHistory } : {}),
+                          ...(codexHostContext === undefined
+                            ? {}
+                            : {
+                                appContext: [...(turnInput.appContext ?? []), ...codexHostContext],
+                              }),
                           message: {
                             ...turnInput.message,
                             text,

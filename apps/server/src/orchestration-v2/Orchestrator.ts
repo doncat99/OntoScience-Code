@@ -8193,6 +8193,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
     readonly targetRunId: OrchestrationV2Run["id"];
     readonly messageId: OrchestrationV2ConversationMessage["id"];
     readonly text: string;
+    readonly hostContext?: string | undefined;
     readonly attachments: ReadonlyArray<ChatAttachment>;
     readonly context?:
       | import("@t3tools/contracts/composerContext").OrchestrationMessageContext
@@ -8373,6 +8374,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
           role: "user",
           text: input.text,
           attachments: input.attachments,
+          ...(input.hostContext === undefined ? {} : { hostContext: input.hostContext }),
           ...(input.context ? { context: input.context } : {}),
           streaming: false,
           createdAt: now,
@@ -8413,6 +8415,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
               : "steer",
           text: input.text,
           attachments: input.attachments,
+          ...(input.hostContext === undefined ? {} : { hostContext: input.hostContext }),
           ...(input.context ? { context: input.context } : {}),
           ...(messageInput.modelSwitch === undefined
             ? {}
@@ -10061,6 +10064,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         messageId: command.messageId,
         text: dispatchText,
         ...(command.context ? { context: command.context } : {}),
+        ...(command.hostContext === undefined ? {} : { hostContext: command.hostContext }),
         attachments: command.attachments,
         createdBy: command.createdBy,
         creationSource: command.creationSource,
@@ -10428,6 +10432,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
         role: "user",
         text: dispatchText,
         ...(command.context ? { context: command.context } : {}),
+        ...(command.hostContext === undefined ? {} : { hostContext: command.hostContext }),
         attachments: command.attachments,
         streaming: false,
         createdAt: now,
@@ -10559,6 +10564,7 @@ const makeOrchestrator = Effect.fn("orchestrationV2.Orchestrator.layer")(functio
             text: dispatchText,
             attachments: command.attachments,
             ...(command.context ? { context: command.context } : {}),
+            ...(command.hostContext === undefined ? {} : { hostContext: command.hostContext }),
           },
         });
       }

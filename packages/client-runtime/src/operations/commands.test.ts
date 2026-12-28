@@ -268,6 +268,7 @@ describe("V2 environment commands", () => {
     Effect.gen(function* () {
       const launches: OrchestrationV2ThreadLaunchInput[] = [];
       const supervisor = yield* makeSupervisor({ commands: [], projects: [], launches });
+      const hostContext = '{"projectId":"project-1"}';
 
       yield* startThreadTurn({
         commandId: CommandId.make("launch-existing-worktree"),
@@ -276,6 +277,7 @@ describe("V2 environment commands", () => {
           messageId: MessageId.make("message-existing-worktree"),
           role: "user",
           text: "Continue here",
+          hostContext,
           attachments: [],
         },
         runtimeMode: "full-access",
@@ -298,6 +300,7 @@ describe("V2 environment commands", () => {
 
       expect(launches[0]).toMatchObject({
         threadId: v2ThreadId,
+        initialMessage: { text: "Continue here", hostContext },
         title: "Continue here",
         generateTitle: true,
         // A group draft's thread starts in its group.
@@ -347,6 +350,37 @@ describe("V2 environment commands", () => {
         });
       }
       expect(projectionRequests).toEqual([]);
+    }).pipe(Effect.provide(layerTestRandom)),
+  );
+
+  it.effect("sends host context separately from the visible user message", () =>
+    Effect.gen(function* () {
+      const commands: OrchestrationV2Command[] = [];
+      const supervisor = yield* makeSupervisor({ commands, projects: [] });
+      const hostContext = '{"projectId":"project-1"}';
+
+      yield* startThreadTurn({
+        commandId: CommandId.make("command-host-context"),
+        threadId: v2ThreadId,
+        message: {
+          messageId: MessageId.make("message-host-context"),
+          role: "user",
+          text: "Explain this material",
+          hostContext,
+          attachments: [],
+        },
+        runtimeMode: "full-access",
+        interactionMode: "default",
+        dispatchMode: "start",
+      }).pipe(Effect.provideService(EnvironmentSupervisor.EnvironmentSupervisor, supervisor));
+
+      expect(commands).toContainEqual(
+        expect.objectContaining({
+          type: "message.dispatch",
+          text: "Explain this material",
+          hostContext,
+        }),
+      );
     }).pipe(Effect.provide(layerTestRandom)),
   );
 

@@ -113,6 +113,7 @@ export interface ThreadLaunchInitialMessage {
   readonly context?:
     | import("@t3tools/contracts/composerContext").OrchestrationMessageContext
     | undefined;
+  readonly hostContext?: string | undefined;
   /** Ask the first run for a result as data matching this JSON Schema. */
   readonly outputSchema?: Readonly<Record<string, Schema.Json>> | undefined;
 }
@@ -1722,6 +1723,9 @@ const make = Effect.gen(function* () {
                 : { linkedSender: input.initialMessage.linkedSender }),
               attachments: input.initialMessage.attachments,
               ...(input.initialMessage.context ? { context: input.initialMessage.context } : {}),
+              ...(input.initialMessage.hostContext === undefined
+                ? {}
+                : { hostContext: input.initialMessage.hostContext }),
               ...(input.initialMessage.outputSchema === undefined
                 ? {}
                 : { outputSchema: input.initialMessage.outputSchema }),
@@ -2055,6 +2059,7 @@ const make = Effect.gen(function* () {
               initialMessage: {
                 text: message.text,
                 attachments: message.attachments,
+                ...(message.hostContext === undefined ? {} : { hostContext: message.hostContext }),
                 ...(message.scheduledTaskId === undefined
                   ? {}
                   : { scheduledTaskId: message.scheduledTaskId }),

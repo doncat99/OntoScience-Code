@@ -98,6 +98,7 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
     createdAt,
     attachmentsPromise,
     usesAttachmentUploads,
+    hostContext,
     readFileBlockReason,
     buildOutgoingMessageContext,
     isCurrentSend,
@@ -112,6 +113,7 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
     readonly createdAt: string;
     readonly attachmentsPromise: ReturnType<typeof prepareTurnAttachments>;
     readonly usesAttachmentUploads: boolean;
+    readonly hostContext?: string | undefined;
     readonly readFileBlockReason: () => string | null;
     readonly buildOutgoingMessageContext: (
       attachmentIds: ReadonlyArray<string>,
@@ -184,6 +186,7 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
                     messageId: newMessageId(),
                     role: "user",
                     attachments,
+                    ...(hostContext === undefined ? {} : { hostContext }),
                     ...withMessageContext({
                       text: target.text,
                       context,

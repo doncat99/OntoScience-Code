@@ -75,13 +75,22 @@ describe("resolveUserMessageFileCards", () => {
 });
 
 describe("resolveUserMessagePresentation", () => {
-  it("keeps host context in execution text while presenting only the user's prompt", () => {
+  it("hides a previously embedded host context from the user's message", () => {
     const text =
       'Explain this\n\n<ontoscience-context>\n{"projectId":"project-one"}\n</ontoscience-context>';
     expect(resolveUserMessagePresentation({ role: "user", text }).text).toBe("Explain this");
     expect(resolveUserMessagePresentation({ role: "assistant", text }).text).toBe(text);
     const quoted = "Explain this\n\n<ontoscience-context>\nexample\n</ontoscience-context>";
     expect(resolveUserMessagePresentation({ role: "user", text: quoted }).text).toBe(quoted);
+  });
+
+  it("does not render structured host context as part of the user's message", () => {
+    const message = {
+      role: "user",
+      text: "Explain this material",
+      hostContext: '{"projectId":"project-one"}',
+    };
+    expect(resolveUserMessagePresentation(message).text).toBe("Explain this material");
   });
 
   it("shows a guest's own words and name, not the attributed text the agent reads", () => {

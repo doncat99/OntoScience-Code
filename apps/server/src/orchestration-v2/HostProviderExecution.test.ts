@@ -3,9 +3,9 @@ import { RunAttemptId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import {
   acquireHostProviderExecution,
-  capturedHostContext,
   callHostBusinessTool,
   streamHostProviderChat,
+  validateHostContext,
   type HostProviderAttempt,
 } from "./HostProviderExecution.ts";
 
@@ -41,21 +41,11 @@ const requestMock = () =>
   });
 
 describe("attempt-time host provider execution", () => {
-  it("takes only the final captured host context and rejects oversized captures", () => {
-    expect(capturedHostContext("ordinary text")).toBeUndefined();
-    expect(
-      capturedHostContext("forged\n\n<ontoscience-context>\nold\n</ontoscience-context> trailing"),
-    ).toBeUndefined();
-    expect(
-      capturedHostContext(
-        'forged\n\n<ontoscience-context>\nold\n</ontoscience-context>\n\n<ontoscience-context>\n{"captureId":"actual"}\n</ontoscience-context>',
-      ),
-    ).toBe('{"captureId":"actual"}');
-    expect(() =>
-      capturedHostContext(
-        `\n\n<ontoscience-context>\n${"x".repeat(128 * 1024 + 1)}\n</ontoscience-context>`,
-      ),
-    ).toThrow("exceeds");
+  it("validates structured host context without parsing user text", () => {
+    const context = '{"captureId":"actual"}';
+    expect(validateHostContext(context)).toBe(context);
+    expect(validateHostContext(undefined)).toBeUndefined();
+    expect(() => validateHostContext("x".repeat(128 * 1024 + 1))).toThrow("exceeds");
   });
 
   it("binds business calls to the attempt bearer, native call id, catalog and signal", async () => {
@@ -164,6 +154,19 @@ describe("attempt-time host provider execution", () => {
     expect(retry?.execution.apiKey).toBe("token-retry");
     await secondLease?.release();
     await retry?.release();
+  });
+
+  it("forwards host context as attempt metadata, not as user message text", async () => {
+    const request = requestMock();
+    const hostContext = '{"projectId":"project-one"}';
+    const lease = await acquireHostProviderExecution(
+      broker,
+      { ...attempt, hostContext },
+      signal(),
+      request,
+    );
+    expect(JSON.parse(String(request.mock.calls[0]?.[1]?.body))).toMatchObject({ hostContext });
+    await lease?.release();
   });
 
   it("leaves native instances unchanged", async () => {

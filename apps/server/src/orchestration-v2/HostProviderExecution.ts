@@ -22,13 +22,10 @@ export interface HostProviderExecution {
     | undefined;
 }
 
-export function capturedHostContext(text: string): string | undefined {
-  const opening = "\n\n<ontoscience-context>\n";
-  const closing = "\n</ontoscience-context>";
-  const start = text.lastIndexOf(opening);
-  if (start < 0 || !text.endsWith(closing)) return undefined;
-  const context = text.slice(start + opening.length, -closing.length);
-  if (Buffer.byteLength(context) > 128 * 1024) throw new Error("Host context exceeds its limit.");
+export function validateHostContext(context: string | undefined): string | undefined {
+  if (context !== undefined && Buffer.byteLength(context) > 128 * 1024) {
+    throw new Error("Host context exceeds its limit.");
+  }
   return context;
 }
 
@@ -416,6 +413,7 @@ export async function acquireHostProviderExecution(
 ): Promise<
   { readonly execution: HostProviderExecution; readonly release: () => Promise<void> } | undefined
 > {
+  validateHostContext(attempt.hostContext);
   if (brokerJson.length > 16_384)
     throw new Error("Host execution broker configuration exceeds its limit.");
   let broker: typeof Broker.Type;

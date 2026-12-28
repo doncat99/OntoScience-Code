@@ -1286,9 +1286,7 @@ export function useComposerSend(input: ComposerSendInput) {
       model: ctxSelectedModel,
       models: ctxSelectedProviderModels,
       effort: ctxSelectedPromptEffort,
-      text: hostContext
-        ? `${messageTextForSend || ATTACHMENT_ONLY_BOOTSTRAP_PROMPT}\n\n<ontoscience-context>\n${hostContext}\n</ontoscience-context>`
-        : messageTextForSend || ATTACHMENT_ONLY_BOOTSTRAP_PROMPT,
+      text: messageTextForSend || ATTACHMENT_ONLY_BOOTSTRAP_PROMPT,
     });
     if (
       isCurrentRouteThread() &&
@@ -1598,6 +1596,7 @@ export function useComposerSend(input: ComposerSendInput) {
         createdAt: messageCreatedAt,
         attachmentsPromise: turnAttachmentsPromise,
         usesAttachmentUploads: turnUsesAttachmentUploads,
+        hostContext: hostContext ?? undefined,
         readFileBlockReason: () => readLiveAttachmentCapabilities().fileBlockReason,
         buildOutgoingMessageContext,
         isCurrentSend: () => composerSendGenerationRef.current === sendGeneration,
@@ -1795,6 +1794,7 @@ export function useComposerSend(input: ComposerSendInput) {
             messageId: messageIdForSend,
             role: "user",
             attachments: turnAttachmentsResult.value,
+            ...(hostContext === null ? {} : { hostContext }),
             ...withMessageContext({
               text: outgoingMessageText,
               context: buildOutgoingMessageContext(
