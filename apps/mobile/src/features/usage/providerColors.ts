@@ -2,6 +2,7 @@ import type { UsageProviderKind } from "@t3tools/contracts/usage";
 
 export function providerColors(scheme: "light" | "dark"): Record<UsageProviderKind, string> {
   return {
+    ontoscience: "#789f80",
     claude: "#d97757",
     codex: scheme === "dark" ? "#e6e6e6" : "#3c3c43",
     grok: scheme === "dark" ? "#a1a1aa" : "#52525b",

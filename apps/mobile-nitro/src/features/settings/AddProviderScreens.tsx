@@ -446,7 +446,9 @@ function ProviderDetails(
       <GroupedSection key="accounts">
         <TextBlock
           lines={[
-            m(msg`We do not recommend managing multiple ${{ provider }} accounts in OntoScience Code.`),
+            m(
+              msg`We do not recommend managing multiple ${{ provider }} accounts in OntoScience Code.`,
+            ),
           ]}
         />
         <ActionRow

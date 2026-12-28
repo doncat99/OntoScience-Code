@@ -6,6 +6,7 @@ import { useTheme } from "../../ui/theme.ts";
 export function useProviderColors(): Record<UsageProviderKind, string> {
   const dark = useTheme().appearance === "dark";
   return {
+    ontoscience: "#789f80",
     claude: "#d97757",
     codex: dark ? "#e6e6e6" : "#3c3c43",
     grok: dark ? "#a1a1aa" : "#52525b",

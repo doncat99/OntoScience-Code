@@ -802,7 +802,11 @@ async function persistScopedSettingsPlan(
                     "This setting no longer exists in the OntoScience Code version this environment runs.",
                   ),
                 )
-              : m(msg("This environment does not support this setting. Update OntoScience Code on it.")),
+              : m(
+                  msg(
+                    "This environment does not support this setting. Update OntoScience Code on it.",
+                  ),
+                ),
         },
       ];
     }

@@ -1177,7 +1177,10 @@ function ThreadRouteContent(
     armAgentAwarenessLiveActivityForLocalWork({
       environmentId: selectedThread.environmentId,
       threadTitle: selectedThread.title,
-      projectTitle: selectedEnvironmentConnection?.environmentLabel ?? "OntoScience Code",
+      projectTitle:
+        selectedEnvironmentConnection?.environmentLabel ??
+        // oxlint-disable-next-line t3code/no-untranslated-copy -- product name remains English per i18n policy
+        "OntoScience Code",
     });
   };
 
@@ -1456,7 +1459,10 @@ function ThreadRouteContent(
     armAgentAwarenessLiveActivityForLocalWork({
       environmentId: selectedThread.environmentId,
       threadTitle: selectedThread.title,
-      projectTitle: selectedEnvironmentConnection?.environmentLabel ?? "OntoScience Code",
+      projectTitle:
+        selectedEnvironmentConnection?.environmentLabel ??
+        // oxlint-disable-next-line t3code/no-untranslated-copy -- product name remains English per i18n policy
+        "OntoScience Code",
     });
     navigation.dispatch(
       StackActions.replace("Thread", {

@@ -13,6 +13,8 @@ import type { PullRequestFilterMenu } from "../../pull-requests/PullRequestListF
 import { openSettings } from "../../settings/settings-navigation";
 import { useOpenPullRequestReference } from "../../pull-requests/useOpenPullRequestReference";
 
+const ONTOSCIENCE_PRODUCT_NAME = "OntoScience Code";
+
 /** Pull request and issue search share the thread list's Android header. */
 export function ListSearchToolbar(props: {
   readonly tab: SharedSlotTab;
@@ -61,7 +63,7 @@ export function ListSearchToolbar(props: {
   }, [searching, closeSearch, navigation, isTabActive, section]);
   return (
     <AppBar
-      title="OntoScience Code"
+      title={ONTOSCIENCE_PRODUCT_NAME}
       titleContent={
         <WorkspaceConnectionTitle
           grow

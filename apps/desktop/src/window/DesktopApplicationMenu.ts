@@ -115,7 +115,9 @@ const checkForUpdatesFromMenu = Effect.fn("desktop.menu.checkForUpdates")(functi
         version === null
           ? m(msg("A new version of OntoScience Code is ready to install."))
           : m(msg`OntoScience Code ${{ version }} is ready to install.`),
-      detail: m(msg("OntoScience Code will restart to install it. Any running tasks will be interrupted.")),
+      detail: m(
+        msg("OntoScience Code will restart to install it. Any running tasks will be interrupted."),
+      ),
       buttons: [m(msg({ context: "button, restarts the app" })`Restart`), m(msg("Later"))],
       defaultId: 0,
       cancelId: 1,
@@ -175,7 +177,9 @@ const checkForUpdatesFromMenu = Effect.fn("desktop.menu.checkForUpdates")(functi
       message:
         updateState.availableVersion === null
           ? m(msg("A new version of OntoScience Code is already downloading."))
-          : m(msg`OntoScience Code ${{ version: updateState.availableVersion }} is already downloading.`),
+          : m(
+              msg`OntoScience Code ${{ version: updateState.availableVersion }} is already downloading.`,
+            ),
       buttons: [m(msg("OK"))],
     });
   } else if (updateState.status === "error") {

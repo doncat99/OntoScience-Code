@@ -101,7 +101,9 @@ export function useStartSideChat() {
         threadTitle: title,
         projectTitle:
           appAtomRegistry.get(environmentServerConfigsAtom).get(source.environmentId)?.environment
-            .label ?? "OntoScience Code",
+            .label ??
+          // oxlint-disable-next-line t3code/no-untranslated-copy -- product name remains English per i18n policy
+          "OntoScience Code",
       });
 
     if (reused?.messageId !== undefined) {

@@ -852,7 +852,10 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
     armAgentAwarenessLiveActivityForLocalWork({
       environmentId: props.environmentId,
       threadTitle: props.selectedThread.title,
-      projectTitle: props.environmentLabel ?? "OntoScience Code",
+      projectTitle:
+        props.environmentLabel ??
+        // oxlint-disable-next-line t3code/no-untranslated-copy -- product name remains English per i18n policy
+        "OntoScience Code",
     });
   };
 

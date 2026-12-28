@@ -309,7 +309,9 @@ export function ThreadQueueSheet({ route }: StaticScreenProps<QueueTarget>) {
                 threadTitle: threadShell?.title ?? "",
                 projectTitle:
                   appAtomRegistry.get(environmentServerConfigsAtom).get(target.environmentId)
-                    ?.environment.label ?? "OntoScience Code",
+                    ?.environment.label ??
+                  // oxlint-disable-next-line t3code/no-untranslated-copy -- product name remains English per i18n policy
+                  "OntoScience Code",
               });
             }}
           />

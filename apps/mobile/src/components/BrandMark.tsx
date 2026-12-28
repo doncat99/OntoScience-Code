@@ -35,7 +35,10 @@ export function BrandMark(props: { readonly compact?: boolean; readonly stageLab
       </View>
       <View className="gap-1">
         <View className="flex-row items-center gap-2">
-          <Text className="text-lg font-t3-bold tracking-[-0.4px] text-foreground">OntoScience Code</Text>
+          <Text className="text-lg font-t3-bold tracking-[-0.4px] text-foreground">
+            {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product name remains English per i18n policy */}
+            OntoScience Code
+          </Text>
           {stageLabel ? (
             <View className="rounded-full bg-subtle px-2 py-1">
               <Text className="text-3xs font-t3-bold tracking-[1.1px] text-foreground-muted">

@@ -60,6 +60,8 @@ import { useTheme } from "../../ui/theme.ts";
 import { ActionRow, ConfirmRow, Note, TextBlock } from "./controls.tsx";
 import { checkEnvironmentUpdate } from "./environmentUpdate.ts";
 
+const ONTOSCIENCE_PRODUCT_NAME = "OntoScience Code";
+
 function failureText(
   result: AtomCommandResult<unknown, unknown>,
   resolve: MessageResolver,
@@ -302,7 +304,9 @@ export function ServerUpdateSection(props: {
         ? m(msg("Installing update…"))
         : m(msg("Downloading update…"))
     : props.outdated && release === null
-      ? m(msg`This app needs a newer version of ${{ product: "OntoScience Code" }} on this machine.`)
+      ? m(
+          msg`This app needs a newer version of ${{ product: "OntoScience Code" }} on this machine.`,
+        )
       : release === null
         ? null
         : release.targetVersion === null
@@ -316,7 +320,7 @@ export function ServerUpdateSection(props: {
   const failure = failureMessage === null ? null : splitMoreInfoLink(failureMessage);
 
   return (
-    <GroupedSection title="OntoScience Code">
+    <GroupedSection title={ONTOSCIENCE_PRODUCT_NAME}>
       <TextBlock
         title={version === null ? m(msg("Update required")) : m(msg`Version ${{ version }}`)}
         lines={[

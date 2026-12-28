@@ -1058,8 +1058,8 @@ function AgentMcpServerRows({
       title={gt`Found in your agents`}
       description={
         <T>
-          Servers from your agents' own configs. Adding one copies it to OntoScience Code without changing
-          their files.
+          Servers from your agents' own configs. Adding one copies it to OntoScience Code without
+          changing their files.
         </T>
       }
       headerAction={filter}

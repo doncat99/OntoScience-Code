@@ -412,6 +412,7 @@ export function armLiveActivityForLocalWork(input: {
       const nowIso = new Date().toISOString();
       const props = {
         text: agentActivityText(1, m),
+        // oxlint-disable-next-line t3code/no-untranslated-copy -- product name remains English per i18n policy
         title: "OntoScience Code",
         subtitle: m(msg("Agent work in progress")),
         activeCount: 1,

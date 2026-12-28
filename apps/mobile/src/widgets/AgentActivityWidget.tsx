@@ -194,7 +194,11 @@ export function AgentActivityWidget(
             lineLimit(1),
           ]}
         >
-          {summary || (accessory ? "OntoScience Code" : "")}
+          {summary ||
+            (accessory
+              ? // oxlint-disable-next-line t3code/no-untranslated-copy -- product name remains English per i18n policy
+                "OntoScience Code"
+              : "")}
         </Text>
         <Spacer minLength={0} />
       </HStack>

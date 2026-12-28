@@ -24,6 +24,8 @@ import {
   releaseCheckValue,
 } from "./environmentUpdateCheck";
 
+const ONTOSCIENCE_PRODUCT_NAME = "OntoScience Code";
+
 export function OutdatedServerUpdateSection({
   environmentId,
   label,
@@ -81,7 +83,7 @@ export function OutdatedServerUpdateSection({
   }
 
   return (
-    <SettingsSection title="OntoScience Code">
+    <SettingsSection title={ONTOSCIENCE_PRODUCT_NAME}>
       <View className="gap-1 p-4">
         <Text className="text-base text-foreground">
           {release ? gt`Version ${{ version: release.fromVersion }}` : gt`Update required`}

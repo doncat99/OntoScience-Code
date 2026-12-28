@@ -1864,6 +1864,7 @@ function ChatsContent() {
       {focused ? null : <HiddenInboxObserver searching={searching} />}
       <NavigationBar
         title={{
+          // oxlint-disable-next-line t3code/no-untranslated-copy -- product name remains English per i18n policy
           text: "OntoScience Code",
           brand: true,
           ...(connectionStatus === null

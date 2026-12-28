@@ -14,6 +14,8 @@ import {
   type WorkspaceListHeaderProps,
 } from "./WorkspaceListHeader.types";
 
+const ONTOSCIENCE_PRODUCT_NAME = "OntoScience Code";
+
 export function WorkspaceListHeader(props: WorkspaceListHeaderProps) {
   const gt = useGT();
   const navigation = useNavigation();
@@ -66,7 +68,7 @@ export function WorkspaceListHeader(props: WorkspaceListHeaderProps) {
 
   return (
     <AppBar
-      title="OntoScience Code"
+      title={ONTOSCIENCE_PRODUCT_NAME}
       titleContent={
         <WorkspaceBrandTitle
           accessibilityLabel={props.accessibilityLabel}

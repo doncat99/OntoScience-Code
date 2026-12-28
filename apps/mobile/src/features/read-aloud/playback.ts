@@ -232,7 +232,11 @@ export const readAloudController = createReadAloudController(
       play: async () => {
         if (pauseInBackground(settings)) return;
         if (settings.backgroundPlayback)
-          player.setActiveForLockScreen(true, { title: "OntoScience Code", artist: "Read aloud" });
+          player.setActiveForLockScreen(true, {
+            // oxlint-disable-next-line t3code/no-untranslated-copy -- product name remains English per i18n policy
+            title: "OntoScience Code",
+            artist: "Read aloud",
+          });
         if (!(await session.play())) throw new Error("Finish recording before reading aloud.");
       },
       pause: () => session.pause(),

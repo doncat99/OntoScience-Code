@@ -162,7 +162,10 @@ function WorkLogIcon(props: {
   const colorClassName = props.highlighted ? "accent-foreground" : props.colorClassName;
   if (props.icon === "t3-code") {
     return (
-      <OntoScienceMark height={10} {...(colorClassName ? { colorClassName } : { color: props.color })} />
+      <OntoScienceMark
+        height={10}
+        {...(colorClassName ? { colorClassName } : { color: props.color })}
+      />
     );
   }
   if (props.icon === "computer") {

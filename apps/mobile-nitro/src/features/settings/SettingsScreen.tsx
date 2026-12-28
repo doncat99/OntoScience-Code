@@ -697,7 +697,15 @@ export function SettingsScreen() {
   const page = (
     <View layout={{ flex: 1 }}>
       <NavigationBar
-        title={showsBrandHeader ? { text: "OntoScience Code", brand: true } : { text: m(msg("Settings")) }}
+        title={
+          showsBrandHeader
+            ? {
+                // oxlint-disable-next-line t3code/no-untranslated-copy -- product name remains English per i18n policy
+                text: "OntoScience Code",
+                brand: true,
+              }
+            : { text: m(msg("Settings")) }
+        }
         railCompose
         search={{ placeholder: m(msg("Search settings")), onChange: setQuery }}
         {...(environmentMenu.filters === null ? {} : { filters: environmentMenu.filters })}

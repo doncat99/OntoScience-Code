@@ -3,6 +3,7 @@ import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
 import type { UsageProviderKind } from "@t3tools/contracts/usage";
 
 export const PROVIDER_ORDER: readonly UsageProviderKind[] = [
+  "ontoscience",
   "codex",
   "claude",
   "grok",
@@ -20,6 +21,7 @@ export function usageProviderKind(driver: string): UsageProviderKind | null {
 }
 
 export const PROVIDER_LABEL: Record<UsageProviderKind, string> = {
+  ontoscience: "OntoScience",
   claude: "Claude Code",
   codex: "Codex",
   grok: PROVIDER_DISPLAY_NAMES[ProviderDriverKind.make("grok")] ?? "Grok",

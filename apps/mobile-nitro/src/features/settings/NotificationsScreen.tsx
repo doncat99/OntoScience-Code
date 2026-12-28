@@ -153,7 +153,9 @@ export function NotificationsScreen() {
     }
     void alertOpenSettings(
       mNow(msg("Disable notifications")),
-      mNow(msg`Open system Settings to disable notifications for ${{ product: "OntoScience Code" }}.`),
+      mNow(
+        msg`Open system Settings to disable notifications for ${{ product: "OntoScience Code" }}.`,
+      ),
     );
   };
 

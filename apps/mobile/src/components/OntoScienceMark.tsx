@@ -4,6 +4,8 @@ import { withUniwind } from "uniwind";
 
 const ThemedPath = withUniwind(Path);
 
+const ONTOSCIENCE_PRODUCT_NAME = "OntoScience Code";
+
 export function OntoScienceMark(props: {
   readonly height: number;
   readonly color?: ColorValue;
@@ -12,7 +14,7 @@ export function OntoScienceMark(props: {
   const aspectRatio = 75.5 / 57;
   return (
     <Svg
-      accessibilityLabel="OntoScience Code"
+      accessibilityLabel={ONTOSCIENCE_PRODUCT_NAME}
       height={props.height}
       width={props.height * aspectRatio}
       viewBox="9.5 22 75.5 57"

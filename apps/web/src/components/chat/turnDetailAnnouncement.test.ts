@@ -166,7 +166,12 @@ describe("nextTurnDetailAnnouncement", () => {
     { level: "messages", spoken: ["OntoScience Code: first", "OntoScience Code: second"] },
     {
       level: "everything",
-      spoken: ["Running git", "OntoScience Code: first", "Reading a.ts", "OntoScience Code: second"],
+      spoken: [
+        "Running git",
+        "OntoScience Code: first",
+        "Reading a.ts",
+        "OntoScience Code: second",
+      ],
     },
   ])("says each message and step once at the $level level", ({ level, spoken }) => {
     expect(speak(level, turn)).toEqual(spoken);

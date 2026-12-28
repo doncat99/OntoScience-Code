@@ -345,8 +345,8 @@ function McpServerForm({
                   </T>
                 ) : (
                   <T>
-                    OntoScience Code registers a client itself when the server signs in with OAuth and allows
-                    it.
+                    OntoScience Code registers a client itself when the server signs in with OAuth
+                    and allows it.
                   </T>
                 )}
               </p>

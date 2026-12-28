@@ -55,6 +55,7 @@ export function AssistantTimelineRow({ row }: { row: Extract<TimelineRow, { kind
   return (
     <>
       <div className="relative min-w-0 px-1 py-0.5">
+        {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product name remains English per i18n policy */}
         <MessageAuthorHeading>OntoScience Code</MessageAuthorHeading>
         <div
           data-thread-find-text="true"
@@ -150,8 +151,8 @@ export function HomeWidgetTimelineRow() {
         </p>
         <p className="text-muted-foreground text-xs">
           <T>
-            Home Screen widgets aren't supported on this platform. The next version of the OntoScience Code
-            phone app can add this widget.
+            Home Screen widgets aren't supported on this platform. The next version of the
+            OntoScience Code phone app can add this widget.
           </T>
         </p>
       </div>
@@ -169,6 +170,7 @@ export function SentMessageTimelineRow({
 
   return (
     <div className="min-w-0 px-1 py-0.5">
+      {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product name remains English per i18n policy */}
       <MessageAuthorHeading>OntoScience Code</MessageAuthorHeading>
       {/* Sent messages have no message id; citations name their turn item instead. */}
       <AssistantCitationSource

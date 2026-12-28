@@ -35,7 +35,9 @@ function helperHtml(permission: MacPermission, icon: string) {
     icon: escapeHtml(icon),
     close: escapeHtml(m(msg("Close permission helper"))),
     heading: escapeHtml(m(msg("↑ Drag OntoScience Code into the list above"))),
-    drag: escapeHtml(m(msg("Drag OntoScience Code to System Settings, or click to reveal in Finder"))),
+    drag: escapeHtml(
+      m(msg("Drag OntoScience Code to System Settings, or click to reveal in Finder")),
+    ),
   });
 }
 

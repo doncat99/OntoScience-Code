@@ -121,7 +121,8 @@ export function AboutScreen() {
               detail={
                 presentation.serverConfig === null
                   ? m(msg("Not connected"))
-                  : `OntoScience Code ${presentation.serverConfig.environment.serverVersion}`
+                  : // oxlint-disable-next-line t3code/no-untranslated-copy -- product name remains English per i18n policy
+                    `OntoScience Code ${presentation.serverConfig.environment.serverVersion}`
               }
             />
           ))}

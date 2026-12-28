@@ -277,7 +277,10 @@ describe("DesktopLifecycle", () => {
         ]),
       );
 
-      assert.deepEqual(options, { execPath: "/opt/OntoScience Code/t3code", args: ["--no-sandbox"] });
+      assert.deepEqual(options, {
+        execPath: "/opt/OntoScience Code/t3code",
+        args: ["--no-sandbox"],
+      });
     }),
   );
 

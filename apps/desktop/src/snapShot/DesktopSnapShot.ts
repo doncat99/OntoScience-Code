@@ -1254,7 +1254,9 @@ export const makeForHost = Effect.fn("desktop.snapShot.makeForHost")(function* (
           const { startNiriCaptureShortcut } = await import("./NiriCaptureShortcut.ts");
           return startNiriCaptureShortcut(linuxAppId, onCurrentShortcut, () => {
             void runPromise(
-              setShortcutFailure("The Niri capture endpoint disconnected. Restart OntoScience Code."),
+              setShortcutFailure(
+                "The Niri capture endpoint disconnected. Restart OntoScience Code.",
+              ),
             ).catch(() => undefined);
           });
         },
