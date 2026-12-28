@@ -103,6 +103,7 @@ export interface ScheduledPricingUnit extends PricingUnitBase {
 
 export interface PromptContextPricingUnit extends PricingUnitBase {
   strategy: "promptContext";
+  unit: "millionTokens";
   bands: Array<
     { fromTokens: number } & ({ rate: number } | { lookup: LookupPricingUnit["lookup"] })
   >;

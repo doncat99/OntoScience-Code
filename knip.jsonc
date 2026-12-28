@@ -216,6 +216,8 @@
         // Published Node embedding API has consumers outside this repository.
         "src/host/index.ts!",
       ],
+      // Public host functions are consumed by OntoScience from the released artifact.
+      "ignoreIssues": { "src/host/catalog.ts": ["exports"] },
     },
     "packages/effect-acp": {
       "includeEntryExports": true,
