@@ -27,6 +27,7 @@ import { ProviderInstanceRegistryMutator } from "./ProviderInstanceRegistryMutat
 
 const input = {
   schemaVersion: 1,
+  executionModes: { codex: true, claude: true },
   binaryPath: "/host/runtime/codex",
   homePath: "/host/state/default",
   baseUrl: "http://127.0.0.1:3456/api/codex-default/v1",
@@ -80,7 +81,7 @@ describe("HostedDefault", () => {
                   Effect.sync(() => {
                     expect(instances[personalId]).toEqual(personal);
                     expect(instances[HOSTED_DEFAULT_INSTANCE_ID]).toMatchObject({
-                      enabled: models.length > 0,
+                      enabled: true,
                       config: { customModels: models },
                     });
                     expect(instances[ProviderInstanceId.make("hostClaude")]).toMatchObject({
@@ -143,7 +144,7 @@ describe("HostedDefault", () => {
             config: { customModels: input.ontoScienceModels },
           });
           expect(instances[HOSTED_DEFAULT_INSTANCE_ID]).toMatchObject({
-            enabled: false,
+            enabled: true,
             config: { binaryPath: "" },
           });
         }).pipe(
@@ -230,10 +231,23 @@ describe("HostedDefault", () => {
     expect(hostedDefaultEnvironment(environment)).toEqual({ PATH: "/bin" });
     expect(environment.OPENAI_API_KEY).toBe("private");
   });
-  it("disables only hosted Default when the host has no models", () => {
+  it("preserves managed execution when the host has no qualified models", () => {
     const instance = hostedDefaultInstance(decodeHostedDefault({ ...input, models: [] }));
-    expect(instance.enabled).toBe(false);
+    expect(instance.enabled).toBe(true);
     expect(instance.config.customModels).toEqual([]);
+    expect(hostedClaudeInstance(decodeHostedDefault({ ...input, claudeModels: [] })).enabled).toBe(
+      true,
+    );
+    expect(
+      hostedDefaultInstance(
+        decodeHostedDefault({ ...input, executionModes: { codex: false, claude: false } }),
+      ).enabled,
+    ).toBe(false);
+    expect(
+      hostedClaudeInstance(
+        decodeHostedDefault({ ...input, executionModes: { codex: false, claude: false } }),
+      ).enabled,
+    ).toBe(false);
   });
   it("uses the native Codex driver with a host catalog", () => {
     const instance = hostedDefaultInstance(decodeHostedDefault(input));

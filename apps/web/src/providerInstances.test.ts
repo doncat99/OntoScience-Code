@@ -157,24 +157,28 @@ it("preserves custom instance identity and its models when no hosted source is a
   ]);
 });
 
-it("routes managed Claude to the broker even when native Claude is ready", () => {
-  const entries = deriveProviderInstanceEntries([
-    provider({
-      provider: ProviderDriverKind.make("claudeAgent"),
-      instanceId: "claudeAgent",
-      models: [model("local-model")],
-    }),
-    provider({
-      provider: ProviderDriverKind.make("claudeAgent"),
-      instanceId: "hostClaude",
-      models: [model("managed-model")],
-    }),
-  ]);
-  expect(entries).toHaveLength(1);
-  expect(entries[0]?.instanceId).toBe(ProviderInstanceId.make("hostClaude"));
-  expect(entries[0]?.snapshot.instanceId).toBe(ProviderInstanceId.make("hostClaude"));
-  expect(entries[0]?.models.map((item) => item.slug)).toEqual(["managed-model"]);
-});
+it.each([{ slugs: [] }, { slugs: ["managed-model"] }])(
+  "keeps managed Claude selected even when native Claude is ready: %j",
+  ({ slugs }) => {
+    const models = slugs.map((slug) => model(slug));
+    const entries = deriveProviderInstanceEntries([
+      provider({
+        provider: ProviderDriverKind.make("claudeAgent"),
+        instanceId: "claudeAgent",
+        models: [model("local-model")],
+      }),
+      provider({
+        provider: ProviderDriverKind.make("claudeAgent"),
+        instanceId: "hostClaude",
+        models,
+      }),
+    ]);
+    expect(entries).toHaveLength(1);
+    expect(entries[0]?.instanceId).toBe(ProviderInstanceId.make("hostClaude"));
+    expect(entries[0]?.snapshot.instanceId).toBe(ProviderInstanceId.make("hostClaude"));
+    expect(entries[0]?.models).toEqual(models);
+  },
+);
 
 it("uses local authentication and models when the managed source is disabled", () => {
   const entries = deriveProviderInstanceEntries([

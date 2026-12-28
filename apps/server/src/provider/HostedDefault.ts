@@ -29,7 +29,7 @@ export const hostedDefaultEnvironment = (environment: NodeJS.ProcessEnv) => {
 export const hostedDefaultInstance = (host: typeof HostedDefault.Type) => ({
   driver: ProviderDriverKind.make("codex"),
   displayName: "Default",
-  enabled: host.models.length > 0,
+  enabled: host.executionModes.codex,
   config: {
     setupMode: "existing" as const,
     binaryPath: host.binaryPath ?? "",
@@ -59,9 +59,9 @@ export const hostedDefaultInstance = (host: typeof HostedDefault.Type) => ({
 export const hostedClaudeInstance = (host: typeof HostedDefault.Type) => ({
   driver: ProviderDriverKind.make("claudeAgent"),
   displayName: "OntoScience",
-  enabled: host.claudeModels.length > 0,
+  enabled: host.executionModes.claude,
   config: {
-    enabled: host.claudeModels.length > 0,
+    enabled: host.executionModes.claude,
     binaryPath: "claude",
     homePath: host.claudeHomePath,
     hostedExecution: true,

@@ -292,7 +292,7 @@ it("shows separate equal-name channel choices with channel logos and alphabetica
   ]);
 });
 
-it("shows active Model Bank channel choices in the active provider list", async () => {
+it("keeps models without Codex qualification out of the Codex provider list", async () => {
   if (!readWorkbenchHost()) {
     configureWorkbenchHost({
       httpBaseUrl: "http://127.0.0.1:13775",
@@ -308,15 +308,17 @@ it("shows active Model Bank channel choices in the active provider list", async 
   const options = Array.from(screen.container.ownerDocument.querySelectorAll('[role="option"]'));
   expect(options.map((option) => option.textContent)).toEqual([
     expect.stringContaining("Codex model"),
-    expect.stringContaining("GPT-6 Sol"),
-    expect.stringContaining("GPT-6 Sol"),
-    expect.stringContaining("GPT-6 Sol"),
-    expect.stringContaining("Zulu"),
   ]);
-  expect(
-    options.slice(1, 4).map((option) => option.querySelector("img")?.getAttribute("src")),
-  ).toEqual(["OntoScience", "OpenCC", "OpenRouter"].map(channelLogoUrl));
-  await page.elementLocator(options[2] as HTMLElement).click();
+  await page.getByRole("button", { name: "OntoScience", exact: true }).click();
+  await expect.element(page.getByRole("option", { name: /Alpha/ })).toBeVisible();
+  const channelOptions = Array.from(
+    screen.container.ownerDocument.querySelectorAll('[role="option"]'),
+  );
+  const openCc = channelOptions.find(
+    (option) => option.querySelector("img")?.getAttribute("src") === channelLogoUrl("OpenCC"),
+  );
+  expect(openCc).toBeDefined();
+  await page.elementLocator(openCc as HTMLElement).click();
   expect(onSelect).toHaveBeenCalledWith(ProviderInstanceId.make("hostOntoScience"), "OpenCC:gpt");
 });
 

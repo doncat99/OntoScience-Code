@@ -760,25 +760,6 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
     }
 
     if (readWorkbenchHost()) {
-      if (lockedProvider === null && selectedInstanceId === "hostDefault") {
-        const visibleChannels = new Set(
-          result.flatMap((model) => {
-            const channel = model.details?.channel;
-            return channel ? [`${channel.bindingId}\u0000${channel.modelId}`] : [];
-          }),
-        );
-        result = [
-          ...result,
-          ...flatModels.filter((model) => {
-            const channel = model.details?.channel;
-            return (
-              model.instanceId === "hostOntoScience" &&
-              channel !== undefined &&
-              !visibleChannels.has(`${channel.bindingId}\u0000${channel.modelId}`)
-            );
-          }),
-        ];
-      }
       return sortModelPickerAlphabetically(result);
     }
     return sortProviderModelItems(result, {
@@ -1324,7 +1305,12 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
                   ? gt`No favorites yet`
                   : workspaceModelsScanning
                     ? gt`Searching project models...`
-                    : gt`No models found`
+                    : readWorkbenchHost() &&
+                        !isSearching &&
+                        (selectedInstanceId === "hostDefault" ||
+                          selectedInstanceId === "hostClaude")
+                      ? gt`No compatible Model Bank models. Check Model Bank and execution mode in Settings.`
+                      : gt`No models found`
               }
               onRequestClose={onRequestClose}
               onOpenProviderSetup={onOpenProviderSetup}

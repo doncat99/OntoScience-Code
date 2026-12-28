@@ -27,6 +27,7 @@ const GatewayUrl = NonEmpty.check(
 
 export const HostedDefault = Schema.Struct({
   schemaVersion: Schema.Literal(1),
+  executionModes: Schema.Struct({ codex: Schema.Boolean, claude: Schema.Boolean }),
   binaryPath: Schema.optional(NonEmpty),
   homePath: NonEmpty,
   baseUrl: GatewayUrl,
