@@ -185,6 +185,21 @@ const ModelPricing = Schema.Struct({
 
 /** Factual model-bank metadata; omitted fields mean unknown, not unsupported. */
 export const ModelDetails = Schema.Struct({
+  reasoningProbe: Schema.optional(
+    Schema.Struct({
+      status: Schema.Literals([
+        "verified",
+        "unsupported",
+        "unauthorized",
+        "unavailable",
+        "timeout",
+        "error",
+        "not_configured",
+      ]),
+      checkedAt: Schema.String,
+      supported: Schema.Array(Schema.String),
+    }),
+  ),
   channel: Schema.optional(
     Schema.Struct({
       bindingId: TrimmedNonEmptyString,

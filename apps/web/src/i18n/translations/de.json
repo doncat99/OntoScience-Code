@@ -4729,7 +4729,6 @@
   "3fbd7249c987df12": "Aufwand",
   "0ed645b93e33d0b7": "Schnell",
   "12cf096dc7f93d43": "Standard",
-  "1ed68d1bf9db2d7a": "Keine Aufwandsstufen",
   "c4a614427d045f96": "Abbrechen",
   "b4707ca271ed6492": "Ablehnen",
   "bf587ec07350b1ba": "In dieser Sitzung immer erlauben",
@@ -13407,5 +13406,10 @@
   "bb1270b2126e33f3": ["Auf ", ["count"], " Umgebungen"],
   "7411bdeb7cecff5d": ["Alle anderen Clients auf ", ["environment"], " abmelden?"],
   "a3ba97233cdeb61c": ["Alle anderen Clients auf ", ["count"], " Umgebungen abmelden?"],
-  "5effc6199cade99e": ["Verknüpfungen von anderen Rechnern funktionieren dann nicht mehr: ", ["machines"], "."]
+  "5effc6199cade99e": ["Verknüpfungen von anderen Rechnern funktionieren dann nicht mehr: ", ["machines"], "."],
+  "3e38a1728bc3bed7": "Reasoning",
+  "8bf93725ee718f2a": "Keine anpassbaren Modelloptionen",
+  "3f44af47da3c8076": "Wähle ein Modell, um Details und Optionen anzuzeigen.",
+  "7ea8bc28fabcde56": "Dieser Anbieter unterstützt keine einstellbare Reasoning-Stufe für dieses Modell.",
+  "8d944834a752d700": "Die Reasoning-Optionen wurden für diesen Anbieter noch nicht verifiziert."
 }

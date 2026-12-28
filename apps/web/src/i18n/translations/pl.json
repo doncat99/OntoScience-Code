@@ -5079,7 +5079,6 @@
   "3fbd7249c987df12": "Wysiłek",
   "0ed645b93e33d0b7": "Szybki",
   "12cf096dc7f93d43": "Standardowy",
-  "1ed68d1bf9db2d7a": "Brak poziomów wysiłku",
   "c4a614427d045f96": "Anuluj",
   "b4707ca271ed6492": "Odrzuć",
   "bf587ec07350b1ba": "Zawsze zezwalaj w tej sesji",
@@ -13978,5 +13977,10 @@
   "bb1270b2126e33f3": ["W środowiskach: ", ["count"]],
   "7411bdeb7cecff5d": ["Wylogować wszystkich pozostałych klientów na ", ["environment"], "?"],
   "a3ba97233cdeb61c": ["Wylogować wszystkich pozostałych klientów w środowiskach (", ["count"], ")?"],
-  "5effc6199cade99e": ["Połączenia z innych komputerów przestaną działać: ", ["machines"], "."]
+  "5effc6199cade99e": ["Połączenia z innych komputerów przestaną działać: ", ["machines"], "."],
+  "3e38a1728bc3bed7": "Rozumowanie",
+  "8bf93725ee718f2a": "Brak opcji modelu do dostosowania",
+  "3f44af47da3c8076": "Wybierz model, aby wyświetlić szczegóły i opcje.",
+  "7ea8bc28fabcde56": "Ten dostawca nie obsługuje regulacji rozumowania dla tego modelu.",
+  "8d944834a752d700": "Opcje rozumowania tego dostawcy nie zostały jeszcze zweryfikowane."
 }

@@ -4065,7 +4065,6 @@
   "3fbd7249c987df12": "Effort",
   "0ed645b93e33d0b7": "Fast",
   "12cf096dc7f93d43": "Standard",
-  "1ed68d1bf9db2d7a": "No effort levels",
   "c4a614427d045f96": "Cancel",
   "b4707ca271ed6492": "Decline",
   "bf587ec07350b1ba": "Always allow this session",
@@ -12619,5 +12618,10 @@
   "bb1270b2126e33f3": ["On ", ["count"], " environments"],
   "7411bdeb7cecff5d": ["Sign out all other clients on ", ["environment"], "?"],
   "a3ba97233cdeb61c": ["Sign out all other clients on ", ["count"], " environments?"],
-  "5effc6199cade99e": ["Links from other machines stop working: ", ["machines"], "."]
+  "5effc6199cade99e": ["Links from other machines stop working: ", ["machines"], "."],
+  "3e38a1728bc3bed7": "Reasoning",
+  "8bf93725ee718f2a": "No adjustable model options",
+  "3f44af47da3c8076": "Select a model to view its details and options.",
+  "7ea8bc28fabcde56": "This provider does not support adjustable reasoning for this model.",
+  "8d944834a752d700": "Reasoning options have not been verified for this provider."
 }

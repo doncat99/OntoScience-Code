@@ -135,7 +135,42 @@ it("distinguishes unreported reasoning levels from a reported empty list", async
   await expect.element(unknownScreen.getByRole("radio")).not.toBeInTheDocument();
 
   await using knownScreen = await render(<EmptyKnownLevels />, { router: false });
-  await expect.element(knownScreen.getByText("No effort levels", { exact: true })).toBeVisible();
+  await expect
+    .element(knownScreen.getByText("No adjustable model options", { exact: true }))
+    .toBeVisible();
+});
+
+it("does not invent a slider value when the channel has no declared default", async () => {
+  const traits = traitsInput([], () => undefined);
+  await using screen = await render(
+    <ComposerEffortColumn
+      traits={{
+        ...traits,
+        models: [
+          {
+            ...models[0]!,
+            capabilities: createModelCapabilities({
+              optionDescriptors: [
+                {
+                  id: "reasoningEffort",
+                  label: "Reasoning",
+                  type: "select",
+                  role: "reasoning",
+                  options: [
+                    { id: "low", label: "Low" },
+                    { id: "high", label: "High" },
+                  ],
+                },
+              ],
+            }),
+          },
+        ],
+      }}
+    />,
+    { router: false },
+  );
+  await expect.element(screen.getByRole("slider")).not.toBeInTheDocument();
+  await expect.element(screen.getByRole("button", { name: "Reasoning: Default" })).toBeVisible();
 });
 
 it("persists the supported output detail selection through native model options", async () => {

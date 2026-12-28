@@ -1,5 +1,6 @@
 import type { RunAttemptId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as Schema from "effect/Schema";
@@ -132,13 +133,28 @@ export async function streamHostProviderChat(input: {
   readonly execution: HostProviderExecution;
   readonly messages: ReadonlyArray<HostProviderChatMessage>;
   readonly tools?: ReadonlyArray<HostProviderChatTool>;
+  readonly modelOptions?: ModelSelection["options"];
   readonly signal: AbortSignal;
   readonly onText: (text: string, reasoning: string) => Promise<void>;
   readonly request?: typeof fetch;
 }): Promise<HostProviderChatResult> {
   const endpoint = localEndpoint(input.execution.endpoint);
   const url = new URL(`${endpoint.pathname.replace(/\/$/, "")}/chat/completions`, endpoint.origin);
+  const options: Record<string, string> = {};
+  for (const option of input.modelOptions ?? []) {
+    const parameter =
+      option.id === "reasoningEffort"
+        ? "reasoning"
+        : option.id === "verbosity"
+          ? "verbosity"
+          : undefined;
+    if (!parameter || typeof option.value !== "string" || !option.value.trim()) {
+      throw new Error(`Unsupported host chat option: ${option.id}`);
+    }
+    options[parameter] = option.value;
+  }
   const body = JSON.stringify({
+    ...options,
     model: input.execution.model,
     messages: input.messages,
     stream: true,

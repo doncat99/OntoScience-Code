@@ -4317,7 +4317,6 @@
   "3fbd7249c987df12": "Ansträngning",
   "0ed645b93e33d0b7": "Snabb",
   "12cf096dc7f93d43": "Standard",
-  "1ed68d1bf9db2d7a": "Inga ansträngningsnivåer",
   "c4a614427d045f96": "Avbryt",
   "b4707ca271ed6492": "Avböj",
   "bf587ec07350b1ba": "Tillåt alltid under den här sessionen",
@@ -12893,5 +12892,10 @@
   "bb1270b2126e33f3": ["På ", ["count"], " miljöer"],
   "7411bdeb7cecff5d": ["Logga ut alla andra klienter på ", ["environment"], "?"],
   "a3ba97233cdeb61c": ["Logga ut alla andra klienter på ", ["count"], " miljöer?"],
-  "5effc6199cade99e": ["Länkar från andra datorer slutar fungera: ", ["machines"], "."]
+  "5effc6199cade99e": ["Länkar från andra datorer slutar fungera: ", ["machines"], "."],
+  "3e38a1728bc3bed7": "Resonemang",
+  "8bf93725ee718f2a": "Inga justerbara modellalternativ",
+  "3f44af47da3c8076": "Välj en modell för att se detaljer och alternativ.",
+  "7ea8bc28fabcde56": "Den här leverantören stöder inte justerbart resonemang för modellen.",
+  "8d944834a752d700": "Resonemangsalternativen har inte verifierats för den här leverantören ännu."
 }

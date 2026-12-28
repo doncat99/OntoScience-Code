@@ -673,6 +673,7 @@ export const makeOntoScienceAdapterV2 = Effect.fn("makeOntoScienceAdapterV2")(fu
                 try: (signal) =>
                   streamHostProviderChat({
                     execution,
+                    modelOptions: turn.modelSelection.options,
                     messages: requestMessages,
                     tools: [...toolMap, ...hostToolMap].map(([name, tool]) => ({
                       type: "function",

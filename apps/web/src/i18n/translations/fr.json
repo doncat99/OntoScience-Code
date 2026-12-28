@@ -4590,7 +4590,6 @@
   "3fbd7249c987df12": "Effort",
   "0ed645b93e33d0b7": "Rapide",
   "12cf096dc7f93d43": "Standard",
-  "1ed68d1bf9db2d7a": "Aucun niveau d’effort",
   "c4a614427d045f96": "Annuler",
   "b4707ca271ed6492": "Refuser",
   "bf587ec07350b1ba": "Toujours autoriser pour cette session",
@@ -13212,5 +13211,10 @@
   "bb1270b2126e33f3": ["Sur ", ["count"], " environnements"],
   "7411bdeb7cecff5d": ["Déconnecter tous les autres clients sur ", ["environment"], " ?"],
   "a3ba97233cdeb61c": ["Déconnecter tous les autres clients sur ", ["count"], " environnements ?"],
-  "5effc6199cade99e": ["Les liens d’autres machines cessent de fonctionner : ", ["machines"], "."]
+  "5effc6199cade99e": ["Les liens d’autres machines cessent de fonctionner : ", ["machines"], "."],
+  "3e38a1728bc3bed7": "Raisonnement",
+  "8bf93725ee718f2a": "Aucune option de modèle réglable",
+  "3f44af47da3c8076": "Sélectionnez un modèle pour voir ses détails et options.",
+  "7ea8bc28fabcde56": "Ce fournisseur ne permet pas de régler le raisonnement de ce modèle.",
+  "8d944834a752d700": "Les options de raisonnement de ce fournisseur ne sont pas encore vérifiées."
 }

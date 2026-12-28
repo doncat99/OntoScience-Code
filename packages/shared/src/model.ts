@@ -172,9 +172,15 @@ function resolveDescriptorChoiceValue(
 export function selectableProviderOptionChoices(
   descriptor: Extract<ProviderOptionDescriptor, { type: "select" }>,
 ) {
-  return descriptor.options.filter(
+  const choices = descriptor.options.filter(
     (option) => !descriptor.promptInjectedValues?.includes(option.id),
   );
+  const order = ["default", "none", "minimal", "low", "medium", "high", "xhigh", "max"];
+  return (descriptor.role === "reasoning" ||
+    ["effort", "reasoningEffort", "verbosity"].includes(descriptor.id)) &&
+    choices.every((option) => order.includes(option.id))
+    ? choices.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
+    : choices;
 }
 
 function cloneDescriptor(descriptor: ProviderOptionDescriptor): ProviderOptionDescriptor {

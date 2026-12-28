@@ -4559,7 +4559,6 @@
   "3fbd7249c987df12": "Esfuerzo",
   "0ed645b93e33d0b7": "Rápido",
   "12cf096dc7f93d43": "Estándar",
-  "1ed68d1bf9db2d7a": "Sin niveles de esfuerzo",
   "c4a614427d045f96": "Cancelar",
   "b4707ca271ed6492": "Rechazar",
   "bf587ec07350b1ba": "Permitir siempre en esta sesión",
@@ -13153,5 +13152,10 @@
   "bb1270b2126e33f3": ["En ", ["count"], " entornos"],
   "7411bdeb7cecff5d": ["¿Cerrar la sesión de los demás clientes en ", ["environment"], "?"],
   "a3ba97233cdeb61c": ["¿Cerrar la sesión de los demás clientes en ", ["count"], " entornos?"],
-  "5effc6199cade99e": ["Los vínculos de otros equipos dejan de funcionar: ", ["machines"], "."]
+  "5effc6199cade99e": ["Los vínculos de otros equipos dejan de funcionar: ", ["machines"], "."],
+  "3e38a1728bc3bed7": "Razonamiento",
+  "8bf93725ee718f2a": "No hay opciones de modelo ajustables",
+  "3f44af47da3c8076": "Selecciona un modelo para ver sus detalles y opciones.",
+  "7ea8bc28fabcde56": "Este proveedor no permite ajustar el razonamiento de este modelo.",
+  "8d944834a752d700": "Las opciones de razonamiento de este proveedor aún no se han verificado."
 }

@@ -409,17 +409,19 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
     props.instanceEntries.find((entry) => entry.instanceId === props.activeInstanceId) ?? null;
 
   const activeInstanceId = props.activeInstanceId;
+  const [browsedInstanceId, setBrowsedInstanceId] = useState<ProviderInstanceId | "favorites">(
+    activeInstanceId,
+  );
   const selectedInstanceOptions = props.modelOptionsByInstance.get(activeInstanceId) ?? [];
   const selectedModel =
     resolveModelPickerSelectedModel({
       driverKind: activeEntry?.driverKind,
       model: props.model,
       options: selectedInstanceOptions,
-    }) ??
-    retainedModelWhileProviderLocked(activeEntry, props.model) ??
-    (activeEntry?.driverKind === "opencode" || activeEntry?.driverKind === "antigravity"
-      ? undefined
-      : selectedInstanceOptions[0]);
+    }) ?? retainedModelWhileProviderLocked(activeEntry, props.model);
+  const showsSelectedModel =
+    selectedModel !== undefined &&
+    (browsedInstanceId === activeInstanceId || browsedInstanceId === "favorites");
   const triggerTitle = selectedModel
     ? getTriggerDisplayModelName(selectedModel, activeEntry?.driverKind)
     : props.model === ANTIGRAVITY_DEFAULT_MODEL
@@ -438,6 +440,7 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
       : undefined;
 
   const setIsMenuOpen = (open: boolean) => {
+    if (open) setBrowsedInstanceId(activeInstanceId);
     props.onOpenChange?.(open);
     if (props.open === undefined) {
       setUncontrolledIsMenuOpen(open);
@@ -561,6 +564,8 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
       environmentId={props.environmentId}
       workspaceCwd={props.workspaceCwd ?? null}
       activeInstanceId={activeInstanceId}
+      browsedInstanceId={browsedInstanceId}
+      onBrowseInstanceChange={setBrowsedInstanceId}
       model={props.model}
       {...(props.selectedModels !== undefined ? { selectedModels: props.selectedModels } : {})}
       {...(props.onToggleModel
@@ -769,7 +774,15 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
                     searchInputRef.current?.focus();
                   }}
                 >
-                  {selectedModel?.details ? (
+                  {!showsSelectedModel ? (
+                    <div
+                      className="px-5 py-4 text-sm text-muted-foreground"
+                      data-model-details-empty
+                    >
+                      <T>Select a model to view its details and options.</T>
+                    </div>
+                  ) : null}
+                  {showsSelectedModel && selectedModel?.details ? (
                     <div className="px-5 pt-3 text-sm" data-model-details>
                       {selectedModel.details.channel ? (
                         <div className="flex min-h-11 items-center justify-between gap-3">
@@ -842,9 +855,9 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
                       ) : null}
                     </div>
                   ) : null}
-                  {selectedModel?.details?.pricing ? (
+                  {showsSelectedModel && selectedModel?.details?.pricing ? (
                     <ModelPricingDetails pricing={selectedModel.details.pricing} />
-                  ) : selectedModel ? (
+                  ) : showsSelectedModel ? (
                     <div
                       className="flex min-h-11 items-center justify-between gap-3 px-5 text-sm text-muted-foreground"
                       data-model-pricing
@@ -858,8 +871,27 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
                       </span>
                     </div>
                   ) : null}
-                  <div className="px-5 pb-3">{props.effortColumn}</div>
-                  {selectedModel?.details?.description ? (
+                  {showsSelectedModel ? (
+                    <div className="px-5 pb-3">
+                      {selectedModel?.details?.reasoningProbe &&
+                      selectedModel.details.reasoningProbe.status !== "verified" ? (
+                        <p
+                          className="py-3 text-sm text-muted-foreground"
+                          data-model-reasoning-status
+                        >
+                          {selectedModel.details.reasoningProbe.status === "unsupported" ? (
+                            <T>
+                              This provider does not support adjustable reasoning for this model.
+                            </T>
+                          ) : (
+                            <T>Reasoning options have not been verified for this provider.</T>
+                          )}
+                        </p>
+                      ) : null}
+                      {props.effortColumn}
+                    </div>
+                  ) : null}
+                  {showsSelectedModel && selectedModel?.details?.description ? (
                     <p className="px-5 pb-3 text-sm text-muted-foreground" data-model-description>
                       {selectedModel.details.description}
                     </p>

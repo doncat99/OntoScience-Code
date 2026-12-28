@@ -1,4 +1,7 @@
 import { describe, expect, it, vi } from "@effect/vitest";
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- Reads an explicit cross-repository test artifact, outside the runtime service.
+import * as NodeFS from "node:fs";
+import { readCustomModelEntries } from "@t3tools/shared/model";
 import { RunAttemptId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import {
@@ -41,6 +44,55 @@ const requestMock = () =>
   });
 
 describe("attempt-time host provider execution", () => {
+  it.skipIf(!process.env.MODEL_BANK_TEST_T3_MODELS)(
+    "sends the effort selected from Java-to-client projected catalog models",
+    async () => {
+      const entries = readCustomModelEntries(
+        JSON.parse(NodeFS.readFileSync(process.env.MODEL_BANK_TEST_T3_MODELS!, "utf8")),
+      );
+      const model = entries[0]!;
+      const descriptor = model.capabilities?.optionDescriptors?.find(
+        (option) => option.id === "reasoningEffort",
+      );
+      if (!descriptor || descriptor.type !== "select")
+        throw new Error("Missing projected reasoning descriptor");
+      const value = descriptor.options[0]!.id;
+      const request = vi.fn<typeof fetch>(
+        async () =>
+          new Response(
+            'data: {"choices":[{"delta":{"content":"ok"},"finish_reason":"stop"}]}\n\ndata: [DONE]\n\n',
+            { headers: { "content-type": "text/event-stream" } },
+          ),
+      );
+      await streamHostProviderChat({
+        execution: { ...material(), provider: "ontoscience", model: model.slug },
+        messages: [{ role: "user", content: "test" }],
+        modelOptions: [{ id: descriptor.id, value }],
+        signal: signal(),
+        request,
+        onText: async () => {},
+      });
+      expect(JSON.parse(String(request.mock.calls[0]?.[1]?.body))).toMatchObject({
+        model: model.slug,
+        reasoning: "low",
+      });
+    },
+  );
+
+  it("rejects options it cannot encode before sending a host request", async () => {
+    const request = vi.fn<typeof fetch>();
+    await expect(
+      streamHostProviderChat({
+        execution: { ...material(), provider: "ontoscience" },
+        messages: [],
+        modelOptions: [{ id: "unsupported", value: "high" }],
+        signal: signal(),
+        request,
+        onText: async () => {},
+      }),
+    ).rejects.toThrow("Unsupported host chat option");
+    expect(request).not.toHaveBeenCalled();
+  });
   it("validates structured host context without parsing user text", () => {
     const context = '{"captureId":"actual"}';
     expect(validateHostContext(context)).toBe(context);
@@ -315,6 +367,10 @@ describe("attempt-time host provider execution", () => {
     const result = await streamHostProviderChat({
       execution,
       messages: [{ role: "user", content: "find docs" }],
+      modelOptions: [
+        { id: "reasoningEffort", value: "high" },
+        { id: "verbosity", value: "low" },
+      ],
       tools: [
         { type: "function", function: { name: "search_docs", parameters: { type: "object" } } },
       ],
@@ -324,6 +380,8 @@ describe("attempt-time host provider execution", () => {
     });
     const body = JSON.parse(String(request.mock.calls[0]?.[1]?.body)) as Record<string, unknown>;
     expect(body.model).toBe(execution.model);
+    expect(body.reasoning).toBe("high");
+    expect(body.verbosity).toBe("low");
     expect(body.tools).toHaveLength(1);
     expect(result.toolCalls).toEqual([
       {

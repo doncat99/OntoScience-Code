@@ -12,6 +12,7 @@ import {
   modelSelectionsEqual,
   pickModelSelection,
   withImplicitFastModeDefault,
+  selectableProviderOptionChoices,
 } from "./model.ts";
 
 const codexCaps: ModelCapabilities = createModelCapabilities({
@@ -35,6 +36,25 @@ const codexCaps: ModelCapabilities = createModelCapabilities({
 });
 
 describe("descriptor helpers", () => {
+  it("orders standard reasoning choices and preserves custom provider choice order", () => {
+    const descriptor = {
+      id: "reasoningEffort",
+      label: "Reasoning",
+      type: "select" as const,
+      options: ["max", "high", "low"].map((id) => ({ id, label: id })),
+    };
+    expect(selectableProviderOptionChoices(descriptor).map((option) => option.id)).toEqual([
+      "low",
+      "high",
+      "max",
+    ]);
+    expect(
+      selectableProviderOptionChoices({
+        ...descriptor,
+        options: ["deep", "fast"].map((id) => ({ id, label: id })),
+      }).map((option) => option.id),
+    ).toEqual(["deep", "fast"]);
+  });
   it("builds dispatch options only from explicit selections", () => {
     const descriptors = getProviderOptionDescriptors({
       caps: codexCaps,

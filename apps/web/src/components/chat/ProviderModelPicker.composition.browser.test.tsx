@@ -66,12 +66,14 @@ function HostedPicker({
   showDetails = false,
   withPricing = true,
   withChannels = false,
+  emptyOntoScience = false,
   selectedChannel,
   onSelect,
 }: {
   showDetails?: boolean;
   withPricing?: boolean;
   withChannels?: boolean;
+  emptyOntoScience?: boolean;
   selectedChannel?: string;
   onSelect?: (instanceId: ProviderInstanceId, model: string) => void;
 }) {
@@ -222,36 +224,38 @@ function HostedPicker({
           ],
           [
             hostOntoScienceId,
-            withChannels
-              ? [
-                  {
-                    slug: "zulu",
-                    name: "Zulu",
-                    details: {
-                      channel: {
-                        bindingId: "local",
-                        providerId: "ollama",
-                        displayName: "Ollama",
-                        modelId: "zulu",
+            emptyOntoScience
+              ? []
+              : withChannels
+                ? [
+                    {
+                      slug: "zulu",
+                      name: "Zulu",
+                      details: {
+                        channel: {
+                          bindingId: "local",
+                          providerId: "ollama",
+                          displayName: "Ollama",
+                          modelId: "zulu",
+                        },
                       },
                     },
-                  },
-                  ...["OpenRouter", "OntoScience", "OpenCC"].map((channel) => ({
-                    slug: `${channel}:gpt`,
-                    name: "GPT-6 Sol",
-                    details: {
-                      channel: {
-                        bindingId: channel,
-                        providerId: channel,
-                        displayName: channel,
-                        modelId: "gpt",
-                        logoUrl: channelLogoUrl(channel),
+                    ...["OpenRouter", "OntoScience", "OpenCC"].map((channel) => ({
+                      slug: `${channel}:gpt`,
+                      name: "GPT-6 Sol",
+                      details: {
+                        channel: {
+                          bindingId: channel,
+                          providerId: channel,
+                          displayName: channel,
+                          modelId: "gpt",
+                          logoUrl: channelLogoUrl(channel),
+                        },
                       },
-                    },
-                  })),
-                  { slug: "alpha", name: "Alpha" },
-                ]
-              : [{ slug: "default-model", name: "Default model" }],
+                    })),
+                    { slug: "alpha", name: "Alpha" },
+                  ]
+                : [{ slug: "default-model", name: "Default model" }],
           ],
         ])
       }
@@ -320,6 +324,20 @@ it("keeps models without Codex qualification out of the Codex provider list", as
   expect(openCc).toBeDefined();
   await page.elementLocator(openCc as HTMLElement).click();
   expect(onSelect).toHaveBeenCalledWith(ProviderInstanceId.make("hostOntoScience"), "OpenCC:gpt");
+});
+
+it("clears selected details and controls while browsing an empty executor", async () => {
+  await using screen = await render(<HostedPicker showDetails emptyOntoScience />);
+  await page.getByRole("button", { name: "Choose hosted model" }).click();
+  await expect.element(page.getByText("Native model controls")).toBeVisible();
+  await page.getByRole("button", { name: "OntoScience", exact: true }).click();
+  await expect.element(page.getByText("Native model controls")).not.toBeInTheDocument();
+  expect(screen.container.ownerDocument.querySelector("[data-model-pricing]")).toBeNull();
+  await expect
+    .element(page.getByText("Select a model to view its details and options."))
+    .toBeVisible();
+  await page.getByRole("button", { name: "Codex", exact: true }).click();
+  await expect.element(page.getByText("Native model controls")).toBeVisible();
 });
 
 it("uses the selected Model Bank provider logo in model details", async () => {

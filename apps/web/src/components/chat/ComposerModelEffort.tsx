@@ -324,11 +324,14 @@ function EffortRows(props: { control: ColumnControl; traits: TraitsSelection; lo
     choices.map((option, index) => [index, option.label.toLowerCase()]),
   );
   if (choices.length === 0) return null;
+  if (!choices.some((option) => option.id === traits.selectValue(control.descriptor))) {
+    return <OptionMenuRow descriptor={control.descriptor} traits={traits} tabStop />;
+  }
   return (
     <div className="grid grid-cols-[minmax(112px,132px)_minmax(0,1fr)] items-center gap-x-3 gap-y-2">
       <div className="text-xs font-medium leading-snug">
         {isReasoningControl(control.descriptor)
-          ? gt`Reasoning Intensity`
+          ? gt`Reasoning`
           : control.descriptor.id === "verbosity"
             ? gt`Output Text Detail Level`
             : control.descriptor.label}
@@ -382,7 +385,7 @@ function OptionMenuRow(props: {
   const popupRef = useRef<HTMLDivElement>(null);
   const choices = selectableProviderOptionChoices(descriptor);
   const value = traits.selectValue(descriptor);
-  const current = choices.find((choice) => choice.id === value)?.label ?? "";
+  const current = choices.find((choice) => choice.id === value)?.label ?? gt`Default`;
   return (
     <Menu
       open={open}
@@ -517,7 +520,7 @@ function OptionSwitchRow(props: {
 function NoEffortRow() {
   return (
     <div className="flex h-8 items-center px-2 text-muted-foreground text-sm">
-      <T>No effort levels</T>
+      <T>No adjustable model options</T>
     </div>
   );
 }
