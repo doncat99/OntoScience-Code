@@ -5,6 +5,7 @@ import { voiceMessageDuration } from "@t3tools/shared/speech";
 import { recordingFile } from "../files/voiceWaveform";
 import { readVoiceRecording, saveVoiceRecording } from "../../lib/voiceRecordingStore";
 import { VoiceInputSetup } from "./VoiceInputSetup";
+import { ComposerHostTools } from "./ComposerHostTools";
 import { useComposerTypingGuard } from "./useComposerTypingGuard";
 import { insertAttachmentReferencesForDraft } from "./composerAttachmentReferences";
 import type { ComposerAttachmentInsertion } from "@t3tools/client-runtime/composer-editor/attachment-insertion";
@@ -519,6 +520,7 @@ export interface ChatComposerHandle {
 }
 
 export interface ChatComposerProps {
+  hostContextWindow?: { readonly usedTokens: number; readonly maxTokens: number | null } | null;
   /** Runs on each edit of the message, but not of an answer to a question. */
   onPromptEdit: () => void;
   composerDraftTarget: ScopedThreadRef | DraftId;
@@ -5538,7 +5540,19 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     "hidden sm:flex",
                 )}
               >
-                {composerAttachButton ? <div className="me-2">{composerAttachButton}</div> : null}
+                {!speechInput.freezesEditor ? (
+                  <ComposerHostTools
+                    state={{
+                      threadId: activeThreadId ?? routeThreadRef.threadId,
+                      prompt,
+                      modelSelection: { instanceId: selectedInstanceId, model: selectedModel },
+                      contextWindow: props.hostContextWindow ?? null,
+                    }}
+                  />
+                ) : null}
+                {composerAttachButton && !readWorkbenchHost()?.onComposerToolsChange ? (
+                  <div className="me-2">{composerAttachButton}</div>
+                ) : null}
                 {keys.length > 0 ? (
                   <Button
                     type="button"
