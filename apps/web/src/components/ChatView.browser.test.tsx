@@ -1293,7 +1293,7 @@ it("pastes oversized local files as path chips in full access and keeps the limi
     .not.toBeInTheDocument();
 });
 
-it("opening the right panel keeps the chat on screen", async () => {
+it("opening the right panel keeps the chat and layout controls usable", async () => {
   const thread = threadWithHistory("thread-panel", 1);
   using _environment = installFakeEnvironment([thread]);
   await page.viewport(1400, 900);
@@ -1307,6 +1307,21 @@ it("opening the right panel keeps the chat on screen", async () => {
     expect(document.querySelector("[data-active-tab='true']")).toHaveTextContent("Diff"),
   );
   await expect.element(page.getByTestId("composer-editor")).toBeVisible();
+  await expect
+    .element(page.getByRole("button", { name: "Toggle thread details panel" }))
+    .toBeVisible();
+  await expect.element(page.getByRole("button", { name: "Toggle terminal drawer" })).toBeVisible();
+  const toggle = page.getByRole("button", { name: "Toggle right panel", exact: true });
+  await expect.element(toggle).toBeVisible();
+  await expect.element(toggle).toHaveAttribute("aria-pressed", "true");
+  await toggle.click();
+  await expect.element(toggle).toHaveAttribute("aria-pressed", "false");
+  await expect.element(page.getByTestId("composer-editor")).toBeVisible();
+  await toggle.click();
+  await expect.element(toggle).toHaveAttribute("aria-pressed", "true");
+  await vi.waitFor(() =>
+    expect(document.querySelector("[data-active-tab='true']")).toHaveTextContent("Diff"),
+  );
 });
 
 it("leaves a deleted thread's link when the environment has no other threads", async () => {
@@ -1330,7 +1345,11 @@ it("a delegated thread names its source by the environment's current name in bot
   // The source was renamed after it delegated, and this client is connected to it.
   const delegated = {
     ...threadWithHistory("thread-delegated", 1),
-    linkOrigin: { sessionId: "session-source", label: "OntoScience Code · old-name", access: "full-access" },
+    linkOrigin: {
+      sessionId: "session-source",
+      label: "OntoScience Code · old-name",
+      access: "full-access",
+    },
     delegatedFrom: {
       environmentId: ENVIRONMENT_ID,
       threadId: ThreadId.make("parent"),
