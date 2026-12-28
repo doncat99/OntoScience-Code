@@ -38,7 +38,8 @@ export const ontoScienceUsageReader: ProviderUsageReader<
     );
     return yield* Effect.forEach(instances, (instance) =>
       Effect.gen(function* () {
-        // Indexed instance -> native thread -> turn reads never load message bodies or another provider's history.
+        // Reuse the native usage expression index to seek directly into the requested
+        // window per authorized thread, without reading message bodies or old turns.
         const rows = yield* sql<Row>`
         SELECT turn.provider_turn_id AS turnId, turn.thread_id AS sessionId,
           json_extract(turn.payload_json, '$.model') AS model,
@@ -50,13 +51,16 @@ export const ontoScienceUsageReader: ProviderUsageReader<
         FROM orchestration_v2_projection_provider_threads AS thread
           INDEXED BY orchestration_v2_projection_provider_threads_instance_status_idx
         CROSS JOIN orchestration_v2_projection_provider_turns AS turn
-          INDEXED BY orchestration_v2_projection_provider_turns_thread_ordinal_idx
+          INDEXED BY orchestration_v2_projection_provider_turns_usage_idx
           ON turn.provider_thread_id = thread.provider_thread_id
         WHERE thread.provider_instance_id = ${instance.instanceId}
-          AND json_extract(turn.payload_json, '$.tokenUsage.updatedAt') >= ${since}
+          AND json_extract(turn.payload_json, '$.tokenUsage') IS NOT NULL
+          AND (CASE
+            WHEN lower(json_extract(turn.payload_json, '$.tokenUsage.updatedAt')) = 'now' THEN NULL
+            ELSE julianday(json_extract(turn.payload_json, '$.tokenUsage.updatedAt'))
+          END) >= julianday(${since})
           AND json_extract(turn.payload_json, '$.tokenUsage.inputTokens') IS NOT NULL
           AND json_extract(turn.payload_json, '$.tokenUsage.outputTokens') IS NOT NULL
-        ORDER BY thread.provider_thread_id, turn.ordinal
         LIMIT ${MAX_RECORDS + 1}
       `;
         const records: UsageRecord[] = rows.slice(0, MAX_RECORDS).map((row) => {
