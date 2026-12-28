@@ -256,7 +256,10 @@ function SidebarProvider({
     setOpen: store.setOpen,
     setOpenMobile: store.setOpenMobile,
     state,
-    toggleSidebar: onToggleSidebar ?? store.toggle,
+    toggleSidebar: () => {
+      store.toggle();
+      onToggleSidebar?.();
+    },
     onCollapse: store.onCollapse,
   };
   const mobileContextValue = { isMobile, setOpenMobile: store.setOpenMobile };

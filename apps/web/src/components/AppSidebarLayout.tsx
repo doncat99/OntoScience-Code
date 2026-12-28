@@ -491,6 +491,9 @@ export function AppSidebarLayout({
   return (
     <PanelAnimationSuppressionProvider value={panelAnimationsSuppressed}>
       <SidebarProvider
+        {...(hostSidebar && workbenchHost?.onToggleSidebar
+          ? { onToggleSidebar: workbenchHost.onToggleSidebar }
+          : {})}
         className={readWorkbenchHost() ? "h-full! min-h-0!" : "h-dvh! min-h-0!"}
         data-panel-animations={routePanelAnimationsActive ? "true" : "false"}
         data-window-fullscreen={isWindowFullscreen ? "" : undefined}

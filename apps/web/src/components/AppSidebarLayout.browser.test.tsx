@@ -18,10 +18,49 @@ vi.mock(import("../state/server"), async (original) => {
 });
 // The thread list needs live environments; the shortcut lives in the shell around it.
 vi.mock(import("./Sidebar"), () => ({ default: (() => null) as never }));
+vi.mock(import("../workbenchHost"), { spy: true });
 
 import { AppSidebarLayout } from "./AppSidebarLayout";
+import * as workbenchHost from "../workbenchHost";
 
 describe("sidebar toggle shortcut", () => {
+  it("toggles the host-owned rail when the sidebar is portaled", async () => {
+    await page.viewport(1280, 800);
+    const sidebar = document.createElement("div");
+    const onToggleSidebar = vi.fn();
+    using _host = vi.spyOn(workbenchHost, "readWorkbenchHost").mockReturnValue({
+      httpBaseUrl: "http://127.0.0.1:3773",
+      wsBaseUrl: "ws://127.0.0.1:3773",
+      readBearerToken: async () => "test",
+      getRegionContainer: (region) => (region === "sidebar" ? sidebar : null),
+      onToggleSidebar,
+    });
+    await using screen = await render(
+      <AppSidebarLayout>
+        <div />
+      </AppSidebarLayout>,
+    );
+    const toggle = screen.getByRole("button", { name: "Toggle main sidebar" });
+    await userEvent.click(toggle);
+    expect(onToggleSidebar).toHaveBeenCalledTimes(1);
+    await vi.waitFor(() =>
+      expect(
+        screen.container
+          .querySelector('[data-slot="sidebar-wrapper"]')
+          ?.getAttribute("data-sidebar-state"),
+      ).toBe("collapsed"),
+    );
+    await userEvent.click(toggle);
+    expect(onToggleSidebar).toHaveBeenCalledTimes(2);
+    await vi.waitFor(() =>
+      expect(
+        screen.container
+          .querySelector('[data-slot="sidebar-wrapper"]')
+          ?.getAttribute("data-sidebar-state"),
+      ).toBe("expanded"),
+    );
+  });
+
   it("keeps the global sidebar control in the titlebar hit-test region", async () => {
     await using screen = await render(
       <AppSidebarLayout>
