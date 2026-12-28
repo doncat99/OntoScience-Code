@@ -66,11 +66,13 @@ function HostedPicker({
   showDetails = false,
   withPricing = true,
   withChannels = false,
+  selectedChannel,
   onSelect,
 }: {
   showDetails?: boolean;
   withPricing?: boolean;
   withChannels?: boolean;
+  selectedChannel?: string;
   onSelect?: (instanceId: ProviderInstanceId, model: string) => void;
 }) {
   const hostDefaultId = ProviderInstanceId.make("hostDefault");
@@ -122,8 +124,8 @@ function HostedPicker({
   return (
     <ProviderModelPicker
       environmentId={null}
-      activeInstanceId={hostDefaultId}
-      model="codex-model"
+      activeInstanceId={selectedChannel ? hostOntoScienceId : hostDefaultId}
+      model={selectedChannel ? `${selectedChannel}:gpt` : "codex-model"}
       lockedProvider={null}
       instanceEntries={entries}
       modelOptionsByInstance={
@@ -316,6 +318,17 @@ it("shows active Model Bank channel choices in the active provider list", async 
   ).toEqual(["OntoScience", "OpenCC", "OpenRouter"].map(channelLogoUrl));
   await page.elementLocator(options[2] as HTMLElement).click();
   expect(onSelect).toHaveBeenCalledWith(ProviderInstanceId.make("hostOntoScience"), "OpenCC:gpt");
+});
+
+it("uses the selected Model Bank provider logo in model details", async () => {
+  await using screen = await render(
+    <HostedPicker showDetails withChannels selectedChannel="OpenRouter" />,
+  );
+  await page.getByRole("button", { name: "Choose hosted model" }).click();
+
+  const details = screen.container.ownerDocument.querySelector<HTMLElement>("[data-model-details]");
+  expect(details?.textContent).toContain("OpenRouter");
+  expect(details?.querySelector("img")?.getAttribute("src")).toBe(channelLogoUrl("OpenRouter"));
 });
 
 it("shows compact pricing details beside native configuration at desktop and mobile widths", async () => {

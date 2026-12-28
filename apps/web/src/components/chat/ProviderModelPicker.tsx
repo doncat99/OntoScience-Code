@@ -759,7 +759,7 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
                 {picker}
                 <div
                   data-model-picker-effort
-                  className="flex min-h-0 w-128 flex-col overflow-y-auto sm:shrink-0 border-l border-border/70 bg-popover max-sm:max-h-80 max-sm:w-full max-sm:border-t max-sm:border-l-0"
+                  className="flex min-h-0 w-[410px] flex-col overflow-y-auto sm:shrink-0 border-l border-border/70 bg-popover max-sm:max-h-80 max-sm:w-full max-sm:border-t max-sm:border-l-0"
                   onKeyDown={(event) => {
                     if ((event.target as HTMLElement).closest(".ant-slider")) return;
                     if (event.key !== "ArrowLeft" || event.altKey || event.ctrlKey || event.metaKey)
