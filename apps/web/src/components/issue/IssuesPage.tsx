@@ -603,7 +603,8 @@ export function IssuesPage() {
     event.stopPropagation();
     if (event.repeat) return;
     if (command === "rightPanel.close") {
-      if (!rightPanelTabsRef.current?.closeSelectedTabs()) closeSurfaces([panelSurface]);
+      if (!rightPanelTabsRef.current?.closeSelectedTabs() && panelSurface)
+        closeSurfaces([panelSurface]);
     } else toggleRightPanel();
   });
 
