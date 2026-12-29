@@ -1666,6 +1666,12 @@ export function useComposerSend(input: ComposerSendInput) {
       hostResult._tag === "Failure" ? hostResult : null;
     const handledByHost = hostResult._tag === "Success" && hostResult.value;
     sendTiming.stage(hostResult._tag === "Failure" ? "failed" : "context-ready");
+    if (handledByHost) {
+      setOptimisticUserMessages((existing) =>
+        existing.filter((message) => message.id !== messageIdForSend),
+      );
+      optimisticBlobPreviews.release(optimisticMessage);
+    }
 
     if (failure === null && !handledByHost && isServerThread) {
       const settingsResult = await persistThreadSettingsForNextTurn({

@@ -707,11 +707,12 @@ it("a message sends in browsers without Promise.withResolvers, such as Safari be
   await expect.element(editor).not.toHaveTextContent("Hi?");
 });
 
-it.each(["failure", "cancel"] as const)(
+it.each(["failure", "cancel", "handled"] as const)(
   "shows a submitted message before host context settles and preserves a new draft on %s",
   async (outcome) => {
     const thread = threadWithHistory(`pending-host-context-${outcome}`, 1);
     const context = Promise.withResolvers<string | null>();
+    const submitted = Promise.withResolvers<boolean>();
     const timings = vi.fn();
     using _environment = installFakeEnvironment([thread], { acceptCommands: true });
     await using _app = await openApp(`/${ENVIRONMENT_ID}/${thread.id}`);
@@ -721,7 +722,7 @@ it.each(["failure", "cancel"] as const)(
       wsBaseUrl: window.location.origin.replace("http", "ws"),
       readBearerToken: async () => "",
       conversation: {
-        submitTurn: async () => false,
+        submitTurn: () => (outcome === "handled" ? submitted.promise : Promise.resolve(false)),
         readContext: () => context.promise,
         subscribe: () => () => {},
         onState: () => {},
@@ -738,7 +739,13 @@ it.each(["failure", "cancel"] as const)(
     expect(
       dispatchedCommands().filter((command) => command.type === "message.dispatch"),
     ).toHaveLength(0);
-    if (outcome === "cancel") {
+    if (outcome === "handled") {
+      submitted.resolve(true);
+      await expect
+        .element(page.getByRole("log").getByText("Pending business prompt"))
+        .not.toBeInTheDocument();
+      expect(editor.element().textContent).toBe("");
+    } else if (outcome === "cancel") {
       await userEvent.click(page.getByRole("button", { name: "Stop generation" }));
       await expect.element(page.getByText("Message preparation cancelled.")).toBeVisible();
       context.resolve("Late context must not dispatch");
