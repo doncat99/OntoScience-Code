@@ -11,6 +11,7 @@ import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 import { awaitCliNotarization, signMacArchiveContents } from "./build-cli-archive.ts";
+import { pruneRuntimeTestFiles, runtimeInventory } from "./lib/runtime-inventory.ts";
 
 const signedEnv = {
   T3CODE_CLI_MAC_SIGN_IDENTITY: "Developer ID Application: Test (TEAM)",
@@ -78,6 +79,51 @@ const notarySubcommands = (calls: ReadonlyArray<ReadonlyArray<string>>) =>
   calls.filter((argv) => argv[1] === "notarytool").map((argv) => argv.slice(2));
 
 it.layer(NodeServices.layer)("build-cli-archive notarization", (it) => {
+  it.effect(
+    "prunes only test suites and test files from staged node_modules before inventory",
+    () =>
+      Effect.gen(function* () {
+        const fs = yield* FileSystem.FileSystem;
+        const path = yield* Path.Path;
+        const root = yield* fs.makeTempDirectoryScoped({ prefix: "t3-runtime-prune-" });
+        const files = {
+          "node_modules/pkg/tests/fixture.json": "suite fixture",
+          "node_modules/pkg/__tests__/module.test.js": "test module",
+          "node_modules/pkg/test/module.spec.ts": "spec module",
+          "node_modules/pkg/dist/index.test.js": "test file",
+          "node_modules/pkg/dist/index.js": "runtime module",
+          "node_modules/pkg/testing/helper.js": "runtime testing helper",
+          "src/app.test.ts": "application-owned source",
+        };
+        for (const [relative, contents] of Object.entries(files)) {
+          const filePath = path.join(root, relative);
+          yield* fs.makeDirectory(path.dirname(filePath), { recursive: true });
+          yield* fs.writeFileString(filePath, contents);
+        }
+
+        const report = yield* Effect.promise(() => pruneRuntimeTestFiles(root));
+        const inventory = yield* Effect.promise(() => runtimeInventory(root));
+        assert.equal(report.filesAndDirectoriesRemoved, 4);
+        assert.equal(
+          report.bytesRemoved,
+          [
+            files["node_modules/pkg/tests/fixture.json"],
+            files["node_modules/pkg/__tests__/module.test.js"],
+            files["node_modules/pkg/test/module.spec.ts"],
+            files["node_modules/pkg/dist/index.test.js"],
+          ].reduce((total, contents) => total + Buffer.byteLength(contents), 0),
+        );
+        assert.deepEqual(
+          inventory.map((item) => item.path),
+          [
+            "node_modules/pkg/dist/index.js",
+            "node_modules/pkg/testing/helper.js",
+            "src/app.test.ts",
+          ],
+        );
+      }).pipe(Effect.scoped),
+  );
+
   it.effect("records a deferred submission without waiting, then gates on Accepted", () =>
     Effect.gen(function* () {
       const fs = yield* FileSystem.FileSystem;

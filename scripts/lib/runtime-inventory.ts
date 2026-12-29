@@ -3,7 +3,7 @@
 /* oxlint-disable t3code/namespace-node-imports -- archive builder uses Node filesystem APIs */
 import { createHash } from "node:crypto";
 import { createReadStream } from "node:fs";
-import { lstat, readdir, readFile, writeFile } from "node:fs/promises";
+import { lstat, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 
@@ -11,6 +11,48 @@ export async function fileDigest(path: string) {
   const hash = createHash("sha256");
   for await (const chunk of createReadStream(path)) hash.update(chunk);
   return hash.digest("hex");
+}
+
+export async function pruneRuntimeTestFiles(root: string) {
+  const removedPaths: { path: string; bytes: number }[] = [];
+  const testDirectoryNames = new Set(["test", "tests", "__tests__"]);
+  const testFileName = /\.(?:test|spec)(?:\.[^.]+)+$/iu;
+
+  async function measure(relative: string): Promise<number> {
+    const metadata = await lstat(join(root, relative));
+    if (metadata.isFile() || metadata.isSymbolicLink()) return metadata.size;
+    if (!metadata.isDirectory()) return 0;
+    let bytes = 0;
+    for (const name of await readdir(join(root, relative))) {
+      bytes += await measure(`${relative}/${name}`);
+    }
+    return bytes;
+  }
+
+  async function visit(relative: string, underNodeModules: boolean): Promise<void> {
+    for (const name of (await readdir(join(root, relative))).sort()) {
+      const path = relative ? `${relative}/${name}` : name;
+      const metadata = await lstat(join(root, path));
+      const inNodeModules = underNodeModules || name === "node_modules";
+      if (inNodeModules && metadata.isDirectory() && testDirectoryNames.has(name.toLowerCase())) {
+        const bytes = await measure(path);
+        await rm(join(root, path), { recursive: true, force: true });
+        removedPaths.push({ path, bytes });
+      } else if (inNodeModules && metadata.isFile() && testFileName.test(name)) {
+        await rm(join(root, path), { force: true });
+        removedPaths.push({ path, bytes: metadata.size });
+      } else if (metadata.isDirectory()) {
+        await visit(path, inNodeModules);
+      }
+    }
+  }
+
+  await visit("", false);
+  return {
+    bytesRemoved: removedPaths.reduce((total, item) => total + item.bytes, 0),
+    filesAndDirectoriesRemoved: removedPaths.length,
+    removedPaths,
+  };
 }
 
 export async function runtimeInventory(root: string) {

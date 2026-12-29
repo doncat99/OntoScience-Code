@@ -38,7 +38,7 @@ import { assertLinuxArm64PageCompatibility } from "./lib/linux-arm64-sea.ts";
 import { selectCliRuntimeExternalDependencies } from "./lib/cli-external-packages.ts";
 import { signWithJsign } from "./lib/windows-jsign.ts";
 import { windowsSystemTar } from "./lib/windows-tar.ts";
-import { writeRuntimeManifest } from "./lib/runtime-inventory.ts";
+import { pruneRuntimeTestFiles, writeRuntimeManifest } from "./lib/runtime-inventory.ts";
 import { resolveCatalogDependencies } from "./lib/resolve-catalog.ts";
 
 const BuildPlatform = Schema.Literals(["mac", "linux", "win"]);
@@ -105,6 +105,15 @@ export class CliArchiveRuntimeManifestError extends Schema.TaggedError<CliArchiv
 ) {
   override get message(): string {
     return "Could not write runtime manifest.";
+  }
+}
+
+export class CliArchiveRuntimePruneError extends Schema.TaggedError<CliArchiveRuntimePruneError>()(
+  "CliArchiveRuntimePruneError",
+  { cause: Schema.Defect() },
+) {
+  override get message(): string {
+    return "Could not remove test-only files from the staged runtime.";
   }
 }
 
@@ -758,6 +767,13 @@ const buildCliArchive = Effect.fn("buildCliArchive")(function* (input: {
     arch: input.arch,
     version: input.version,
   });
+  const runtimeTestPrune = yield* Effect.tryPromise({
+    try: () => pruneRuntimeTestFiles(contentDir),
+    catch: (cause) => new CliArchiveRuntimePruneError({ cause }),
+  });
+  yield* Effect.log(
+    `[cli-archive] Removed ${runtimeTestPrune.filesAndDirectoriesRemoved} test-only runtime paths (${String(runtimeTestPrune.bytesRemoved)} bytes).`,
+  );
 
   const executablePath = path.join(contentDir, executableName);
   if (input.platform === "linux") {
