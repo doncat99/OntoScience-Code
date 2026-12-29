@@ -1,5 +1,5 @@
 import { isManagedUsageInstance } from "@t3tools/contracts/settings";
-import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import { defaultInstanceIdForDriver } from "@t3tools/contracts/providerInstance";
 import { resolveProviderInstanceDisplayName } from "@t3tools/client-runtime/state/provider-instance-display";
 import {
   saveUsageAccess,
@@ -88,16 +88,22 @@ type UsageAccessChoices = ReturnType<typeof useUsageAccessChoices>;
 function usePromptLabels(prompts: readonly UsageAccessPrompt[]) {
   const presentations = useAtomValue(environmentPresentations.presentationsWithProvidersAtom);
   return prompts.map((prompt) => {
+    const managed = isManagedUsageInstance(prompt.instanceId);
+    const branding = readWorkbenchHost()?.branding;
     const snapshot = presentations
       .get(prompt.environmentId)
       ?.serverConfig?.providers.find((provider) => provider.instanceId === prompt.instanceId);
+    const managedAgentName = resolveProviderInstanceDisplayName({
+      instanceId: defaultInstanceIdForDriver(prompt.driver),
+      driver: prompt.driver,
+    });
     return {
       prompt,
       key: promptKey(prompt),
       accentColor: snapshot?.accentColor,
       label:
-        isManagedUsageInstance(prompt.instanceId) && readWorkbenchHost()?.branding
-          ? readWorkbenchHost()!.branding!.appName
+        managed && branding
+          ? `${managedAgentName} · ${branding.appName}`
           : resolveProviderInstanceDisplayName(
               snapshot ?? { instanceId: prompt.instanceId, driver: prompt.driver },
             ),
@@ -134,11 +140,7 @@ function UsageAccessRows({
               {group.map(({ prompt, key, label, accentColor }) => (
                 <div key={key} className="flex items-center gap-3 px-3.5 py-3">
                   <ProviderInstanceIcon
-                    driverKind={
-                      isManagedUsageInstance(prompt.instanceId) && readWorkbenchHost()?.branding
-                        ? ProviderDriverKind.make("ontoscience")
-                        : prompt.driver
-                    }
+                    driverKind={prompt.driver}
                     displayName={label}
                     accentColor={accentColor}
                   />

@@ -78,9 +78,14 @@ it("says what each agent's access reads and saves only the agents left on", asyn
   ]);
 });
 
-it("keeps managed usage grants separate from provider instances and shows the host brand", async () => {
+it("distinguishes hosted agent usage and keeps each managed grant separate", async () => {
   state.config = Atom.make({
-    settings: { providerInstances: { "claude-managed": { driver: "claudeAgent" } } },
+    settings: {
+      providerInstances: {
+        "codex-managed": { driver: "codex" },
+        "claude-managed": { driver: "claudeAgent" },
+      },
+    },
   });
   state.mutateProviderInstance.mockReset().mockResolvedValue(AsyncResult.success(undefined));
   state.updateSettings.mockReset().mockResolvedValue(AsyncResult.success(undefined));
@@ -88,21 +93,22 @@ it("keeps managed usage grants separate from provider instances and shows the ho
     <RegistryContext.Provider value={appAtomRegistry}>
       <UsageAccessQuestion
         prompts={[
+          { ...prompt("codex"), instanceId: ProviderInstanceId.make("codex-managed") },
           { ...prompt("claudeAgent"), instanceId: ProviderInstanceId.make("claude-managed") },
         ]}
       />
     </RegistryContext.Provider>,
   );
-  await expect.element(screen.getByText("Usage data from OntoScience")).toBeVisible();
-  expect(screen.container.querySelector("img")?.getAttribute("src")).toBe(
-    "/branding/ontoscience-symbol.svg",
-  );
+  await expect.element(screen.getByText("Codex · OntoScience")).toBeVisible();
+  await expect.element(screen.getByText("Claude · OntoScience")).toBeVisible();
+  await expect.element(screen.getByText("Usage data from OntoScience").first()).toBeVisible();
+  expect(screen.container.querySelector("img")).toBeNull();
+  await screen.getByRole("switch", { name: "Claude · OntoScience" }).click();
   await screen.getByRole("button", { name: "Allow", exact: true }).click();
   await vi.waitFor(() => expect(state.updateSettings).toHaveBeenCalledTimes(1));
-  expect(state.updateSettings.mock.calls[0]?.[0]).toEqual({
-    environmentId,
-    input: { patch: { managedUsageAccess: { "claude-managed": "allowed" } } },
-  });
+  expect(
+    state.updateSettings.mock.calls.map(([call]) => call.input.patch.managedUsageAccess),
+  ).toEqual([{ "codex-managed": "allowed", "claude-managed": "denied" }]);
   expect(state.mutateProviderInstance).not.toHaveBeenCalled();
 });
 
@@ -127,7 +133,9 @@ it("reopens a denied managed grant for review and saves its current choice", asy
       />
     </RegistryContext.Provider>,
   );
-  await expect.element(screen.getByRole("switch", { name: "OntoScience" })).not.toBeChecked();
+  await expect
+    .element(screen.getByRole("switch", { name: "Claude · OntoScience" }))
+    .not.toBeChecked();
   await screen.getByRole("button", { name: "Save", exact: true }).click();
   await vi.waitFor(() => expect(state.updateSettings).toHaveBeenCalledTimes(1));
   expect(state.updateSettings.mock.calls[0]?.[0].input.patch.managedUsageAccess).toEqual({
