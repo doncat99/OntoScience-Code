@@ -410,9 +410,11 @@ it("replaces recycled model rows when the search result set changes", async () =
 
   const search = page.getByPlaceholder("Search models...");
   await search.fill("Scrollable model 3");
-  await expect.element(page.getByRole("option", { name: /Scrollable model 3/ })).toBeVisible();
+  await expect.element(page.getByText("Scrollable model 3", { exact: true })).toBeVisible();
 
-  const firstResults = Array.from(screen.container.ownerDocument.querySelectorAll('[role="option"]'))
+  const firstResults = Array.from(
+    screen.container.ownerDocument.querySelectorAll('[role="option"]'),
+  )
     .map((option) => option.textContent ?? "")
     .filter((text) => text.includes("Scrollable model"));
   expect(firstResults.length).toBeGreaterThan(1);

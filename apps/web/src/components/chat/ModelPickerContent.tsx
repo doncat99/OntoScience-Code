@@ -325,11 +325,13 @@ function ModelPickerProviderNotices({
 function ModelPickerList({
   listRef,
   itemKeys,
+  dataVersion,
   extraData,
   renderItem,
 }: {
   listRef: RefObject<LegendListRef | null>;
   itemKeys: ReadonlyArray<string>;
+  dataVersion: string;
   extraData: unknown;
   renderItem: (props: { item: string; index: number }) => ReactNode;
 }) {
@@ -355,6 +357,7 @@ function ModelPickerList({
         <LegendList<string>
           ref={scrollRef}
           data={itemKeys}
+          dataVersion={dataVersion}
           extraData={extraData}
           keyExtractor={(modelKey) => modelKey}
           renderItem={renderItem}
@@ -1257,6 +1260,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
             <ModelPickerList
               listRef={modelListRef}
               itemKeys={filteredItemKeys}
+              dataVersion={filteredItemKeys.join("\u0000")}
               extraData={modelListExtraData}
               renderItem={({ item: modelKey, index }) => {
                 if (legacySection?.key === modelKey) {
