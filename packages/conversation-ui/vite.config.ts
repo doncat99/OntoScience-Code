@@ -224,7 +224,8 @@ export default defineConfig({
         {
           name: "conversation-self-contained-workers",
           outputOptions(options) {
-            return { ...options, codeSplitting: false };
+            // Turbopack rejects shadowed block functions introduced by mangling Emscripten code.
+            return { ...options, codeSplitting: false, minify: { mangle: false } };
           },
         },
       ];
