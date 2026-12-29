@@ -70,6 +70,7 @@ function HostedPicker({
   showDetails = false,
   withPricing = true,
   withChannels = false,
+  includeUnmatchedSearchModels = false,
   duplicateOpenCcInDefault = false,
   manyModels = false,
   emptyOntoScience = false,
@@ -81,6 +82,7 @@ function HostedPicker({
   showDetails?: boolean;
   withPricing?: boolean;
   withChannels?: boolean;
+  includeUnmatchedSearchModels?: boolean;
   duplicateOpenCcInDefault?: boolean;
   manyModels?: boolean;
   emptyOntoScience?: boolean;
@@ -274,6 +276,22 @@ function HostedPicker({
               ? []
               : withChannels
                 ? [
+                    ...(includeUnmatchedSearchModels
+                      ? [
+                          {
+                            slug: "aion-labs/aion-rp-llama-3.1-8b",
+                            name: "Aion-RP 1.0 (8B)",
+                          },
+                          {
+                            slug: "anthropic/claude-mythos-5",
+                            name: "Claude Mythos 5",
+                          },
+                          {
+                            slug: "anthropic/claude-mythos-5.1",
+                            name: "Claude Mythos 5.1",
+                          },
+                        ]
+                      : []),
                     {
                       slug: "zulu",
                       name: "Zulu",
@@ -429,6 +447,21 @@ it("replaces recycled model rows when the search result set changes", async () =
     .map((option) => option.textContent ?? "")
     .filter((text) => text.includes("Scrollable model"));
   expect(secondResults).toEqual([expect.stringContaining("Scrollable model 39")]);
+});
+
+it("shows only models matching the search text", async () => {
+  await using screen = await render(<HostedPicker withChannels includeUnmatchedSearchModels />);
+  await page.getByRole("button", { name: "Choose hosted model" }).click();
+  await page.getByRole("button", { name: "OntoScience", exact: true }).click();
+
+  await page.getByPlaceholder("Search models...").fill("sol");
+
+  const options = Array.from(screen.container.ownerDocument.querySelectorAll('[role="option"]'));
+  expect(options.map((option) => option.textContent)).toEqual([
+    expect.stringContaining("GPT-6 Sol"),
+    expect.stringContaining("GPT-6 Sol"),
+    expect.stringContaining("GPT-6 Sol"),
+  ]);
 });
 
 it("keeps models without Codex qualification out of the Codex provider list", async () => {

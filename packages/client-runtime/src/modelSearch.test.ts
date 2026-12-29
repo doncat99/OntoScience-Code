@@ -155,6 +155,30 @@ function search(query: string, models: ReadonlyArray<CatalogModel> = catalog): s
 }
 
 describe("rankModelPickerSearch", () => {
+  it("does not fuzzy-match across unrelated words, model IDs or provider metadata", () => {
+    const models = [
+      {
+        driverKind: "openrouter",
+        providerDisplayName: "OpenRouter",
+        name: "Aion-RP 1.0 (8B)",
+        slug: "aion-labs/aion-rp-llama-3.1-8b",
+      },
+      {
+        driverKind: "openrouter",
+        providerDisplayName: "OpenRouter",
+        name: "Claude Mythos 5",
+        slug: "anthropic/claude-mythos-5",
+      },
+      {
+        driverKind: "openrouter",
+        providerDisplayName: "OpenRouter",
+        name: "GPT-6.2 Sol",
+        slug: "openai/gpt-6.2-sol",
+      },
+    ];
+    expect(search("sol", models)).toEqual(["GPT-6.2 Sol"]);
+  });
+
   it("keeps newest first when a version token narrows the family", () => {
     expect(search("opus 4")).toEqual([
       "Claude Opus 4.8",

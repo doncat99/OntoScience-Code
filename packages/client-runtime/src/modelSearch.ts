@@ -70,6 +70,25 @@ function scoreNonFuzzyQueryMatch(field: string, token: string, fieldBase: number
   });
 }
 
+function scoreModelPickerFuzzyMatch(
+  field: string,
+  token: string,
+  input: { allowInitialism: boolean },
+): number | null {
+  const words = field.split(/[\s/_.:-]+/u).filter(Boolean);
+  let best: number | null = null;
+  for (const word of words) {
+    const score = scoreSubsequenceMatch(word, token, IGNORE_POSITION);
+    if (score !== null && (best === null || score < best)) best = score;
+  }
+  if (input.allowInitialism && words.length > 1) {
+    const initials = words.map((word) => Array.from(word)[0]).join("");
+    const score = scoreSubsequenceMatch(initials, token, IGNORE_POSITION);
+    if (score !== null && (best === null || score < best)) best = score;
+  }
+  return best;
+}
+
 const collapseSearchWhitespace = (value: string) => value.replace(/\s+/gu, " ");
 
 function buildModelPickerSearchText(model: ModelPickerSearchableModel): string {
@@ -129,7 +148,12 @@ function scoreParsedModelPickerSearch(
       for (let slot = 0; slot < fields.length && slot * 10 + 100 < best; slot += 1) {
         const field = fields[slot];
         if (!field) continue;
-        const fuzzy = scoreSubsequenceMatch(field, token, IGNORE_POSITION);
+        // Composite text is useful for direct multi-field search, but fuzzy matching
+        // it joins unrelated names/provider metadata and creates false positives.
+        if (slot === 5) continue;
+        const fuzzy = scoreModelPickerFuzzyMatch(field, token, {
+          allowInitialism: slot === 0 || slot === 1,
+        });
         if (fuzzy !== null) best = Math.min(best, slot * 10 + 100 + fuzzy);
       }
     }
