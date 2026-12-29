@@ -98,7 +98,7 @@ export const ThreadActivityAnnouncer = memo(function ThreadActivityAnnouncer({
       return label;
     };
 
-    if (threadKey === null) {
+    if (threadKey === null || level === "off") {
       takeWaiting();
       memoryRef.current = null;
       clear();
@@ -189,8 +189,12 @@ export const ThreadActivityAnnouncer = memo(function ThreadActivityAnnouncer({
   // No role="status": Orca 50 maps it to a status bar in Chromium and drops its updates.
   return (
     <>
-      <div ref={detailRegionRef} aria-live="polite" className="sr-only" />
-      <div ref={regionRef} aria-live="polite" className="sr-only" />
+      <div
+        ref={detailRegionRef}
+        aria-live={level === "off" ? "off" : "polite"}
+        className="sr-only"
+      />
+      <div ref={regionRef} aria-live={level === "off" ? "off" : "polite"} className="sr-only" />
     </>
   );
 });

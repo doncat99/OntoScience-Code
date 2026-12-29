@@ -1719,6 +1719,7 @@ function ToolCallVisibilityRow() {
 }
 
 const SCREEN_READER_ANNOUNCEMENTS_LABELS: Record<ScreenReaderAnnouncements, string> = {
+  off: msg("Off"),
   status: msg("Status only"),
   messages: msg("Status and messages"),
   everything: msg("Everything"),

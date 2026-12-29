@@ -58,7 +58,19 @@ export interface ComposerHostState {
   readonly contextWindow: { readonly usedTokens: number; readonly maxTokens: number | null } | null;
 }
 
+export interface OntoScienceWorkbenchPreferences {
+  readonly timestampFormat?: import("@t3tools/contracts/settings").TimestampFormat;
+  readonly screenReaderAnnouncements?: import("@t3tools/contracts/settings").ScreenReaderAnnouncements;
+  readonly confirmThreadArchive?: boolean;
+  readonly confirmThreadDelete?: boolean;
+  readonly confirmThreadUnpin?: boolean;
+  readonly confirmTerminalClose?: boolean;
+}
+
 export interface WorkbenchHostOptions {
+  /** Project app-owned preferences into this embedded workbench without persisting a second copy. */
+  readonly readOntoSciencePreferences?: () => OntoScienceWorkbenchPreferences;
+  readonly subscribeOntoSciencePreferences?: (listener: () => void) => () => void;
   /** Read and update the independent Codex credential source in provider settings. */
   readonly isOntoScienceProviderForCodexEnabled?: () => boolean;
   readonly setOntoScienceProviderForCodexEnabled?: (enabled: boolean) => Promise<void>;

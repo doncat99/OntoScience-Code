@@ -1,4 +1,5 @@
 import { type M, msg } from "gt-react";
+import { readWorkbenchHost } from "../workbenchHost";
 
 let latestOpen = false;
 let firstWritePending = false;
@@ -24,6 +25,11 @@ export function announceSidebarVisibility(open: boolean, m: M) {
   const [first, second] = Array.from(container.children);
   const write = () => {
     firstWritePending = false;
+    if (readWorkbenchHost()?.readOntoSciencePreferences?.().screenReaderAnnouncements === "off") {
+      first!.textContent = "";
+      second!.textContent = "";
+      return;
+    }
     const next = first!.textContent ? second! : first!;
     first!.textContent = "";
     second!.textContent = "";

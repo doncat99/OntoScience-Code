@@ -55,7 +55,18 @@ export interface ComposerHostState {
   readonly contextWindow: { readonly usedTokens: number; readonly maxTokens: number | null } | null;
 }
 
+export interface OntoScienceWorkbenchPreferences {
+  readonly timestampFormat?: "locale" | "12-hour" | "24-hour";
+  readonly screenReaderAnnouncements?: "off" | "status" | "messages" | "everything";
+  readonly confirmThreadArchive?: boolean;
+  readonly confirmThreadDelete?: boolean;
+  readonly confirmThreadUnpin?: boolean;
+  readonly confirmTerminalClose?: boolean;
+}
+
 export interface WorkbenchHostOptions {
+  readonly readOntoSciencePreferences?: () => OntoScienceWorkbenchPreferences;
+  readonly subscribeOntoSciencePreferences?: (listener: () => void) => () => void;
   readonly isOntoScienceProviderForCodexEnabled?: () => boolean;
   readonly setOntoScienceProviderForCodexEnabled?: (enabled: boolean) => Promise<void>;
   readonly isOntoScienceProviderForClaudeEnabled?: () => boolean;

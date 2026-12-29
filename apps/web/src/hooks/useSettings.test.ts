@@ -10,6 +10,13 @@ const persistenceMocks = vi.hoisted(() => ({
   getClientSettings: vi.fn<() => Promise<ClientSettings | null>>(),
   setClientSettings: vi.fn<(settings: ClientSettings) => Promise<void>>(),
 }));
+const workbenchHostMocks = vi.hoisted(() => ({ readOntoSciencePreferences: vi.fn() }));
+
+vi.mock("~/workbenchHost", () => ({
+  readWorkbenchHost: () => ({
+    readOntoSciencePreferences: workbenchHostMocks.readOntoSciencePreferences,
+  }),
+}));
 
 vi.mock("~/localApi", () => ({
   ensureLocalApi: () => ({ persistence: persistenceMocks }),
@@ -21,6 +28,7 @@ import {
   ensureClientSettingsHydrated,
   getClientSettings,
   mergeEnvironmentSettings,
+  projectOntoScienceWorkbenchPreferences,
   persistClientSettingsPatch,
   persistClientSettingsUpdate,
   prepareModelPreferencesPatch,
@@ -30,6 +38,7 @@ import { applyServerSettingsPatch } from "@t3tools/shared/serverSettings";
 beforeEach(() => {
   persistenceMocks.getClientSettings.mockReset().mockResolvedValue(null);
   persistenceMocks.setClientSettings.mockReset().mockResolvedValue(undefined);
+  workbenchHostMocks.readOntoSciencePreferences.mockReset().mockReturnValue(undefined);
   __resetClientSettingsPersistenceForTests();
 });
 
@@ -186,6 +195,61 @@ describe("mergeEnvironmentSettings", () => {
 
     expect(settings.sidebarAutoSettleAfterDays).toBe(14);
     expect(settings.sidebarAutoSettleOnMerge).toBe(false);
+  });
+});
+
+describe("OntoScience workbench preference projection", () => {
+  it("projects host-owned time, announcement and confirmation preferences without changing standalone defaults", () => {
+    expect(projectOntoScienceWorkbenchPreferences(DEFAULT_CLIENT_SETTINGS, undefined)).toBe(
+      DEFAULT_CLIENT_SETTINGS,
+    );
+    expect(
+      projectOntoScienceWorkbenchPreferences(DEFAULT_CLIENT_SETTINGS, {
+        timestampFormat: "24-hour",
+        screenReaderAnnouncements: "off",
+        confirmThreadArchive: false,
+        confirmThreadDelete: false,
+        confirmThreadUnpin: false,
+        confirmTerminalClose: false,
+      }),
+    ).toMatchObject({
+      timestampFormat: "24-hour",
+      screenReaderAnnouncements: "off",
+      confirmThreadArchive: false,
+      confirmThreadDelete: false,
+      confirmThreadUnpin: false,
+      confirmTerminalClose: false,
+    });
+    expect(DEFAULT_CLIENT_SETTINGS.timestampFormat).toBe("locale");
+    expect(DEFAULT_CLIENT_SETTINGS.screenReaderAnnouncements).toBe("status");
+  });
+
+  it("keeps host-owned preferences authoritative after merging server environment settings", () => {
+    const preferences = {
+      timestampFormat: "12-hour" as const,
+      screenReaderAnnouncements: "off" as const,
+      confirmThreadArchive: false,
+      confirmThreadDelete: false,
+      confirmThreadUnpin: false,
+      confirmTerminalClose: false,
+    };
+    workbenchHostMocks.readOntoSciencePreferences.mockReturnValue(preferences);
+    expect(
+      mergeEnvironmentSettings(DEFAULT_SERVER_SETTINGS, {
+        ...DEFAULT_CLIENT_SETTINGS,
+        confirmThreadArchive: true,
+        confirmThreadDelete: true,
+        confirmThreadUnpin: true,
+        confirmTerminalClose: true,
+      }),
+    ).toMatchObject({
+      timestampFormat: "12-hour",
+      screenReaderAnnouncements: "off",
+      confirmThreadArchive: false,
+      confirmThreadDelete: false,
+      confirmThreadUnpin: false,
+      confirmTerminalClose: false,
+    });
   });
 });
 

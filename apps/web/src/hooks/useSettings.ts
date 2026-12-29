@@ -53,6 +53,8 @@ import { useTheme } from "./useTheme";
 import { type M, useMessages, msg } from "gt-react";
 import { readEnvironmentScope, useEnvironmentScope } from "~/state/session";
 import { appAtomRegistry } from "~/rpc/atomRegistry";
+import { readWorkbenchHost } from "~/workbenchHost";
+import type { OntoScienceWorkbenchPreferences } from "~/workbenchHost";
 
 const CLIENT_SETTINGS_PERSISTENCE_ERROR_SCOPE = "[CLIENT_SETTINGS]";
 
@@ -83,6 +85,51 @@ function emitClientSettingsHydrationChange() {
 
 function getClientSettingsSnapshot(): ClientSettings {
   return clientSettingsSnapshot;
+}
+
+let projectedClientSnapshot: ClientSettings | undefined;
+let projectedBaseSnapshot: ClientSettings | undefined;
+let projectedPreferences: OntoScienceWorkbenchPreferences | undefined;
+
+export function projectOntoScienceWorkbenchPreferences(
+  settings: ClientSettings,
+  preferences: OntoScienceWorkbenchPreferences | undefined,
+): ClientSettings {
+  return preferences ? { ...settings, ...preferences } : settings;
+}
+
+function getProjectedClientSettingsSnapshot(): ClientSettings {
+  const base = clientSettingsSnapshot;
+  const preferences = readWorkbenchHost()?.readOntoSciencePreferences?.();
+  if (base === projectedBaseSnapshot && preferencesEqual(preferences, projectedPreferences)) {
+    return projectedClientSnapshot ?? base;
+  }
+  projectedBaseSnapshot = base;
+  projectedPreferences = preferences;
+  projectedClientSnapshot = projectOntoScienceWorkbenchPreferences(base, preferences);
+  return projectedClientSnapshot;
+}
+
+function preferencesEqual(
+  left: OntoScienceWorkbenchPreferences | undefined,
+  right: OntoScienceWorkbenchPreferences | undefined,
+): boolean {
+  if (left === right) return true;
+  if (!left || !right) return false;
+  return (
+    Object.keys(left).every(
+      (key) => left[key as keyof typeof left] === right[key as keyof typeof right],
+    ) && Object.keys(right).length === Object.keys(left).length
+  );
+}
+
+function subscribeProjectedClientSettings(listener: () => void): () => void {
+  const unsubscribeClient = subscribeClientSettings(listener);
+  const unsubscribeHost = readWorkbenchHost()?.subscribeOntoSciencePreferences?.(listener);
+  return () => {
+    unsubscribeClient();
+    unsubscribeHost?.();
+  };
 }
 
 function replaceClientSettingsSnapshot(settings: ClientSettings): void {
@@ -278,7 +325,7 @@ function splitPatch(patch: UnifiedSettingsPatch): {
 }
 
 export function getClientSettings(): ClientSettings {
-  return getClientSettingsSnapshot();
+  return getProjectedClientSettingsSnapshot();
 }
 
 export function isClientSettingsHydrated(): boolean {
@@ -314,8 +361,8 @@ export function useClientSettings<T = ClientSettings>(
   selector?: (settings: ClientSettings) => T,
 ): T {
   return useSyncExternalStoreWithSelector(
-    subscribeClientSettings,
-    getClientSettingsSnapshot,
+    subscribeProjectedClientSettings,
+    getProjectedClientSettingsSnapshot,
     getDefaultClientSettings,
     selector ?? (selectWholeClientSettings as (settings: ClientSettings) => T),
     Equal.equals,
@@ -331,6 +378,7 @@ export function mergeEnvironmentSettings(
     ...clientSettings,
     ...serverSettings,
     ...resolveModelPreferences(serverSettings, clientSettings),
+    ...readWorkbenchHost()?.readOntoSciencePreferences?.(),
   };
 }
 

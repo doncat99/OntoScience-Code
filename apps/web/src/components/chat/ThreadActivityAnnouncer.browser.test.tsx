@@ -61,6 +61,18 @@ const regions = (container: HTMLElement) => {
 };
 
 describe("ThreadActivityAnnouncer", () => {
+  it("clears and disables live regions when announcements are off", async () => {
+    await using screen = await render(announcer({ level: "off", status: "approval" }), {
+      router: false,
+    });
+    const liveRegions = screen.container.querySelectorAll<HTMLElement>("[aria-live]");
+    expect(liveRegions).toHaveLength(2);
+    for (const region of liveRegions) {
+      expect(region.getAttribute("aria-live")).toBe("off");
+      expect(region.textContent).toBe("");
+    }
+  });
+
   it("keeps a message beside the status that follows it, then reads the newest step", async () => {
     // The announcer reads no route.
     await using screen = await render(announcer({ status: "idle", runStatus: "completed" }), {

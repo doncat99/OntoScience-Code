@@ -410,7 +410,12 @@ export const ToolCallVisibility = Schema.Literals(["showAll", "hideSuccessful", 
 export type ToolCallVisibility = typeof ToolCallVisibility.Type;
 
 /** What the open thread reads to a screen reader: turn status, the agent's in-between messages too, or every step. */
-export const ScreenReaderAnnouncements = Schema.Literals(["status", "messages", "everything"]);
+export const ScreenReaderAnnouncements = Schema.Literals([
+  "off",
+  "status",
+  "messages",
+  "everything",
+]);
 export type ScreenReaderAnnouncements = typeof ScreenReaderAnnouncements.Type;
 
 export const ModelFavorite = Schema.Struct({

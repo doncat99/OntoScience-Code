@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { CLEAR_SPOKEN_AFTER_MS } from "../lib/announce";
+import { readWorkbenchHost } from "../workbenchHost";
 
 /**
  * A polite live region written straight to the DOM, so speaking never
@@ -23,6 +24,10 @@ export function createLiveRegion() {
 
   const announce = (text: string) => {
     if (region === null) return;
+    if (readWorkbenchHost()?.readOntoSciencePreferences?.().screenReaderAnnouncements === "off") {
+      clear();
+      return;
+    }
     cancelClear();
     // Screen readers ignore a write that leaves the text unchanged, so a repeat
     // gets a trailing non-breaking space to count as new.
