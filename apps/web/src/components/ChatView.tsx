@@ -2253,8 +2253,15 @@ export default function ChatView(props: ChatViewProps) {
   const { focusComposer: focusComposerStable, scheduleComposerFocus: scheduleComposerFocusStable } =
     useComposerFocus(composerRef);
   const canInterruptRunningThread =
-    canOperateThread && deriveCanInterruptRunningThread(activeThread !== undefined, activeRuntime);
+    canOperateThread &&
+    (deriveCanInterruptRunningThread(activeThread !== undefined, activeRuntime) ||
+      draftSendState(routeThreadKey).hostPreparation.current !== null);
   const onInterrupt = async () => {
+    const preparation = draftSendState(routeThreadKey).hostPreparation.current;
+    if (preparation) {
+      preparation.abort(new Error("Message preparation cancelled."));
+      return;
+    }
     if (
       !activeThread ||
       !readEnvironmentScope(activeThread.environmentId, AuthOrchestrationOperateScope)

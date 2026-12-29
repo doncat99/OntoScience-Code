@@ -10,21 +10,43 @@ import {
   type HostAssistantMessage,
 } from "./conversationHost.logic";
 
+function waitForHost<A>(run: () => Promise<A>, signal?: AbortSignal): Promise<A> {
+  if (!signal) return run();
+  return new Promise((resolve, reject) => {
+    const aborted = () => reject(signal.reason);
+    if (signal.aborted) return aborted();
+    signal.addEventListener("abort", aborted, { once: true });
+    void Promise.resolve()
+      .then(() => {
+        signal.throwIfAborted();
+        return run();
+      })
+      .then(resolve, reject)
+      .finally(() => signal.removeEventListener("abort", aborted));
+  });
+}
+
 /** Only an explicitly selected business capability takes ownership of a turn. */
 export async function submitConversationHostTurn(
   event: Parameters<NonNullable<ConversationHost["submitTurn"]>>[0],
 ): Promise<boolean> {
-  return (await readWorkbenchHost()?.conversation?.submitTurn?.(event)) ?? false;
+  return waitForHost(
+    async () => (await readWorkbenchHost()?.conversation?.submitTurn?.(event)) ?? false,
+    event.signal,
+  );
 }
 
 /** Read live business context directly from the native React host at submission. */
 export async function readConversationHostContext(
   threadId: string,
   prompt?: string,
-  scope?: { projectId: string; draft: boolean },
+  scope?: { projectId: string; draft: boolean; signal?: AbortSignal },
 ): Promise<string | null> {
-  const context =
-    (await readWorkbenchHost()?.conversation?.readContext(threadId, prompt, scope)) ?? null;
+  const context = await waitForHost(
+    async () =>
+      (await readWorkbenchHost()?.conversation?.readContext(threadId, prompt, scope)) ?? null,
+    scope?.signal,
+  );
   if (context !== null && (typeof context !== "string" || context.length > 131072))
     throw new Error("Business context is unavailable or exceeds its limit.");
   return context;

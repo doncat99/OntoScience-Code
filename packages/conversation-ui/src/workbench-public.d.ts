@@ -15,7 +15,14 @@ export interface ConversationHostState {
   readonly error: string | null;
 }
 export interface ConversationHost {
+  onSendTiming?(event: {
+    threadId: string;
+    messageId: string;
+    stage: "accepted" | "displayed" | "context-ready" | "failed";
+    durationMs: number;
+  }): void;
   submitTurn?(event: {
+    signal?: AbortSignal;
     threadId: string;
     text: string;
     files?: File[];
@@ -26,7 +33,11 @@ export interface ConversationHost {
       options: ReadonlyArray<{ id: string; value: string | boolean }>;
     };
   }): Promise<boolean>;
-  readContext(threadId: string, prompt?: string): Promise<string | null>;
+  readContext(
+    threadId: string,
+    prompt?: string,
+    scope?: { projectId: string; draft: boolean; signal?: AbortSignal },
+  ): Promise<string | null>;
   subscribe(threadId: string, listener: (command: ConversationHostCommand) => void): () => void;
   onState(state: ConversationHostState): void;
   readMessageFeedback?(event: {

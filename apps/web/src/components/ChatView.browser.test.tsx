@@ -46,6 +46,9 @@ import * as Effect from "effect/Effect";
 import * as Stream from "effect/Stream";
 import { expect, it, vi } from "vite-plus/test";
 import { cdp, page, userEvent } from "vite-plus/test/browser";
+import * as workbenchHost from "~/workbenchHost";
+
+vi.mock(import("~/workbenchHost"), { spy: true });
 
 // The route loads ChatView lazily, and its first transform (React Compiler over ~4k lines)
 // takes 6-11s; importing it here keeps that out of the test's timeout.
@@ -703,6 +706,57 @@ it("a message sends in browsers without Promise.withResolvers, such as Safari be
   );
   await expect.element(editor).not.toHaveTextContent("Hi?");
 });
+
+it.each(["failure", "cancel"] as const)(
+  "shows a submitted message before host context settles and preserves a new draft on %s",
+  async (outcome) => {
+    const thread = threadWithHistory(`pending-host-context-${outcome}`, 1);
+    const context = Promise.withResolvers<string | null>();
+    const timings = vi.fn();
+    using _environment = installFakeEnvironment([thread], { acceptCommands: true });
+    await using _app = await openApp(`/${ENVIRONMENT_ID}/${thread.id}`);
+    await expect.element(page.getByText(`Answer 0 for ${thread.id}.`)).toBeVisible();
+    using _host = vi.spyOn(workbenchHost, "readWorkbenchHost").mockReturnValue({
+      httpBaseUrl: window.location.origin,
+      wsBaseUrl: window.location.origin.replace("http", "ws"),
+      readBearerToken: async () => "",
+      conversation: {
+        submitTurn: async () => false,
+        readContext: () => context.promise,
+        subscribe: () => () => {},
+        onState: () => {},
+        onSendTiming: timings,
+      },
+    });
+    const editor = page.getByTestId("composer-editor");
+    await userEvent.click(editor);
+    await userEvent.keyboard("Pending business prompt{Enter}");
+    await expect.element(page.getByText("Pending business prompt")).toBeVisible();
+    await vi.waitFor(() =>
+      expect(timings).toHaveBeenCalledWith(expect.objectContaining({ stage: "displayed" })),
+    );
+    expect(
+      dispatchedCommands().filter((command) => command.type === "message.dispatch"),
+    ).toHaveLength(0);
+    if (outcome === "cancel") {
+      await userEvent.click(page.getByRole("button", { name: "Stop generation" }));
+      await expect.element(page.getByText("Message preparation cancelled.")).toBeVisible();
+      context.resolve("Late context must not dispatch");
+      expect(editor.element().textContent).toContain("Pending business prompt");
+    } else {
+      await userEvent.keyboard("Keep this new draft");
+      context.reject(new Error("Business context unavailable"));
+      await expect.element(page.getByText("Business context unavailable")).toBeVisible();
+      expect(editor.element().textContent).toContain("Keep this new draft");
+    }
+    expect(
+      dispatchedCommands().filter((command) => command.type === "message.dispatch"),
+    ).toHaveLength(0);
+    await expect
+      .element(page.getByRole("log").getByText("Pending business prompt"))
+      .not.toBeInTheDocument();
+  },
+);
 
 it("a rejected send leaves the timeline when a new draft was typed meanwhile", async () => {
   const thread = threadWithHistory("rejected-send", 1);

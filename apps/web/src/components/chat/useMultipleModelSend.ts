@@ -98,7 +98,7 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
     createdAt,
     attachmentsPromise,
     usesAttachmentUploads,
-    hostContext,
+    readHostContext,
     readFileBlockReason,
     buildOutgoingMessageContext,
     isCurrentSend,
@@ -113,7 +113,7 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
     readonly createdAt: string;
     readonly attachmentsPromise: ReturnType<typeof prepareTurnAttachments>;
     readonly usesAttachmentUploads: boolean;
-    readonly hostContext?: string | undefined;
+    readonly readHostContext: () => Promise<{ handled: boolean; context?: string | undefined }>;
     readonly readFileBlockReason: () => string | null;
     readonly buildOutgoingMessageContext: (
       attachmentIds: ReadonlyArray<string>,
@@ -159,6 +159,12 @@ export function useMultipleModelSend(input: MultipleModelSendInput) {
           clearedDraftSnapshot &&
         appAtomRegistry.get(fanoutSelectionsAtom) === submittedSelections;
       setThreadError(threadId, null);
+      const host = await readHostContext();
+      if (host.handled) {
+        startedCount = targets.length;
+        return;
+      }
+      const hostContext = host.context;
       // Every thread a group draft starts joins the draft's group.
       const group = draftSendGroup(
         draftId ? useComposerDraftStore.getState().getDraftSession(draftId)?.group : undefined,

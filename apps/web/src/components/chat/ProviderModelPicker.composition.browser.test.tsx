@@ -403,6 +403,30 @@ it("keeps the active OntoScience execution instance when a searched binding is d
   expect(onSelect).toHaveBeenCalledWith(ProviderInstanceId.make("hostOntoScience"), "OpenCC:gpt");
 });
 
+it("replaces recycled model rows when the search result set changes", async () => {
+  await using screen = await render(<HostedPicker manyModels />);
+  await page.getByRole("button", { name: "Choose hosted model" }).click();
+  await page.getByRole("button", { name: "OntoScience", exact: true }).click();
+
+  const search = page.getByPlaceholder("Search models...");
+  await search.fill("Scrollable model 3");
+  await expect.element(page.getByRole("option", { name: /Scrollable model 3/ })).toBeVisible();
+
+  const firstResults = Array.from(screen.container.ownerDocument.querySelectorAll('[role="option"]'))
+    .map((option) => option.textContent ?? "")
+    .filter((text) => text.includes("Scrollable model"));
+  expect(firstResults.length).toBeGreaterThan(1);
+  expect(firstResults.every((text) => text.includes("3"))).toBe(true);
+
+  await search.fill("Scrollable model 39");
+  const secondResults = Array.from(
+    screen.container.ownerDocument.querySelectorAll('[role="option"]'),
+  )
+    .map((option) => option.textContent ?? "")
+    .filter((text) => text.includes("Scrollable model"));
+  expect(secondResults).toEqual([expect.stringContaining("Scrollable model 39")]);
+});
+
 it("keeps models without Codex qualification out of the Codex provider list", async () => {
   if (!readWorkbenchHost()) {
     configureWorkbenchHost({

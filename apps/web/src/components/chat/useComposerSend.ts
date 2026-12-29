@@ -1,4 +1,5 @@
 import { readConversationHostContext, submitConversationHostTurn } from "./conversationHost";
+import { trackSendDisplay } from "./sendTiming";
 import * as Equal from "effect/Equal";
 import { type M, useMessages, msg } from "gt-react";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
@@ -452,7 +453,7 @@ export function useComposerSend(input: ComposerSendInput) {
     resetLocalDispatch,
     setThreadError,
   });
-  const { sendInFlight: sendInFlightRef } = draftSendState(routeThreadKey);
+  const { sendInFlight: sendInFlightRef, hostPreparation } = draftSendState(routeThreadKey);
   const composerSendGenerationRef = useRef(0);
   const environmentUnavailableSendToastSlotRef = useRef(0);
   // A send awaits uploads before it declines, so it reads the approvals pending by then.
@@ -488,6 +489,7 @@ export function useComposerSend(input: ComposerSendInput) {
       readonly prompt: string;
       readonly sendContext: ReturnType<NonNullable<ComposerHandleRef["current"]>["getSendContext"]>;
     },
+    sendStartedAt = performance.now(),
   ) => {
     e?.preventDefault();
     // What the user pressed send on; uploads below can take a while, and a redirect must not
@@ -1235,13 +1237,12 @@ export function useComposerSend(input: ComposerSendInput) {
     );
     const messageIdForSend = newMessageId();
     const messageCreatedAt = new Date().toISOString();
-    let hostContext: string | null;
-    try {
-      const draftBeforeHost = useComposerDraftStore
-        .getState()
-        .getComposerDraft(composerDraftTarget);
-      sendInFlightRef.current = true;
-      const handledByHost = await submitConversationHostTurn({
+    let hostContext: string | null = null;
+    const prepareHostTurn = async () => {
+      const controller = new AbortController();
+      hostPreparation.current = controller;
+      return submitConversationHostTurn({
+        signal: controller.signal,
         threadId: threadIdForSend,
         text: messageTextForSend,
         files: [
@@ -1253,34 +1254,20 @@ export function useComposerSend(input: ComposerSendInput) {
           ...ctxSelectedModelSelection,
           options: ctxSelectedModelSelection.options ?? [],
         },
-      });
-      sendInFlightRef.current = false;
-      if (handledByHost) {
-        if (
-          isCurrentRouteThread() &&
-          !composerDraftContentChanged(
-            draftBeforeHost,
-            useComposerDraftStore.getState().getComposerDraft(composerDraftTarget),
-          )
-        ) {
-          clearComposerDraftContent(composerDraftTarget);
-          promptRef.current = "";
-          composerRef.current?.resetCursorState();
-        }
-        return;
-      }
-      hostContext = await readConversationHostContext(threadIdForSend, messageTextForSend, {
-        projectId: activeProject.id,
-        draft: isLocalDraftThread,
-      });
-    } catch (error) {
-      sendInFlightRef.current = false;
-      setThreadError(
-        threadIdForSend,
-        error instanceof Error ? error.message : m(msg("Business context is unavailable.")),
-      );
-      return;
-    }
+      })
+        .then(async (handledByHost) => {
+          if (handledByHost) return true;
+          hostContext = await readConversationHostContext(threadIdForSend, messageTextForSend, {
+            projectId: activeProject.id,
+            draft: isLocalDraftThread,
+            signal: controller.signal,
+          });
+          return false;
+        })
+        .finally(() => {
+          if (hostPreparation.current === controller) hostPreparation.current = null;
+        });
+    };
     const outgoingMessageText = formatOutgoingPrompt({
       provider: ctxSelectedProvider,
       model: ctxSelectedModel,
@@ -1596,7 +1583,10 @@ export function useComposerSend(input: ComposerSendInput) {
         createdAt: messageCreatedAt,
         attachmentsPromise: turnAttachmentsPromise,
         usesAttachmentUploads: turnUsesAttachmentUploads,
-        hostContext: hostContext ?? undefined,
+        readHostContext: async () => {
+          if (await prepareHostTurn()) return { handled: true };
+          return { handled: false, context: hostContext ?? undefined };
+        },
         readFileBlockReason: () => readLiveAttachmentCapabilities().fileBlockReason,
         buildOutgoingMessageContext,
         isCurrentSend: () => composerSendGenerationRef.current === sendGeneration,
@@ -1635,6 +1625,7 @@ export function useComposerSend(input: ComposerSendInput) {
       optimisticBlobPreviews.release(optimisticMessage);
     }
     setOptimisticUserMessages((existing) => [...existing, optimisticMessage]);
+    const sendTiming = trackSendDisplay(threadIdForSend, messageIdForSend, sendStartedAt);
     setThreadError(threadIdForSend, null);
     if (expiredTerminalContextCount > 0) {
       const toastCopy = buildExpiredTerminalContextToastCopy(
@@ -1670,9 +1661,13 @@ export function useComposerSend(input: ComposerSendInput) {
       ctxSelectedModelSelection.options,
     );
 
-    let failure: AtomCommandResult<unknown, unknown> | null = null;
+    const hostResult = await settlePromise(prepareHostTurn);
+    let failure: AtomCommandResult<unknown, unknown> | null =
+      hostResult._tag === "Failure" ? hostResult : null;
+    const handledByHost = hostResult._tag === "Success" && hostResult.value;
+    sendTiming.stage(hostResult._tag === "Failure" ? "failed" : "context-ready");
 
-    if (failure === null && isServerThread) {
+    if (failure === null && !handledByHost && isServerThread) {
       const settingsResult = await persistThreadSettingsForNextTurn({
         threadId: threadIdForSend,
         createdAt: messageCreatedAt,
@@ -1705,7 +1700,7 @@ export function useComposerSend(input: ComposerSendInput) {
         ? (planAdvanceToNextThread(scopeThreadRef(environmentId, threadIdForSend)) ??
           handleNewThreadInActiveProject)
         : null;
-    if (failure === null && compactBeforeSend) {
+    if (failure === null && !handledByHost && compactBeforeSend) {
       const compactResult = await startThreadTurn({
         environmentId,
         input: {
@@ -1729,8 +1724,8 @@ export function useComposerSend(input: ComposerSendInput) {
     }
 
     let backgroundDraftOpened = false;
-    let turnStartSucceeded = false;
-    if (failure === null && turnAttachmentsResult._tag === "Success") {
+    let turnStartSucceeded = handledByHost;
+    if (failure === null && !handledByHost && turnAttachmentsResult._tag === "Success") {
       const sendGroup = draftSendGroup(draftThread?.group, environmentId);
       const bootstrap =
         isLocalDraftThread || prepareWorktree
@@ -2072,6 +2067,7 @@ export function useComposerSend(input: ComposerSendInput) {
       }
     }
     markMessageSent();
+    sendTiming.finish(failure !== null);
     sendInFlightRef.current = false;
     setSetupQueueSendThreadKey((current) => (current === activeThreadKey ? null : current));
     if (!turnStartSucceeded) {
@@ -2149,6 +2145,7 @@ export function useComposerSend(input: ComposerSendInput) {
   };
   const sendWithEnvironmentRefreshLatest = useStableCallback(sendWithEnvironmentRefresh);
   const onSendWithRouting = async (...args: Parameters<typeof onSend>) => {
+    args[5] ??= performance.now();
     args[0]?.preventDefault();
     toastManager.close(notSentToastId);
     const workspaceDefault =

@@ -1,4 +1,5 @@
 import type { ProviderMentionSkill } from "@t3tools/client-runtime/providerSkills";
+import { observeSendRow } from "./sendTiming";
 import { readAloudController } from "../../speech/readAloud";
 import { setReadAloudRevealer } from "../../speech/readAloudHighlight";
 import { readAloudSourceAt } from "../../speech/readAloudHighlight";
@@ -2229,6 +2230,11 @@ const TimelineRowContent = memo(function TimelineRowContent({ row }: { row: Time
         row.kind === "message" || row.kind === "assistant-meta" ? row.message.id : undefined
       }
       data-message-role={row.kind === "message" ? row.message.role : undefined}
+      ref={(element) => {
+        if (row.kind === "message" && row.message.role === "user") {
+          observeSendRow(row.message.id, element);
+        }
+      }}
     >
       {isWorkLogRow ? (
         <WorkLogBlock
