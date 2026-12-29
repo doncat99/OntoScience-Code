@@ -76,6 +76,8 @@
         "src/claude-history-worker.ts!",
         // The server reads these scripts as text and embeds them in the CLI bundle.
         "src/**/*.raw.{js,mjs,cjs}!",
+        // Database migrations are loaded by path from the ordered migration registry.
+        "src/persistence/Migrations/*.ts!",
         "scripts/cli.ts",
         "scripts/fetch-expo-schema.ts",
         "scripts/update-test-shard-weights.ts",

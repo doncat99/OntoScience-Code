@@ -112,7 +112,7 @@ export function handoffByteCap(tokenCap: number): number {
 }
 
 /** The tokens a handoff shares with the native session. None are left once that session fills it. */
-export function handoffWindow(input: {
+function handoffWindow(input: {
   readonly providerThread: Pick<OrchestrationV2ProviderThread, "contextUsage">;
   readonly modelContextWindow?: number | undefined;
 }): number {
