@@ -25,6 +25,7 @@ export type ThreadActionMenuId =
   | GroupMenuId
   | "rename"
   | "regenerate-title"
+  | "summarize"
   | "mark-unread"
   | "organize"
   | "hand-off"
@@ -113,6 +114,8 @@ export interface ThreadActionMenuState {
   readonly isPoppedOut?: boolean;
   /** False where no inline title editor is rendered, such as sidebar search results. */
   readonly canRename?: boolean;
+  /** The open thread can request native context summarization. */
+  readonly canSummarize?: boolean;
   readonly grouped?: boolean;
   /** The groups this thread can join. */
   readonly groups?: ReadonlyArray<ThreadGroup>;
@@ -621,6 +624,15 @@ export function buildThreadActionMenuItems(
               : resolve(msg("Regenerate title")),
             icon: "refresh-cw",
             disabled: state.isRegeneratingTitle,
+          },
+        ]
+      : []),
+    ...(state.canSummarize
+      ? [
+          {
+            id: "summarize" as const,
+            label: resolve(msg("Summarize and compact conversation")),
+            icon: "list-tree",
           },
         ]
       : []),

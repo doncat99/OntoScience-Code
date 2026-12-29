@@ -83,12 +83,21 @@ export function useThreadActionMenu(input: {
   /** Omitted where no inline title editor is rendered; the rename item is then disabled. */
   readonly onStartRename?: (() => void) | undefined;
   readonly onFind?: ((threadRef: ScopedThreadRef) => void) | undefined;
+  readonly onSummarize?: ((threadRef: ScopedThreadRef) => void) | undefined;
   readonly canShareWithGuest: boolean;
   /** Only where the menu belongs to the open thread, which is what the shortcuts act on. */
   readonly shortcutLabel?: ThreadActionMenuState["shortcutLabel"];
 }) {
   const m = useMessages();
-  const { threadRef, projectCwd, onStartRename, onFind, canShareWithGuest, shortcutLabel } = input;
+  const {
+    threadRef,
+    projectCwd,
+    onStartRename,
+    onFind,
+    onSummarize,
+    canShareWithGuest,
+    shortcutLabel,
+  } = input;
   const router = useRouter();
   const primaryEnvironmentId = usePrimaryEnvironmentId();
   const projectGroupingSettings = useClientSettings(selectProjectGroupingSettings);
@@ -157,6 +166,7 @@ export function useThreadActionMenu(input: {
         canPopout: threadPopoutsSupported && (threadPopoutWindowsEnabled || wasPoppedOut),
         isPoppedOut: wasPoppedOut,
         canRename: onStartRename !== undefined,
+        canSummarize: onSummarize !== undefined,
         ...(groups ? { grouped: !!thread.group, groups } : {}),
         branch: thread.branch ?? null,
         isPinned: thread.pinnedAt != null,
@@ -329,6 +339,9 @@ export function useThreadActionMenu(input: {
           if (toast) toastManager.add(toast);
           return;
         }
+        case "summarize":
+          onSummarize?.(threadRef);
+          return;
         case "mark-unread":
           markThreadUnread(threadRef);
           return;

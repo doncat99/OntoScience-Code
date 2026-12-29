@@ -174,12 +174,18 @@ const target = {
   threadId: ThreadId.make("thread"),
 };
 const position = { x: 10, y: 20 };
-const createMenu = (options: { readonly onFind?: (threadRef: typeof target) => void } = {}) =>
+const createMenu = (
+  options: {
+    readonly onFind?: (threadRef: typeof target) => void;
+    readonly onSummarize?: (threadRef: typeof target) => void;
+  } = {},
+) =>
   useThreadActionMenu({
     threadRef: target,
     projectCwd: "/project",
     onStartRename: () => recordEffect("rename"),
     onFind: options.onFind,
+    onSummarize: options.onSummarize,
     canShareWithGuest: false,
   });
 
@@ -192,11 +198,11 @@ beforeEach(() => {
 });
 
 describe("thread menu permissions", () => {
-  it.each(["delete"] as const)("%s rechecks after the menu closes", async (action) => {
+  it.each(["delete", "summarize"] as const)("%s rechecks after the menu closes", async (action) => {
     state.granted.add("secondary");
     const choice = deferred<ThreadActionMenuId | null>();
     state.show.mockReturnValue(choice.promise);
-    createMenu().openMenu(position);
+    createMenu({ onSummarize: () => recordEffect("summarize") }).openMenu(position);
     state.granted.delete("secondary");
     choice.resolve(action);
     await state.completed.promise;

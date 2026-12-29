@@ -38,6 +38,7 @@ describe("buildThreadActionMenuItems", () => {
       const items = buildThreadActionMenuItems({
         ...baseState,
         canOperate: false,
+        canSummarize: true,
         isPinned: reversed,
         isSettled: reversed,
         isSnoozed: reversed,
@@ -49,6 +50,7 @@ describe("buildThreadActionMenuItems", () => {
             "unsnooze",
             "rename",
             "regenerate-title",
+            "summarize",
             "auto-settle",
             "archive",
             "delete",
@@ -59,6 +61,7 @@ describe("buildThreadActionMenuItems", () => {
             "snooze",
             "rename",
             "regenerate-title",
+            "summarize",
             "auto-settle",
             "archive",
             "delete",

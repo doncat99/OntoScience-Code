@@ -3828,6 +3828,14 @@ export default function ChatView(props: ChatViewProps) {
   const sendPreviewAnnotationStable = useStableCallback(sendPreviewAnnotation);
   const onComposerResumeStable = useStableCallback(onResume);
   const onComposerCompactContextStable = useStableCallback(onCompactContext);
+  const onSummarizeConversationStable = useStableCallback((threadRef: ScopedThreadRef) => {
+    if (
+      threadRef.environmentId !== activeThread?.environmentId ||
+      threadRef.threadId !== activeThread.id
+    )
+      return;
+    onCompactContext();
+  });
   // Rebuilt on every item update but only read from key handlers, so the composer can skip those.
   const readPromptHistoryStable = useStableCallback(readPromptHistory);
   // Read from the projection the footer renders, so the scroll below sees the new message.
@@ -4326,6 +4334,7 @@ export default function ChatView(props: ChatViewProps) {
                 ? { onOpenProjectSettings: handleOpenDraftProjectSettingsStable }
                 : {})}
               {...(threadFindEnabled ? { onFindInThread: openThreadFindStable } : {})}
+              onSummarize={compactDisabled ? undefined : onSummarizeConversationStable}
             />
           </header>
         )}

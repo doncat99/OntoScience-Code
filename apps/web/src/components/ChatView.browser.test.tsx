@@ -1733,6 +1733,27 @@ function coldClaudeThread(threadId = "thread-claude") {
   return { ...thread, providerThreads: [providerThread] };
 }
 
+it("summarizes only the open conversation from its title menu", async () => {
+  const thread = coldClaudeThread();
+  const other = threadWithHistory("other-summary-thread", 1);
+  using _environment = installFakeEnvironment([thread, other], {
+    acceptCommands: true,
+    providers: [{ ...CLAUDE_PROVIDER, instanceId: CLAUDE }, CODEX_PROVIDER],
+  });
+  await using _app = await openApp(`/${ENVIRONMENT_ID}/${thread.id}`);
+  await expect.element(page.getByText(`Answer 2 for ${thread.id}.`)).toBeVisible();
+  await page.getByRole("button", { name: `Thread actions for ${thread.title}` }).click();
+  await page.getByRole("menuitem", { name: "Summarize and compact conversation" }).click();
+  await vi.waitFor(() =>
+    expect(dispatchedCommands()).toContainEqual(
+      expect.objectContaining({ type: "message.dispatch", threadId: thread.id, text: "/compact" }),
+    ),
+  );
+  expect(
+    dispatchedCommands().filter((command) => command.type === "message.dispatch"),
+  ).toHaveLength(1);
+});
+
 it("sends a Codex follow-up on a cold Claude thread without compacting first", async () => {
   const thread = coldClaudeThread();
   using _environment = installFakeEnvironment([thread], {
