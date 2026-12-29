@@ -18,6 +18,7 @@ import { loadRepoEnv } from "../../scripts/lib/public-config";
 import { resolveTaggedSourceVersion } from "../../scripts/lib/tagged-source-version";
 import { testWorkerLimit } from "../../packages/shared/src/testing/workerLimit";
 import { thirdPartyLicensesPlugin } from "../../scripts/lib/third-party-licenses";
+import { wholeCjkFontsOnlyPlugin } from "../../scripts/lib/office-preview-assets";
 import { desktopFrontendPlugin } from "./vite/desktopFrontend";
 import { tailwindPlugins } from "./vite/tailwind";
 import { warmBundledDevPlugin } from "./vite/warmBundledDev";
@@ -345,22 +346,6 @@ function dropUnreferencedAssetsPlugin(): Plugin {
           removed = true;
         }
       }
-    },
-  };
-}
-
-// @betteroffice/fonts-cjk lists each CJK face twice: whole (`<Face>.otf.zst`) and as progressive
-// slices (`<Face>/...`), 27 MB each. Our Office previews hand the engines whole faces through
-// `loadBundledFontBytes` and never a sliced provider, so only the whole files are ever fetched.
-const CJK_SLICE_ENTRY = /^[ \t]*"[^"\n/]+\/[^"\n]*": \(\) => new URL\([^\n]*\),?[ \t]*$/gm;
-function wholeCjkFontsOnlyPlugin(): Plugin {
-  return {
-    name: "t3code:whole-cjk-fonts-only",
-    transform(code, id) {
-      if (!/[/\\]@betteroffice[/\\]fonts-cjk[/\\]dist[/\\]index\.js$/.test(id)) return;
-      const stripped = code.replace(CJK_SLICE_ENTRY, "");
-      if (stripped === code) this.warn("found no CJK font slice entries to drop");
-      return { code: stripped, map: null };
     },
   };
 }

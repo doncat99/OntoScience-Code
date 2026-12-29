@@ -99,9 +99,14 @@ NodeTest.test("artifact keeps React external and worker URLs statically resolvab
     NodeAssert.doesNotMatch(code, /require\(["']react(?:-dom)?(?:\/[^"']+)?["']\)/);
     NodeAssert.doesNotMatch(code, /Symbol\.for\(["']react\.transitional\.element["']\)/);
     NodeAssert.doesNotMatch(code, /new URL\(\s*\/\* @vite-ignore \*\/\s*new URL/);
-    NodeAssert.doesNotMatch(code, /new Worker\(new URL\([^\n]+import\.meta\.url\),/);
+    NodeAssert.ok(
+      !/new Worker\(new URL\("[^"\n]*(?:document|spreadsheet|presentation)\.worker[^"\n]*", import\.meta\.url\)\.href,/.test(
+        code,
+      ),
+      `${name}: Office worker resources must be traced by the consumer`,
+    );
     for (const match of code.matchAll(
-      /new Worker\(new URL\("(\.\/assets\/[^"\n]+)", import\.meta\.url\)\.href/g,
+      /new Worker\(new URL\("(\.\/assets\/[^"\n]+)", import\.meta\.url\),/g,
     )) {
       workers++;
       NodeAssert.ok(match[1]);
@@ -111,18 +116,26 @@ NodeTest.test("artifact keeps React external and worker URLs statically resolvab
   NodeAssert.ok(workers >= 2, "native worker assets must be emitted and referenced");
 });
 
-NodeTest.test("both entries leave bundled workers as static assets", async () => {
-  const { readdir, readFile } = await import("node:fs/promises");
-  for (const output of ["dist", "dist-workbench"]) {
-    const root = new URL(`../${output}/`, import.meta.url);
-    for (const name of (await readdir(root)).filter((entry) => entry.endsWith(".js"))) {
-      const code = await readFile(new URL(name, root), "utf8");
-      NodeAssert.doesNotMatch(code, /new Worker\(new URL\([^\n]+import\.meta\.url\),/);
+NodeTest.test(
+  "both entries preserve native worker constructors for downstream asset tracing",
+  async () => {
+    const { readdir, readFile } = await import("node:fs/promises");
+    for (const output of ["dist", "dist-workbench"]) {
+      const root = new URL(`../${output}/`, import.meta.url);
+      for (const name of (await readdir(root)).filter((entry) => entry.endsWith(".js"))) {
+        const code = await readFile(new URL(name, root), "utf8");
+        NodeAssert.ok(
+          !/new Worker\(new URL\("[^"\n]*(?:document|spreadsheet|presentation)\.worker[^"\n]*", import\.meta\.url\)\.href,/.test(
+            code,
+          ),
+          `${output}/${name}: Office worker resources must be traced by the consumer`,
+        );
+      }
     }
-  }
-});
+  },
+);
 
-NodeTest.test("native workers are self-contained for downstream static asset copying", async () => {
+NodeTest.test("native worker JavaScript is bundled without sibling module imports", async () => {
   const { readdir, readFile } = await import("node:fs/promises");
   for (const output of ["dist"]) {
     const root = new URL(`../${output}/assets/`, import.meta.url);
@@ -138,6 +151,50 @@ NodeTest.test("native workers are self-contained for downstream static asset cop
     }
   }
 });
+
+NodeTest.test(
+  "Office worker assets are external and shared instead of embedded per worker",
+  async () => {
+    const { readdir, readFile, access } = await import("node:fs/promises");
+    const root = new URL("../dist/assets/", import.meta.url);
+    const files = await readdir(root);
+    for (const kind of ["document", "spreadsheet", "presentation"]) {
+      const name = files.find((file) => file.startsWith(`${kind}.worker-`) && file.endsWith(".js"));
+      NodeAssert.ok(name, `${kind} worker must be present`);
+      const code = await readFile(new URL(name, root), "utf8");
+      NodeAssert.ok(
+        !/data:[^,]+;base64,[A-Za-z0-9+/=]{8192}/.test(code),
+        `${kind} embeds binary resources`,
+      );
+      NodeAssert.ok(
+        Buffer.byteLength(code) < 2_000_000,
+        `${kind} worker must not inline engines/fonts`,
+      );
+      NodeAssert.doesNotMatch(code, /NotoSans[A-Za-z]+-Regular\/c\d+/);
+      NodeAssert.ok(!/new URL\(\s*new URL\(/.test(code), `${kind} must expose static asset URLs`);
+      const assets = [
+        ...code.matchAll(/new URL\(\s*(['"`])(\.\/?[^'"`\n$]+)\1,\s*import\.meta\.url\)/g),
+      ];
+      NodeAssert.ok(
+        assets.some((match) => match[2]?.endsWith(".wasm")),
+        `${kind} requires its engine`,
+      );
+      NodeAssert.ok(
+        assets.some((match) => match[2]?.endsWith(".zst")),
+        `${kind} requires offline fonts`,
+      );
+      for (const match of assets) await access(new URL(match[2]!, new URL(name, root)));
+    }
+    NodeAssert.ok(
+      files.some((name) => /\.wasm$/.test(name)),
+      "engines must be emitted separately",
+    );
+    NodeAssert.ok(
+      files.some((name) => /\.otf-.*\.zst$/.test(name)),
+      "whole CJK fonts must remain offline",
+    );
+  },
+);
 
 NodeTest.test("workbench shared modules and workers resolve within the artifact", async () => {
   const { readdir, readFile, access } = await import("node:fs/promises");

@@ -6,6 +6,10 @@ import { parse, walk, generate } from "css-tree";
 import * as NodeFS from "node:fs";
 import * as NodePath from "node:path";
 import * as NodeURL from "node:url";
+import {
+  wholeCjkFontsOnlyPlugin,
+  externalWorkerAssetsPlugin,
+} from "../../scripts/lib/office-preview-assets";
 const path = (value: string) => NodeURL.fileURLToPath(new URL(value, import.meta.url));
 const i18nEntries = {
   "i18n/gt": path("../../apps/web/node_modules/gt-react/dist/index.client.mjs"),
@@ -78,11 +82,6 @@ export default defineConfig({
             /new URL\(\s*\/\* @vite-ignore \*\/\s*new URL\("(assets\/[^"\n]+)", import\.meta\.url\)\.href,\s*"" \+ import\.meta\.url\s*\)/g,
             (_match, asset) => `new URL("./${asset}", import.meta.url)`,
           );
-          // Workers are already bundled; consumers must copy them, not compile them again.
-          output.code = output.code.replace(
-            /new Worker\(new URL\(("[^"\n]+"), import\.meta\.url\),/g,
-            "new Worker(new URL($1, import.meta.url).href,",
-          );
         }
         this.emitFile({
           type: "asset",
@@ -102,7 +101,7 @@ export default defineConfig({
         if (!process.env.T3_WORKBENCH_BUILD) return;
         const shared = new Set<string>();
         for (const [name, output] of Object.entries(bundle)) {
-          if (!name.startsWith("assets/") || !name.endsWith(".js")) continue;
+          if (!name.startsWith("assets/")) continue;
           const source = output.type === "chunk" ? output.code : output.source;
           const existing = path(`./dist/${name}`);
           if (!NodeFS.existsSync(existing)) continue;
@@ -220,6 +219,8 @@ export default defineConfig({
     format: "es",
     plugins: () => {
       return [
+        wholeCjkFontsOnlyPlugin(),
+        externalWorkerAssetsPlugin(),
         {
           name: "conversation-self-contained-workers",
           outputOptions(options) {
