@@ -264,6 +264,47 @@ it.effect("re-probes an npm bin symlink after a restart only when its payload ch
   }).pipe(Effect.scoped, Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
 );
 
+it.effect("rejects a cached npm Codex when its platform executable is missing", () =>
+  Effect.gen(function* () {
+    const fs = yield* FileSystem.FileSystem;
+    const baseDir = yield* fs.makeTempDirectoryScoped({ prefix: "t3-codex-npm-payload-" });
+    const packageDirectory = `${baseDir}/npm/lib/node_modules/@openai/codex`;
+    const payload = `${packageDirectory}/bin/codex.js`;
+    const native = `${packageDirectory}/node_modules/@openai/codex-darwin-arm64/vendor/aarch64-apple-darwin/bin/codex`;
+    yield* fs.makeDirectory(`${packageDirectory}/bin`, { recursive: true });
+    yield* fs.makeDirectory(
+      `${packageDirectory}/node_modules/@openai/codex-darwin-arm64/vendor/aarch64-apple-darwin/bin`,
+      { recursive: true },
+    );
+    yield* fs.makeDirectory(`${baseDir}/local`);
+    yield* fs.writeFileString(
+      `${packageDirectory}/package.json`,
+      JSON.stringify({ name: "@openai/codex", version: "0.180.0" }),
+    );
+    yield* fs.writeFileString(native, "native codex payload", { mode: 0o755 });
+    yield* fs.writeFileString(
+      payload,
+      `#!/bin/sh\ncase "$1" in --version) printf 'codex-cli 0.180.0\\n';; app-server) [ -f '${native}' ];; esac\n`,
+      { mode: 0o755 },
+    );
+    yield* fs.symlink(payload, `${baseDir}/local/codex`);
+
+    const healthy = yield* makeHarness({ baseDir, local: { version: "0.180.0" } });
+    expect((yield* healthy.installation.resolve()).source).toBe("local");
+
+    yield* fs.remove(native);
+    const broken = yield* makeHarness({ baseDir, local: { version: "0.180.0" } });
+    const unavailable = yield* broken.installation.resolve().pipe(Effect.option);
+    expect(Option.isNone(unavailable)).toBe(true);
+
+    yield* broken.installation.start;
+    expect((yield* terminalState(broken.installation)).phase).toBe("succeeded");
+    const resolved = yield* broken.installation.resolve();
+    expect(resolved.source).toBe("managed");
+    expect(broken.downloads()).toBe(1);
+  }).pipe(Effect.scoped, Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))),
+);
+
 it.effect("rechecks compatibility after the local executable is replaced", () =>
   Effect.gen(function* () {
     const h = yield* makeHarness({ local: { version: "0.156.1" } });

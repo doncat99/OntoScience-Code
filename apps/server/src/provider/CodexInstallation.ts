@@ -463,7 +463,7 @@ export const makeCodexInstallation = Effect.fn("makeCodexInstallation")(function
     Effect.orElseSucceed(() => null),
   );
   // npm's shim (Windows) or bin symlink (POSIX) stays the same across upgrades; its package does not.
-  const npmCodexVersion = Effect.fn("CodexInstallation.npmCodexVersion")(function* (
+  const npmCodexPackage = Effect.fn("CodexInstallation.npmCodexPackage")(function* (
     executablePath: string,
     realExecutablePath: string,
   ) {
@@ -474,10 +474,47 @@ export const makeCodexInstallation = Effect.fn("makeCodexInstallation")(function
       const pkg = yield* fs
         .readFileString(manifest)
         .pipe(Effect.flatMap(decodeNpmCodexPackage), Effect.option);
-      if (Option.isSome(pkg)) return pkg.value.version;
+      if (Option.isSome(pkg)) {
+        return { root: path.dirname(manifest), version: pkg.value.version };
+      }
     }
     return null;
   });
+  const npmCodexPayloadFingerprint = Effect.fn("CodexInstallation.npmCodexPayloadFingerprint")(
+    function* (packageRoot: string) {
+      const release = resolveCodexReleaseAsset(platform, arch);
+      if (release === null) return "unsupported-platform";
+      // Codex's npm launcher prefers the optional platform package, then falls back to its own vendor directory.
+      const nativePaths = [
+        path.join(
+          packageRoot,
+          "node_modules",
+          "@openai",
+          `codex-${platform}-${arch}`,
+          "vendor",
+          release.target,
+          "bin",
+          executableName,
+        ),
+        path.join(packageRoot, "vendor", release.target, "bin", executableName),
+      ];
+      const fingerprints = yield* Effect.forEach(nativePaths, (nativePath) =>
+        fs.stat(nativePath).pipe(
+          Effect.map((info) =>
+            info.type === "File" && Number(info.size) > 0
+              ? localBinaryFingerprint({
+                  realExecutablePath: nativePath,
+                  info,
+                  extra: String(info.mode),
+                })
+              : `${nativePath}:invalid`,
+          ),
+          Effect.orElseSucceed(() => `${nativePath}:missing`),
+        ),
+      );
+      return fingerprints.join("|");
+    },
+  );
   // A failed or timed-out check can be temporary, so it is retried instead of cached until restart.
   const localProbeCache = makeLocalBinaryProbeCache({
     probePath: localProbePath,
@@ -505,11 +542,18 @@ export const makeCodexInstallation = Effect.fn("makeCodexInstallation")(function
       const kind = yield* localKind(realExecutablePath);
       if (kind === null) return null;
       // A launcher's own file cannot show a Codex switch, so only a native binary or npm's package persists.
-      const npmVersion =
-        kind === "launcher" ? yield* npmCodexVersion(executablePath, realExecutablePath) : null;
-      const persists = kind === "native" || npmVersion !== null;
+      const npmPackage =
+        kind === "launcher" ? yield* npmCodexPackage(executablePath, realExecutablePath) : null;
+      const npmPayloadFingerprint = npmPackage
+        ? yield* npmCodexPayloadFingerprint(npmPackage.root)
+        : null;
+      const persists = kind === "native" || npmPackage !== null;
       const info = yield* fs.stat(executablePath);
-      const fingerprint = localBinaryFingerprint({ realExecutablePath, info, extra: npmVersion });
+      const fingerprint = localBinaryFingerprint({
+        realExecutablePath,
+        info,
+        extra: npmPackage ? `${npmPackage.version}:${npmPayloadFingerprint}` : null,
+      });
       const version = yield* localProbeCache.probe({
         executablePath,
         fingerprint,
