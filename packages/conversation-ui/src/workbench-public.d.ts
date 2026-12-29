@@ -24,6 +24,7 @@ export interface ConversationHost {
   submitTurn?(event: {
     signal?: AbortSignal;
     threadId: string;
+    requestId?: string;
     text: string;
     files?: File[];
     attachmentCount: number;

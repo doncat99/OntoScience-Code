@@ -13216,5 +13216,16 @@
   "8bf93725ee718f2a": "Aucune option de modèle réglable",
   "3f44af47da3c8076": "Sélectionnez un modèle pour voir ses détails et options.",
   "7ea8bc28fabcde56": "Ce fournisseur ne permet pas de régler le raisonnement de ce modèle.",
-  "8d944834a752d700": "Les options de raisonnement de ce fournisseur ne sont pas encore vérifiées."
+  "8d944834a752d700": "Les options de raisonnement de ce fournisseur ne sont pas encore vérifiées.",
+  "8d1c3829ace1a7e2": "Prend en charge les fichiers",
+  "94cab6585b50159e": "Prend en charge les appels de fonction",
+  "5e4fe63bbbcc53d8": "Génère des images",
+  "f078e8d87e72f501": "Prend en charge le raisonnement",
+  "23cb7f07305658f9": "Prend en charge l’API Responses",
+  "61c286063f3946b5": "Prend en charge la recherche",
+  "9aed078848cd1fa3": "Prend en charge les sorties structurées",
+  "69139dbd2784f5e8": "Prend en charge l’utilisation d’outils",
+  "ac047f5a4bf69ce8": "Prend en charge l’entrée vidéo",
+  "257e661771815362": "Prend en charge l’entrée d’images",
+  "eb6c5451645c411c": "Autre capacité du modèle"
 }

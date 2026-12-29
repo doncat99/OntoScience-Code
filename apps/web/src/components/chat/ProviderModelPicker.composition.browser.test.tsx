@@ -74,6 +74,7 @@ function HostedPicker({
   manyModels = false,
   emptyOntoScience = false,
   missingSelection = false,
+  abilities = ["vision", "toolUse"],
   selectedChannel,
   onSelect,
 }: {
@@ -84,6 +85,7 @@ function HostedPicker({
   manyModels?: boolean;
   emptyOntoScience?: boolean;
   missingSelection?: boolean;
+  abilities?: string[];
   selectedChannel?: string;
   onSelect?: (instanceId: ProviderInstanceId, model: string) => void;
 }) {
@@ -162,7 +164,7 @@ function HostedPicker({
                 details: {
                   contextWindowTokens: 1_050_000,
                   description: "Factual model description",
-                  abilities: ["vision", "toolUse"],
+                  abilities,
                   reasoningLevels: ["none", "max"],
                   verbosityLevels: ["low", "high"],
                   ...(withPricing
@@ -494,6 +496,44 @@ it("uses the selected Model Bank provider logo in model details", async () => {
   const details = screen.container.ownerDocument.querySelector<HTMLElement>("[data-model-details]");
   expect(details?.textContent).toContain("OpenRouter");
   expect(details?.querySelector("img")?.getAttribute("src")).toBe(channelLogoUrl("OpenRouter"));
+});
+
+it("uses distinct icons for model abilities", async () => {
+  const abilities = [
+    "files",
+    "functionCall",
+    "imageOutput",
+    "reasoning",
+    "responses",
+    "search",
+    "structuredOutput",
+    "toolUse",
+    "video",
+    "vision",
+    "unrecognized",
+  ];
+  await using screen = await render(<HostedPicker showDetails abilities={abilities} />);
+  await page.getByRole("button", { name: "Choose hosted model" }).click();
+
+  const icons = Array.from(
+    screen.container.ownerDocument.querySelectorAll<HTMLElement>("[data-model-ability-icon]"),
+  );
+  expect(icons.map((icon) => icon.dataset.modelAbility)).toEqual(abilities);
+  expect(icons.map((icon) => icon.dataset.modelAbilityIcon)).toEqual([
+    "paperclip",
+    "function-square",
+    "image",
+    "brain",
+    "message-square-code",
+    "search",
+    "braces",
+    "wrench",
+    "video",
+    "eye",
+    "circle-help",
+  ]);
+  await userEvent.hover(icons.find((icon) => icon.dataset.modelAbility === "functionCall")!);
+  await expect.element(page.getByText("Supports function calls")).toBeVisible();
 });
 
 it("shows compact pricing details beside native configuration at desktop and mobile widths", async () => {

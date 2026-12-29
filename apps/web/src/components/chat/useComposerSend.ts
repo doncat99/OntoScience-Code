@@ -1244,6 +1244,7 @@ export function useComposerSend(input: ComposerSendInput) {
       return submitConversationHostTurn({
         signal: controller.signal,
         threadId: threadIdForSend,
+        requestId: messageIdForSend,
         text: messageTextForSend,
         files: [
           ...composerImages.map((image) => image.file),

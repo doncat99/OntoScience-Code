@@ -714,6 +714,9 @@ it.each(["failure", "cancel", "handled"] as const)(
     const context = Promise.withResolvers<string | null>();
     const submitted = Promise.withResolvers<boolean>();
     const timings = vi.fn();
+    const submitTurn = vi.fn(() =>
+      outcome === "handled" ? submitted.promise : Promise.resolve(false),
+    );
     using _environment = installFakeEnvironment([thread], { acceptCommands: true });
     await using _app = await openApp(`/${ENVIRONMENT_ID}/${thread.id}`);
     await expect.element(page.getByText(`Answer 0 for ${thread.id}.`)).toBeVisible();
@@ -722,7 +725,7 @@ it.each(["failure", "cancel", "handled"] as const)(
       wsBaseUrl: window.location.origin.replace("http", "ws"),
       readBearerToken: async () => "",
       conversation: {
-        submitTurn: () => (outcome === "handled" ? submitted.promise : Promise.resolve(false)),
+        submitTurn,
         readContext: () => context.promise,
         subscribe: () => () => {},
         onState: () => {},
@@ -735,6 +738,13 @@ it.each(["failure", "cancel", "handled"] as const)(
     await expect.element(page.getByText("Pending business prompt")).toBeVisible();
     await vi.waitFor(() =>
       expect(timings).toHaveBeenCalledWith(expect.objectContaining({ stage: "displayed" })),
+    );
+    const displayedMessageId = timings.mock.calls.find(([event]) => event.stage === "displayed")![0]
+      .messageId;
+    await vi.waitFor(() =>
+      expect(submitTurn).toHaveBeenCalledWith(
+        expect.objectContaining({ requestId: displayedMessageId }),
+      ),
     );
     expect(
       dispatchedCommands().filter((command) => command.type === "message.dispatch"),

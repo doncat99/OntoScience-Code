@@ -13411,5 +13411,16 @@
   "8bf93725ee718f2a": "Keine anpassbaren Modelloptionen",
   "3f44af47da3c8076": "Wähle ein Modell, um Details und Optionen anzuzeigen.",
   "7ea8bc28fabcde56": "Dieser Anbieter unterstützt keine einstellbare Reasoning-Stufe für dieses Modell.",
-  "8d944834a752d700": "Die Reasoning-Optionen wurden für diesen Anbieter noch nicht verifiziert."
+  "8d944834a752d700": "Die Reasoning-Optionen wurden für diesen Anbieter noch nicht verifiziert.",
+  "8d1c3829ace1a7e2": "Unterstützt Dateieingaben",
+  "94cab6585b50159e": "Unterstützt Funktionsaufrufe",
+  "5e4fe63bbbcc53d8": "Generiert Bilder",
+  "f078e8d87e72f501": "Unterstützt Schlussfolgern",
+  "23cb7f07305658f9": "Unterstützt die Responses API",
+  "61c286063f3946b5": "Unterstützt die Suche",
+  "9aed078848cd1fa3": "Unterstützt strukturierte Ausgaben",
+  "69139dbd2784f5e8": "Unterstützt Tool-Aufrufe",
+  "ac047f5a4bf69ce8": "Unterstützt Videoeingaben",
+  "257e661771815362": "Unterstützt Bildeingaben",
+  "eb6c5451645c411c": "Weitere Modellfähigkeit"
 }

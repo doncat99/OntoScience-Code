@@ -40,12 +40,18 @@ import { readWorkbenchHost } from "../../workbenchHost";
 import {
   ArrowDownToDot,
   ArrowUpFromDot,
+  BracesIcon,
   CircleFadingArrowUp,
   BrainIcon,
+  CircleHelpIcon,
   ChevronRightIcon,
   EyeIcon,
+  FunctionSquareIcon,
   ImageIcon,
+  MessageSquareCodeIcon,
   PaperclipIcon,
+  SearchIcon,
+  VideoIcon,
   WrenchIcon,
 } from "lucide-react";
 
@@ -85,6 +91,34 @@ const PRICING_UNIT_ORDER: Record<ModelPricingUnit["name"], number> = {
   textOutput: 1,
   videoGeneration: 1,
   videoInput: 0,
+};
+
+const MODEL_ABILITY_ICONS: Record<
+  string,
+  { glyph: string; icon: typeof EyeIcon; label: ReactNode }
+> = {
+  files: { glyph: "paperclip", icon: PaperclipIcon, label: <T>Supports file input</T> },
+  functionCall: {
+    glyph: "function-square",
+    icon: FunctionSquareIcon,
+    label: <T>Supports function calls</T>,
+  },
+  imageOutput: { glyph: "image", icon: ImageIcon, label: <T>Generates images</T> },
+  reasoning: { glyph: "brain", icon: BrainIcon, label: <T>Supports reasoning</T> },
+  responses: {
+    glyph: "message-square-code",
+    icon: MessageSquareCodeIcon,
+    label: <T>Supports the Responses API</T>,
+  },
+  search: { glyph: "search", icon: SearchIcon, label: <T>Supports search</T> },
+  structuredOutput: {
+    glyph: "braces",
+    icon: BracesIcon,
+    label: <T>Supports structured output</T>,
+  },
+  toolUse: { glyph: "wrench", icon: WrenchIcon, label: <T>Supports tool use</T> },
+  video: { glyph: "video", icon: VideoIcon, label: <T>Supports video input</T> },
+  vision: { glyph: "eye", icon: EyeIcon, label: <T>Supports image input</T> },
 };
 
 function modelPricingGroups(pricing: ModelPricing) {
@@ -862,26 +896,26 @@ export const ProviderModelPicker = memo(function ProviderModelPicker(props: {
                           </span>
                           <div className="flex flex-wrap justify-end gap-1">
                             {selectedModel.details.abilities.map((ability) => {
-                              const Icon =
-                                ability === "vision"
-                                  ? EyeIcon
-                                  : ability === "files"
-                                    ? PaperclipIcon
-                                    : ability === "reasoning"
-                                      ? BrainIcon
-                                      : ["toolUse", "functionCall"].includes(ability)
-                                        ? WrenchIcon
-                                        : WrenchIcon;
+                              const abilityIcon = MODEL_ABILITY_ICONS[ability] ?? {
+                                glyph: "circle-help",
+                                icon: CircleHelpIcon,
+                                label: <T>Other model capability</T>,
+                              };
+                              const Icon = abilityIcon.icon;
                               return (
                                 <SharedTooltipTrigger
                                   key={ability}
                                   render={
-                                    <span className="rounded bg-success/10 p-1.5 text-success-foreground">
+                                    <span
+                                      className="rounded bg-success/10 p-1.5 text-success-foreground"
+                                      data-model-ability={ability}
+                                      data-model-ability-icon={abilityIcon.glyph}
+                                    >
                                       <Icon className="size-3.5" aria-hidden="true" />
                                       <span className="sr-only">{ability}</span>
                                     </span>
                                   }
-                                  label={ability}
+                                  label={abilityIcon.label}
                                 />
                               );
                             })}
