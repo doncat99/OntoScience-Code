@@ -15,7 +15,7 @@ afterEach(async () => {
 async function fixture() {
   const root = await NodeFSP.mkdtemp(NodePath.join(NodeOS.tmpdir(), "onto-t3-runtime-"));
   roots.push(root);
-  const executable = NodeOS.platform() === "win32" ? "t3.exe" : "t3";
+  const executable = "bin.mjs";
   const files = [
     executable,
     "client/index.html",
@@ -61,7 +61,7 @@ test("startup failure cleans up the owned child without accepting stale runtime 
     startT3Runtime({
       bundle: {
         root: input.root,
-        executable: process.execPath,
+        executable: NodePath.join(input.root, input.executable),
         manifestSha256: input.manifestSha256,
       },
       baseDir,

@@ -8,4 +8,5 @@ export class T3RuntimeError extends Error {
   }
 }
 
+// The embedded entry runs with the host's Node; the standalone CLI owns its separate executable.
 export type T3RuntimeBundle = { root: string; executable: string; manifestSha256: string };

@@ -88,6 +88,32 @@ NodeTest.test("composer uses the native Shell, Host and Main", () => {
   NodeAssert.match(html, /data-chat-composer-main-surface="true"/);
 });
 
+NodeTest.test("workbench device models remain external and byte-identical", async () => {
+  const { readdir, readFile } = await import("node:fs/promises");
+  const { createHash } = await import("node:crypto");
+  const source = new URL("../../../apps/web/src/components/device/models/", import.meta.url);
+  const models = (await readdir(source)).filter((name) => name.endsWith(".glb"));
+  NodeAssert.equal(models.length, 5);
+  const digest = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
+  for (const output of ["dist-workbench"]) {
+    const root = new URL(`../${output}/`, import.meta.url);
+    const names = await readdir(root);
+    const deviceChunk = names.find((name) => /^DeviceStreamView-.*\.js$/.test(name));
+    NodeAssert.ok(deviceChunk, `${output} requires device streaming`);
+    const code = await readFile(new URL(deviceChunk, root), "utf8");
+    NodeAssert.ok(Buffer.byteLength(code) < 1_000_000, `${output} must not embed models`);
+    NodeAssert.doesNotMatch(code, /data:[^,]+;base64,[A-Za-z0-9+/=]{8192}/);
+    for (const name of models) {
+      NodeAssert.ok(code.includes(`new URL("${name}", import.meta.url)`));
+      NodeAssert.equal(
+        digest(await readFile(new URL(name, root))),
+        digest(await readFile(new URL(name, source))),
+        `${output}/${name} must preserve the original model`,
+      );
+    }
+  }
+});
+
 // The same immutable artifact is consumed by Next SSR and the browser.
 NodeTest.test("artifact keeps React external and worker URLs statically resolvable", async () => {
   const { readdir, readFile, access } = await import("node:fs/promises");

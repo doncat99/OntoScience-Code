@@ -299,8 +299,17 @@ export async function startT3Runtime(input: {
   });
   input.signal?.throwIfAborted();
   const child = NodeChildProcess.spawn(
-    input.bundle.executable,
-    ["--base-dir", input.baseDir, "--host", "127.0.0.1", "--port", String(port), "--no-browser"],
+    process.execPath,
+    [
+      input.bundle.executable,
+      "--base-dir",
+      input.baseDir,
+      "--host",
+      "127.0.0.1",
+      "--port",
+      String(port),
+      "--no-browser",
+    ],
     { cwd: input.workspaceRoot, env, stdio: ["ignore", "ignore", "pipe", "pipe", "pipe"] },
   );
   const spawnedAt = performance.now();
@@ -408,10 +417,13 @@ export async function startT3Runtime(input: {
     });
     return new Promise((resolve, reject) => {
       const command = NodeChildProcess.spawn(
-        input.bundle.executable,
-        Array.isArray(hostCommand)
-          ? [...hostCommand, "--base-dir", input.baseDir]
-          : [hostCommand as string, "--base-dir", input.baseDir],
+        process.execPath,
+        [
+          input.bundle.executable,
+          ...(Array.isArray(hostCommand)
+            ? [...hostCommand, "--base-dir", input.baseDir]
+            : [hostCommand as string, "--base-dir", input.baseDir]),
+        ],
         {
           cwd: input.workspaceRoot,
           env,
@@ -494,8 +506,8 @@ export async function startT3Runtime(input: {
         return;
       }
       const media = NodeChildProcess.spawn(
-        input.bundle.executable,
-        ["host-media", "--base-dir", input.baseDir],
+        process.execPath,
+        [input.bundle.executable, "host-media", "--base-dir", input.baseDir],
         {
           cwd: input.workspaceRoot,
           env,
@@ -1046,11 +1058,15 @@ export async function startT3Runtime(input: {
                 file.name,
               ]),
             ];
-            const command = NodeChildProcess.spawn(input.bundle.executable, args, {
-              cwd: threadWorkspace,
-              env,
-              stdio: ["ignore", "pipe", "pipe"],
-            });
+            const command = NodeChildProcess.spawn(
+              process.execPath,
+              [input.bundle.executable, ...args],
+              {
+                cwd: threadWorkspace,
+                env,
+                stdio: ["ignore", "pipe", "pipe"],
+              },
+            );
             activeCalls.add(command);
             const chunks: Buffer[] = [];
             let outputBytes = 0;

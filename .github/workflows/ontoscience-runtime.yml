@@ -37,13 +37,13 @@ jobs:
           set -euo pipefail
           version="$(node -p "require('./apps/server/package.json').version")"
           vp run --filter t3 build
-          node apps/server/scripts/cli.ts build-exe
           node scripts/build-ontoscience-browser-host.ts
           node scripts/build-ontoscience-snapshot-host.ts
           vp run build:resource-monitor
           mkdir -p "$RUNNER_TEMP/t3-resource-monitor"
           cp native/resource-monitor/target/release/t3-resource-monitor "$RUNNER_TEMP/t3-resource-monitor/"
           node scripts/build-cli-archive.ts \
+            --host-node \
             --platform mac \
             --arch arm64 \
             --version "$version" \
@@ -57,6 +57,17 @@ jobs:
           test "${#root[@]}" -eq 1
           test -d "${root[0]}"
           test -f "${root[0]}/t3-runtime.json"
+          node --input-type=module - "${root[0]}" <<'NODE'
+          import assert from 'node:assert/strict';
+          import { readFileSync, existsSync } from 'node:fs';
+          const root = process.argv[2];
+          const manifest = JSON.parse(readFileSync(`${root}/t3-runtime.json`, 'utf8'));
+          assert.equal(manifest.runtime, 'node');
+          assert.equal(manifest.executable, 'bin.mjs');
+          assert.equal(existsSync(`${root}/t3`), false);
+          assert.equal(existsSync(`${root}/t3.exe`), false);
+          NODE
+          node "${root[0]}/bin.mjs" --version
           test -f "${root[0]}/client/index.html"
           test -f "${root[0]}/electron-browser-host/ontoscienceBrowserHost.cjs"
           test -f "${root[0]}/browser-client/deviceStream.js"

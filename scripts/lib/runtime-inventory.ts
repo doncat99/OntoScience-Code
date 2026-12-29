@@ -105,12 +105,14 @@ export async function writeRuntimeManifest(input: {
   version: string;
   target: string;
   executable: string;
+  runtime: "node" | "standalone";
 }) {
   const manifest = {
     schemaVersion: 1,
     version: input.version,
     target: input.target,
     executable: input.executable,
+    runtime: input.runtime,
     source: await runtimeSourceIdentity(input.repoRoot),
     files: await runtimeInventory(input.root),
   };

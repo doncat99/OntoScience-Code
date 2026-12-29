@@ -455,7 +455,7 @@ const requireAccepted = Effect.fn("requireAccepted")(function* (
 export const signMacArchiveContents = Effect.fn("signMacArchiveContents")(function* (input: {
   readonly repoRoot: string;
   readonly contentDir: string;
-  readonly executablePath: string;
+  readonly executablePath?: string;
   readonly notarySubmissionFile: Option.Option<string>;
 }) {
   const fs = yield* FileSystem.FileSystem;
@@ -476,7 +476,7 @@ export const signMacArchiveContents = Effect.fn("signMacArchiveContents")(functi
     )
     .map((entry) => path.join(input.contentDir, entry));
 
-  for (const target of [...libraries, input.executablePath]) {
+  for (const target of [...libraries, ...(input.executablePath ? [input.executablePath] : [])]) {
     yield* runCommand(
       ChildProcess.make("codesign", [
         "--force",
@@ -493,6 +493,8 @@ export const signMacArchiveContents = Effect.fn("signMacArchiveContents")(functi
     yield* Effect.log("[cli-archive] Signed ad hoc (no T3CODE_CLI_MAC_SIGN_IDENTITY).");
     return;
   }
+  // Embedded runtimes are notarized with the host App; they carry no standalone executable.
+  if (!input.executablePath) return;
   if (Option.isNone(credentials)) {
     yield* Effect.logWarning(
       "[cli-archive] Developer ID signed but not notarized (missing APPLE_API_KEY*).",
@@ -700,12 +702,13 @@ const buildCliArchive = Effect.fn("buildCliArchive")(function* (input: {
   readonly outputDir: string;
   readonly resourceMonitorDir: Option.Option<string>;
   readonly notarySubmissionFile: Option.Option<string>;
+  readonly hostNode: boolean;
 }) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const repoRoot = yield* RepoRoot;
   const serverDir = path.join(repoRoot, "apps/server");
-  const executableName = input.platform === "win" ? "t3.exe" : "t3";
+  const executableName = input.hostNode ? "bin.mjs" : input.platform === "win" ? "t3.exe" : "t3";
   // tsdown suffixes cross-built executables; prefer the exact target over the plain host build.
   const targetKey = `${input.platform === "mac" ? "darwin" : input.platform}-${input.arch}`;
   const targetExecutable = path.join(
@@ -716,11 +719,13 @@ const buildCliArchive = Effect.fn("buildCliArchive")(function* (input: {
   // The unsuffixed executable is valid only for the host platform and architecture.
   const hostPlatform = yield* HostProcess.Platform;
   const hostKey = `${hostPlatform === "win32" ? "win" : hostPlatform}-${yield* HostProcess.Architecture}`;
-  const builtExecutable = (yield* fs.exists(targetExecutable))
-    ? targetExecutable
-    : targetKey === hostKey
-      ? path.join(serverDir, "dist-exe", executableName)
-      : targetExecutable;
+  const builtExecutable = input.hostNode
+    ? path.join(serverDir, "dist", "bin.mjs")
+    : (yield* fs.exists(targetExecutable))
+      ? targetExecutable
+      : targetKey === hostKey
+        ? path.join(serverDir, "dist-exe", executableName)
+        : targetExecutable;
   const webClient = path.join(serverDir, "dist/client");
   const resourceMonitorDir = Option.getOrElse(input.resourceMonitorDir, () =>
     path.join(serverDir, "dist/resource-monitor"),
@@ -745,7 +750,20 @@ const buildCliArchive = Effect.fn("buildCliArchive")(function* (input: {
   yield* fs.makeDirectory(contentDir, { recursive: true });
 
   yield* Effect.log(`[cli-archive] Staging ${stem}...`);
-  yield* fs.copyFile(builtExecutable, path.join(contentDir, executableName));
+  if (input.hostNode) {
+    // Keep the complete emitted module graph beside its native externals and client assets.
+    for (const entry of yield* fs.readDirectory(path.join(serverDir, "dist"))) {
+      if (entry.endsWith(".mjs")) {
+        const source = yield* fs.readFileString(path.join(serverDir, "dist", entry));
+        yield* fs.writeFileString(
+          path.join(contentDir, entry),
+          source.replace(/^\/\/# sourceMappingURL=.*$/gm, ""),
+        );
+      }
+    }
+  } else {
+    yield* fs.copyFile(builtExecutable, path.join(contentDir, executableName));
+  }
   yield* stageWebClient(webClient, path.join(contentDir, "client"));
   yield* fs.copy(resourceMonitorDir, path.join(contentDir, "resource-monitor"));
   yield* fs.copy(
@@ -776,10 +794,10 @@ const buildCliArchive = Effect.fn("buildCliArchive")(function* (input: {
   );
 
   const executablePath = path.join(contentDir, executableName);
-  if (input.platform === "linux") {
+  if (input.platform === "linux" && !input.hostNode) {
     yield* bundleLinuxLibatomic({ repoRoot, contentDir, executablePath });
   }
-  if (input.platform === "linux" && input.arch === "arm64") {
+  if (input.platform === "linux" && input.arch === "arm64" && !input.hostNode) {
     const bytes = yield* fs.readFile(executablePath);
     yield* Effect.try({
       try: () => assertLinuxArm64PageCompatibility(bytes),
@@ -790,10 +808,10 @@ const buildCliArchive = Effect.fn("buildCliArchive")(function* (input: {
     yield* signMacArchiveContents({
       repoRoot,
       contentDir,
-      executablePath,
+      ...(input.hostNode ? {} : { executablePath }),
       notarySubmissionFile: input.notarySubmissionFile,
     });
-  } else if (input.platform === "win") {
+  } else if (input.platform === "win" && !input.hostNode) {
     yield* signWindowsExecutable(executablePath);
   }
   if (input.platform !== "win") {
@@ -808,6 +826,7 @@ const buildCliArchive = Effect.fn("buildCliArchive")(function* (input: {
         version: input.version,
         target: targetKey,
         executable: executableName,
+        runtime: input.hostNode ? "node" : "standalone",
       }),
     catch: (cause) => new CliArchiveRuntimeManifestError({ cause }),
   });
@@ -855,6 +874,10 @@ const command = Command.make(
       Flag.withDescription("Release version for the archive name."),
     ),
     outputDir: Flag.String("output-dir").pipe(Flag.withDefault("release-cli")),
+    hostNode: Flag.Boolean("host-node").pipe(
+      Flag.withDefault(false),
+      Flag.withDescription("Embed the server module graph using the host App's Node runtime."),
+    ),
     resourceMonitorDir: Flag.String("resource-monitor-dir").pipe(
       Flag.withDescription(
         "Directory laid out like dist/resource-monitor (defaults to apps/server/dist/resource-monitor).",
