@@ -105,7 +105,7 @@ export const CODEX_PROVIDER = readyProvider(CODEX, "codex", [
   { slug: "gpt-5.5", name: "GPT-5.5" },
 ]);
 export const CLAUDE_PROVIDER = {
-  ...readyProvider("claudeAgent", "claudeAgent", [
+  ...readyProvider("claude-local", "claudeAgent", [
     { slug: "claude-opus-4-6", name: "Claude Opus 4.6" },
   ]),
   slashCommands: [{ name: "compact" }],
