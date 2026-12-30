@@ -86,6 +86,7 @@ function WelcomeRouteView() {
         key={environmentId}
         environmentId={environmentId}
         reviewProjects={reviewProjects}
+        setupOnly={setupOnly ?? false}
         setupInstanceId={setupForEnvironment}
         onCancel={
           reviewProjects

@@ -150,6 +150,7 @@ export function WelcomePage({
   onDone,
   onCancel,
   reviewProjects = false,
+  setupOnly = false,
   setupInstanceId,
 }: {
   readonly environmentId: EnvironmentId;
@@ -157,6 +158,8 @@ export function WelcomePage({
   // Leaves without importing or finishing setup, such as back to Settings.
   readonly onCancel?: (() => void) | undefined;
   readonly reviewProjects?: boolean;
+  // Host-embedded setup only configures agents; the host owns onboarding completion.
+  readonly setupOnly?: boolean;
   // An agent to start setting up on arrival, such as from a chat banner's Set up button.
   readonly setupInstanceId?: ProviderInstanceId | undefined;
 }) {
@@ -168,7 +171,7 @@ export function WelcomePage({
   const { readyCount } = useWelcomeAgents(environmentId);
   const agentReady = readyCount > 0;
   // Projects and the phone wait for an agent, unless Settings opened the page to import projects.
-  const projectsOpen = agentReady || reviewProjects;
+  const projectsOpen = !setupOnly && (agentReady || reviewProjects);
   // The phone and `t3` on PATH belong to the primary computer, so only it offers them.
   const isPrimary = usePrimaryEnvironmentId() === environmentId;
   // The same access Settings → Sharing & access checks.
@@ -189,7 +192,7 @@ export function WelcomePage({
   const [scanRequested, setScanRequested] = useState(
     () => storedSelection !== null || reviewProjects,
   );
-  const scans = useProjectScans(scanRequested ? [environmentId] : []);
+  const scans = useProjectScans(!setupOnly && scanRequested ? [environmentId] : []);
   // The page keeps its own copy, so a failed write (a full quota) cannot undo a choice.
   const [importSelection, setImportSelectionState] = useState(storedSelection);
   const setImportSelection = (next: WelcomeImportSelection | null) => {
@@ -359,44 +362,46 @@ export function WelcomePage({
               </div>
             ) : null}
             {projectsOpen && showPhone ? <PhoneSection environmentId={environmentId} /> : null}
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-              {projectsOpen ? (
-                <span />
-              ) : (
-                <span className="text-sm text-muted-foreground/60">
-                  {gt`Projects · after your first agent is ready`}
-                </span>
-              )}
-              <div className="flex items-center gap-3">
-                {onCancel === undefined ? null : (
-                  <InlineButton tone="muted" disabled={isImporting} onClick={onCancel}>
-                    <T context="verb, leaves without importing">Back</T>
-                  </InlineButton>
+            {setupOnly ? null : (
+              <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+                {projectsOpen ? (
+                  <span />
+                ) : (
+                  <span className="text-sm text-muted-foreground/60">
+                    {gt`Projects · after your first agent is ready`}
+                  </span>
                 )}
-                {agentReady ? null : (
-                  <InlineButton tone="muted" disabled={isImporting} onClick={start}>
-                    <T>Start without an agent</T>
-                  </InlineButton>
-                )}
-                <Button disabled={!agentReady || isImporting} onClick={start}>
-                  {isImporting
-                    ? selected.length > 0
-                      ? gt`Importing…`
-                      : gt`Starting…`
-                    : newCount > 0
-                      ? gt`${plural(
-                          { count: newCount },
-                          {
-                            one: part`Import ${{ count: newCount }} project and start`,
-                            other: part`Import ${{ count: newCount }} projects and start`,
-                          },
-                        )}`
-                      : selected.length > 0
-                        ? gt`Import threads and start`
-                        : gt({ context: "verb, finishes setup" })`Start`}
-                </Button>
+                <div className="flex items-center gap-3">
+                  {onCancel === undefined ? null : (
+                    <InlineButton tone="muted" disabled={isImporting} onClick={onCancel}>
+                      <T context="verb, leaves without importing">Back</T>
+                    </InlineButton>
+                  )}
+                  {agentReady ? null : (
+                    <InlineButton tone="muted" disabled={isImporting} onClick={start}>
+                      <T>Start without an agent</T>
+                    </InlineButton>
+                  )}
+                  <Button disabled={!agentReady || isImporting} onClick={start}>
+                    {isImporting
+                      ? selected.length > 0
+                        ? gt`Importing…`
+                        : gt`Starting…`
+                      : newCount > 0
+                        ? gt`${plural(
+                            { count: newCount },
+                            {
+                              one: part`Import ${{ count: newCount }} project and start`,
+                              other: part`Import ${{ count: newCount }} projects and start`,
+                            },
+                          )}`
+                        : selected.length > 0
+                          ? gt`Import threads and start`
+                          : gt({ context: "verb, finishes setup" })`Start`}
+                  </Button>
+                </div>
               </div>
-            </div>
+            )}
             <TelemetryNotice environmentId={environmentId} />
           </div>
         </div>

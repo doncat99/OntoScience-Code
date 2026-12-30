@@ -295,10 +295,15 @@ function signInsStartWith(interactions: Record<string, Partial<ProviderAuthState
   );
 }
 
-async function mountWelcome(reviewProjects = false) {
+async function mountWelcome(reviewProjects = false, setupOnly = false) {
   return render(
     <RegistryContext.Provider value={appAtomRegistry}>
-      <WelcomePage environmentId={primaryId} onDone={() => {}} reviewProjects={reviewProjects} />
+      <WelcomePage
+        environmentId={primaryId}
+        onDone={() => {}}
+        reviewProjects={reviewProjects}
+        setupOnly={setupOnly}
+      />
     </RegistryContext.Provider>,
   );
 }
@@ -325,6 +330,17 @@ const codexDeviceCode: Partial<ProviderAuthState> = {
     userCode: "K7QF-2MXD",
   },
 };
+
+it("keeps the embedded setup-only welcome focused on agents", async () => {
+  setup([agent("codex", "Codex")]);
+  await using _screen = await mountWelcome(false, true);
+
+  expect(pageText()).toContain("Agents");
+  expect(pageText()).not.toContain("Bring in your projects");
+  expect(pageText()).not.toContain("Find my projects");
+  expect(pageText()).not.toContain("Start");
+  expect(state.startProviderInstall).not.toHaveBeenCalled();
+});
 
 it.each([false, true])(
   "installs every native agent (reviewProjects=%s)",
