@@ -13275,5 +13275,8 @@
   "dbeb7c93d6b9addd": "Approximate video price",
   "eb6c5451645c411c": "Autre capacité du modèle",
   "298ff7a5cf4e2568": "Unavailable",
-  "7068136983814ca7": "Résumer et compacter la conversation"
+  "7068136983814ca7": "Résumer et compacter la conversation",
+  "083520714cffe9e1": [["count","plural",{"one":["Importer ",["count"]," projet"],"other":["Importer ",["count"]," projets"]}]],
+  "8c4cd9ea8fb80d19": [["count","plural",{"one":["Projet importé : ",["count"],""],"other":["Projets importés : ",["count"],""]}]],
+  "0ce3fa4af8944889": "Impossible d’importer les projets"
 }

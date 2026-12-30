@@ -158,7 +158,7 @@ export function WelcomePage({
   // Leaves without importing or finishing setup, such as back to Settings.
   readonly onCancel?: (() => void) | undefined;
   readonly reviewProjects?: boolean;
-  // Host-embedded setup only configures agents; the host owns onboarding completion.
+  // Host-embedded setup leaves onboarding completion to the host.
   readonly setupOnly?: boolean;
   // An agent to start setting up on arrival, such as from a chat banner's Set up button.
   readonly setupInstanceId?: ProviderInstanceId | undefined;
@@ -171,7 +171,7 @@ export function WelcomePage({
   const { readyCount } = useWelcomeAgents(environmentId);
   const agentReady = readyCount > 0;
   // Projects and the phone wait for an agent, unless Settings opened the page to import projects.
-  const projectsOpen = !setupOnly && (agentReady || reviewProjects);
+  const projectsOpen = agentReady || reviewProjects;
   // The phone and `t3` on PATH belong to the primary computer, so only it offers them.
   const isPrimary = usePrimaryEnvironmentId() === environmentId;
   // The same access Settings → Sharing & access checks.
@@ -192,7 +192,7 @@ export function WelcomePage({
   const [scanRequested, setScanRequested] = useState(
     () => storedSelection !== null || reviewProjects,
   );
-  const scans = useProjectScans(!setupOnly && scanRequested ? [environmentId] : []);
+  const scans = useProjectScans(scanRequested ? [environmentId] : []);
   // The page keeps its own copy, so a failed write (a full quota) cannot undo a choice.
   const [importSelection, setImportSelectionState] = useState(storedSelection);
   const setImportSelection = (next: WelcomeImportSelection | null) => {
@@ -351,6 +351,7 @@ export function WelcomePage({
                     projectImport={projectImport}
                     isImporting={isImporting}
                     initiallyReviewing={reviewProjects}
+                    independentImport={setupOnly}
                   />
                 ) : (
                   <FindProjectsSection
@@ -1060,12 +1061,14 @@ function ProjectsSection({
   projectImport,
   isImporting,
   initiallyReviewing,
+  independentImport,
 }: {
   readonly environmentId: EnvironmentId;
   readonly scan: ReturnType<typeof useProjectScans>[number] | undefined;
   readonly projectImport: ReturnType<typeof useProjectImport>;
   readonly isImporting: boolean;
   readonly initiallyReviewing: boolean;
+  readonly independentImport: boolean;
 }) {
   const gt = useGT();
   const m = useMessages();
@@ -1080,6 +1083,7 @@ function ProjectsSection({
     selectedKeys,
     setSelectedKeys,
     visibleImportError,
+    runImport,
   } = projectImport;
   if (scan === undefined) return null;
   if (scan.isPending && candidates.length === 0) {
@@ -1226,6 +1230,29 @@ function ProjectsSection({
             </div>
           </ScrollArea>
         </fieldset>
+      ) : null}
+      {independentImport && canWrite && selected.length > 0 ? (
+        <div className="mt-2 flex justify-end">
+          <Button
+            variant="outline"
+            size="xs"
+            disabled={isImporting}
+            onClick={() => {
+              setSelectedKeys(new Set(selected.map((candidate) => candidate.key)));
+              void runImport(selected, { finishSetup: false });
+            }}
+          >
+            {isImporting
+              ? gt`Importing…`
+              : gt`${plural(
+                  { count: selected.length },
+                  {
+                    one: part`Import ${{ count: selected.length }} project`,
+                    other: part`Import ${{ count: selected.length }} projects`,
+                  },
+                )}`}
+          </Button>
+        </div>
       ) : null}
       {scan.data?.truncated ? (
         <p className="pl-8 text-xs text-muted-foreground" role="status">
@@ -1777,7 +1804,10 @@ function useProjectImport({
       });
   };
 
-  const runImport = async (selection: typeof candidates) => {
+  const runImport = async (
+    selection: typeof candidates,
+    { finishSetup = true }: { readonly finishSetup?: boolean } = {},
+  ) => {
     if (isImporting) return;
     const hasAccess = () =>
       selection.every((candidate) =>
@@ -1922,7 +1952,30 @@ function useProjectImport({
         importWarningRef.current = gt`Could not import thread history.`;
       }
     }
-    finishAfterImport();
+    if (finishSetup) {
+      finishAfterImport();
+      return;
+    }
+    setSelectedKeys(new Set(), { optedOut: true });
+    if (importedProjectsCount > 0) {
+      toastManager.add({
+        type: importWarningRef.current ? "warning" : "success",
+        title: gt`${plural(
+          { count: importedProjectsCount },
+          {
+            one: part`Imported ${{ count: importedProjectsCount }} project`,
+            other: part`Imported ${{ count: importedProjectsCount }} projects`,
+          },
+        )}`,
+        ...(importWarningRef.current ? { description: importWarningRef.current } : {}),
+      });
+    } else {
+      toastManager.add({
+        type: "error",
+        title: gt`Could not import projects`,
+        description: importWarningRef.current,
+      });
+    }
   };
 
   return {

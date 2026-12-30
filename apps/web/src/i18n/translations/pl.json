@@ -14030,5 +14030,8 @@
   "dbeb7c93d6b9addd": "Approximate video price",
   "eb6c5451645c411c": "Inna możliwość modelu",
   "298ff7a5cf4e2568": "Unavailable",
-  "7068136983814ca7": "Podsumuj i skompaktuj rozmowę"
+  "7068136983814ca7": "Podsumuj i skompaktuj rozmowę",
+  "083520714cffe9e1": [["count","plural",{"one":["Importuj ",["count"]," projekt"],"few":["Importuj ",["count"]," projekty"],"many":["Importuj ",["count"]," projektów"],"other":["Importuj ",["count"]," projektu"]}]],
+  "8c4cd9ea8fb80d19": [["count","plural",{"one":["Zaimportowano ",["count"]," projekt"],"few":["Zaimportowano ",["count"]," projekty"],"many":["Zaimportowano ",["count"]," projektów"],"other":["Zaimportowano ",["count"]," projektu"]}]],
+  "0ce3fa4af8944889": "Nie udało się zaimportować projektów"
 }

@@ -314,12 +314,21 @@ async function click(label: string) {
 }
 
 // Agent history is read only after "Find my projects", so most cases press it right away.
-async function mountWelcome({ findProjects = true } = {}) {
+async function mountWelcome({
+  findProjects = true,
+  reviewProjects = false,
+  setupOnly = false,
+} = {}) {
   await using stack = new AsyncDisposableStack();
   const screen = stack.use(
     await render(
       <RegistryContext.Provider value={appAtomRegistry}>
-        <WelcomePage environmentId={primaryId} onDone={state.onDone} />
+        <WelcomePage
+          environmentId={primaryId}
+          onDone={state.onDone}
+          reviewProjects={reviewProjects}
+          setupOnly={setupOnly}
+        />
       </RegistryContext.Provider>,
     ),
   );
@@ -400,6 +409,27 @@ it("reads no agent history until Find my projects is pressed, which can also all
     },
   });
   await vi.waitFor(() => button("Import 2 projects and start"));
+});
+
+it("keeps project discovery and import available without completing embedded onboarding", async () => {
+  using _now = setup();
+  await using _screen = await mountWelcome({
+    findProjects: false,
+    reviewProjects: true,
+    setupOnly: true,
+  });
+
+  expect(state.scan).toHaveBeenCalledWith({ environmentId: primaryId });
+  expect(pageText()).toContain("Import 2 projects and their threads");
+  expect(pageText()).not.toContain("Import 2 projects and start");
+
+  await click("Import 2 projects");
+  await vi.waitFor(() => {
+    expect(state.createProject).toHaveBeenCalledTimes(2);
+    expect(state.importThreads).toHaveBeenCalledTimes(2);
+  });
+  expect(state.onDone).not.toHaveBeenCalled();
+  expect(state.completeOnboarding).not.toHaveBeenCalled();
 });
 
 it("completes accepted imports when permission is revoked after the final server write", async () => {

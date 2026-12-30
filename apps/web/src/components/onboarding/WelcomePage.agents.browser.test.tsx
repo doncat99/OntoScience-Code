@@ -331,13 +331,11 @@ const codexDeviceCode: Partial<ProviderAuthState> = {
   },
 };
 
-it("keeps the embedded setup-only welcome focused on agents", async () => {
+it("leaves onboarding completion to the host in embedded setup-only mode", async () => {
   setup([agent("codex", "Codex")]);
   await using _screen = await mountWelcome(false, true);
 
   expect(pageText()).toContain("Agents");
-  expect(pageText()).not.toContain("Bring in your projects");
-  expect(pageText()).not.toContain("Find my projects");
   expect(pageText()).not.toContain("Start");
   expect(state.startProviderInstall).not.toHaveBeenCalled();
 });
