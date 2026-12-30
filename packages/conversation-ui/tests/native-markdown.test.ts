@@ -2,7 +2,12 @@ import * as NodeTest from "node:test";
 import * as NodeAssert from "node:assert/strict";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { NativeChatMarkdown, ConversationComposer } from "../dist/index.js";
+// Source checks use the shipped declarations; runtime acceptance still requires the built artifact.
+const {
+  NativeChatMarkdown,
+  ConversationComposer,
+}: Pick<typeof import("../src/public"), "NativeChatMarkdown" | "ConversationComposer"> =
+  await import(new URL("../dist/index.js", import.meta.url).href);
 
 NodeTest.test("workbench artifact retains native layout and responsive utilities", async () => {
   const { readFile } = await import("node:fs/promises");

@@ -146,7 +146,10 @@ describe("AddProviderInstanceDialog environment routing", () => {
   it("chooses an unused identity for another account without replacing configured instances", async () => {
     setup();
     settingsHooks.read.mockReturnValue({
-      providerInstances: { codex_2: { driver: "codex", enabled: false } },
+      providerInstances: {
+        "codex-local": { driver: "codex", enabled: true },
+        codex_2: { driver: "codex", enabled: false },
+      },
     });
     await using _screen = await render(dialog());
     await choose("Codex");
@@ -180,6 +183,7 @@ describe("AddProviderInstanceDialog environment routing", () => {
     expect(document.activeElement).toBe(input("#add-provider-instance-id"));
 
     await type("#add-provider-instance-id", "claude_work");
+    await type("#add-provider-label", "Claude 2");
     await userEvent.fill(input("#add-provider-claudeAgent-binaryPath"), "/opt/claude");
     await userEvent.keyboard("{Enter}");
     await vi.waitFor(() =>

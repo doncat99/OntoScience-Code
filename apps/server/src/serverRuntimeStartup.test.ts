@@ -466,7 +466,7 @@ it.effect.each([
       prefix: "t3code-startup-bootstrap-",
     });
     const instanceId = ProviderInstanceId.make(
-      scenario === "disabled-default" ? "custom" : "codex",
+      scenario === "disabled-default" ? "custom" : "codex-local",
     );
     let bootstrappedProjectId: ProjectId | undefined;
 

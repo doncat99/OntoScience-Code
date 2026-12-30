@@ -181,6 +181,7 @@ export const readHostRpc = Effect.gen(function* () {
 });
 
 export const hostRpcCommand = Command.make("host-rpc", projectLocationFlags).pipe(
+  Command.withDescription("Call a host-owned T3 RPC method from an OntoScience runtime."),
   Command.unlisted,
   Command.withHandler((flags) =>
     Effect.gen(function* () {

@@ -94,7 +94,7 @@ describe("storage cleanup settings", () => {
 describe("ServerSettings secret providers", () => {
   it("stores a provider environment secret reference in a layout older builds still decode", () => {
     const providerInstances = (secret: unknown) => ({
-      codex: {
+      "codex-local": {
         driver: "codex",
         environment: [
           { name: "OPENAI_API_KEY", sensitive: true, value: "", secret },

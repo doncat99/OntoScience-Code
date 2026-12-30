@@ -573,7 +573,7 @@ describe("pools", () => {
       ]);
     const unrelated = provider({ instanceId: ProviderInstanceId.make("codex-2") });
     expect(collectLimitAccounts(withOther(unrelated)).map((account) => account.key)).toEqual([
-      "env-a:codex",
+      "env-a:codex-local",
     ]);
     const unreadable = provider({
       ...native,
@@ -582,7 +582,7 @@ describe("pools", () => {
       usageLimits: { checkedAt, windows: [], unavailable: { reason: "probeFailed" } },
     });
     expect(collectLimitAccounts(withOther(unreadable)).map((account) => account.key)).toEqual([
-      "env-a:codex",
+      "env-a:codex-local",
       "env-a:hub:claude.json",
     ]);
   });
@@ -1220,7 +1220,7 @@ describe("/usage-limits", () => {
     );
     expect(report?.createdAt).toBe("2026-09-03T12:00:00.000Z");
     expect(report?.accounts.map((account) => account.id)).toEqual([
-      "codex",
+      "codex-local",
       "codex-work",
       "hub:oss",
     ]);
@@ -1251,7 +1251,7 @@ describe("/usage-limits", () => {
       collectProviderUsageLimits(selected.instanceId, [failed], sources, now)?.accounts.map(
         (account) => account.id,
       ),
-    ).toEqual(["codex", "hub:duplicate", "hub:oss"]);
+    ).toEqual(["codex-local", "hub:duplicate", "hub:oss"]);
     expect(collectProviderUsageLimits(selected.instanceId, [provider({})], [], now)).toBeNull();
     expect(
       collectProviderUsageLimits(

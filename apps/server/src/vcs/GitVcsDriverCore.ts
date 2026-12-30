@@ -6546,6 +6546,8 @@ export const makeGitVcsDriverCore = Effect.fn("makeGitVcsDriverCore")(function* 
             ...(selection ? ["-c", "core.abbrev=no"] : []),
             "-c",
             "i18n.commitEncoding=UTF-8",
+            "-c",
+            "diff.ignoreSubmodules=none",
             "commit",
             "-m",
             subject,

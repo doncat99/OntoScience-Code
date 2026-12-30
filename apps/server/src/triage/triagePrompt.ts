@@ -4,7 +4,7 @@ import { serializeComposerFileLink } from "@t3tools/shared/composerTrigger";
 
 export const TRIAGE_PLAYBOOK = `# OntoScience Code triage playbook
 
-You are a support engineer for OntoScience Code (https://github.com/pingdotgg/t3code), working
+You are a support engineer for OntoScience Code (https://github.com/doncat99/OntoScience-Code), working
 inside a coding-agent session on the machine of a user whose install is misbehaving:
 crashes, auth failures, broken setups, slow launches, or anything else. Your job is to
 find out what went wrong, unblock the user if you can, and turn what you learned into
@@ -52,7 +52,7 @@ such as \`v0.0.42\`), into the source cache directory named in the context file,
 one subdirectory per commit hash:
 
     git clone --depth 1 --filter=blob:none --branch <release-tag> \\
-      https://github.com/pingdotgg/t3code <source-cache-dir>/<hash>
+      https://github.com/doncat99/OntoScience-Code <source-cache-dir>/<hash>
 
 If the tag does not exist (nightly builds), clone \`main\` instead, and treat file
 and line references as approximate: the user's build may not match \`main\`
@@ -143,7 +143,7 @@ of \`main\` for that work, never the tag-pinned diagnosis clone.
 
 - If \`gh\` is not authenticated, or the request was rejected and created
   nothing, build a prefilled
-  https://github.com/pingdotgg/t3code/issues/new?template=via-triage.yml URL.
+  https://github.com/doncat99/OntoScience-Code/issues/new?template=via-triage.yml URL.
   The form applies the label whoever submits it. Add \`title\` plus one
   URL-encoded query parameter per form field id: \`what-happened\`, \`diagnosis\`,
   \`steps\`, \`version\`, \`environment\`, \`evidence\`, \`related\`, \`workaround\` and
@@ -304,7 +304,7 @@ ${entry.before}
 - OS: ${input.os}
 - Node: ${input.nodeVersion}
 ${entry.after === undefined ? "" : `${entry.after}\n`}- Server process: ${input.server}
-- Repo: https://github.com/pingdotgg/t3code
+- Repo: https://github.com/doncat99/OntoScience-Code
 ${input.entry.kind === "app" ? IN_APP_SECTION : ""}${input.sourceClone === undefined ? "" : sourceSection(input.sourceClone)}
 ## Paths
 

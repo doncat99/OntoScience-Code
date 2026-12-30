@@ -48,6 +48,7 @@ export const readHostProviderSnapshot = Effect.fn("cli.hostProviders.read")(func
 });
 
 export const hostProvidersCommand = Command.make("host-providers", projectLocationFlags).pipe(
+  Command.withDescription("Read provider instances available to an OntoScience runtime."),
   Command.unlisted,
   Command.withHandler((flags) =>
     Effect.gen(function* () {

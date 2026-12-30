@@ -163,8 +163,8 @@ export const takenProviderInstanceIds = (
   ...settings: ReadonlyArray<Pick<ServerSettings, "providerInstances">>
 ): ReadonlySet<string> =>
   new Set([
-    "codex",
-    "claudeAgent",
+    defaultInstanceIdForDriver(ProviderDriverKind.make("codex")),
+    defaultInstanceIdForDriver(ProviderDriverKind.make("claudeAgent")),
     ...settings.flatMap(({ providerInstances }) => Object.keys(providerInstances ?? {})),
   ]);
 
@@ -178,11 +178,21 @@ export function newProviderInstanceId(
   taken: ReadonlySet<string>,
 ): string {
   if (instanceIdOverride !== null) return instanceIdOverride;
-  const fallback = driver === ACP_REGISTRY_DRIVER ? `${driver}_custom` : driver;
   const provider = providerClients.get(driver)?.label;
+  if (label.trim() === provider) {
+    const defaultId = defaultInstanceIdForDriver(driver);
+    if (!taken.has(defaultId)) return defaultId;
+
+    // The built-in local CLI owns its explicit `*-local` ID. Additional accounts use the
+    // established numbered driver IDs, starting after any existing account IDs.
+    for (let suffix = 2; ; suffix += 1) {
+      const candidate = `${driver}_${suffix}`;
+      if (!taken.has(candidate)) return candidate;
+    }
+  }
+  const fallback = driver === ACP_REGISTRY_DRIVER ? `${driver}_custom` : driver;
   return deriveAvailableInstanceId(
-    (candidate) =>
-      candidate === provider ? fallback : deriveInstanceId(driver, candidate) || fallback,
+    (candidate) => deriveInstanceId(driver, candidate) || fallback,
     label,
     taken,
   );
@@ -195,7 +205,9 @@ export function defaultNewProviderName(
 ): string {
   const label = providerName(driver);
   const id = newProviderInstanceId({ driver, label, instanceIdOverride: null }, taken);
-  return `${label}${id.slice(driver.length).replace("_", " ")}`;
+  if (id === defaultInstanceIdForDriver(driver)) return label;
+  const suffix = id.startsWith(`${driver}_`) ? id.slice(driver.length + 1) : "";
+  return suffix && /^\d+$/.test(suffix) ? `${label} ${suffix}` : label;
 }
 
 const INSTANCE_ID_PATTERN = /^[a-zA-Z][a-zA-Z0-9_-]*$/;

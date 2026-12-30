@@ -2249,7 +2249,7 @@ it.effect("matches an ASCII query against accented and differently cased branche
     const list = yield* driver.listRefs({ cwd, refresh: true, query: "FEATURE/CAFE" });
     assert.sameMembers(
       list.refs.map((ref) => ref.name),
-      ["Feature/Cafe-menu", "feature/café"],
+      ["Feature/Cafe-menu", "Feature/café"],
     );
   }).pipe(Effect.provide(layerTest), Effect.scoped),
 );

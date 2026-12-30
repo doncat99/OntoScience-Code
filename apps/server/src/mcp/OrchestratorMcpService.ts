@@ -2342,7 +2342,11 @@ const make = Effect.gen(function* () {
       requestedModel === undefined
         ? undefined
         : modelCatalogSwitchedByOptions(provider, model, input.target?.options);
-    if (requestedModel !== undefined && optionCatalogModel === undefined) {
+    if (
+      requestedModel !== undefined &&
+      optionCatalogModel === undefined &&
+      input.skipProjectEnablementFilter !== true
+    ) {
       yield* requireAdvertisedModel(provider, model);
     }
     const advertised = advertisedModel(provider, model);
@@ -4165,14 +4169,43 @@ const make = Effect.gen(function* () {
                   ),
                 );
               // A receipt can appear after target resolution; use the committed thread's selection.
-              const resolvedModelSelection = (yield* threadManagement
-                .getThreadRecords(threadId, [])
-                .pipe(Effect.mapError(threadManagementFailure))).thread.modelSelection;
+              const resolvedRecords = yield* threadManagement
+                .getThreadRecords(threadId, ["messages"])
+                .pipe(Effect.mapError(threadManagementFailure));
+              const resolvedModelSelection = resolvedRecords.thread.modelSelection;
+              const acceptedMessage =
+                initialMessage !== undefined &&
+                resolvedRecords.messages.some((message) => message.id === initialMessage.messageId);
+              // A replay of this exact accepted prompt may finish across a catalog change;
+              // an empty creation receipt never authorizes a different, not-yet-stored prompt.
               // A replayed creation that carried no prompt has no run yet.
               if (
                 initialMessage !== undefined &&
-                !created.storedEvents.some(({ event }) => event.type === "run.created")
+                !created.storedEvents.some(({ event }) => event.type === "run.created") &&
+                !acceptedMessage
               ) {
+                const dispatchCommandId = stableCommandId({
+                  scope,
+                  requestKey: key,
+                  operation: "dispatch-thread",
+                  index,
+                });
+                // Creating an empty thread does not authorize starting new work later.
+                // Only this dispatch's own receipt permits replay after preferences change.
+                const isRetryOfAcceptedDispatch =
+                  yield* threadManagement.hasReceipt(dispatchCommandId);
+                yield* assertTargetEnabledForProject(parent, dispatchCommandId, target);
+                if (!isRetryOfAcceptedDispatch) {
+                  yield* resolveTargetRechecking({
+                    parent,
+                    target: {
+                      ...request.target,
+                      providerInstanceId: resolvedModelSelection.instanceId,
+                    },
+                    providers,
+                    cwd,
+                  });
+                }
                 const currentParent = (yield* loadThreadRecords(scope.thread.threadId, [])).thread;
                 const refused = yield* Ref.make<DispatchModeRefusal | undefined>(undefined);
                 yield* threadManagement
@@ -4181,12 +4214,7 @@ const make = Effect.gen(function* () {
                     type: "message.dispatch",
                     createdBy: "agent",
                     creationSource: "mcp",
-                    commandId: stableCommandId({
-                      scope,
-                      requestKey: key,
-                      operation: "dispatch-thread",
-                      index,
-                    }),
+                    commandId: dispatchCommandId,
                     threadId,
                     modelSelection: resolvedModelSelection,
                     dispatchMode: { type: "start_immediately" },

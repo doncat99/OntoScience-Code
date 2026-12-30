@@ -18,6 +18,9 @@ import { printJson, reportThreadErrors, ThreadServerNotRunningError } from "./th
 
 /** Trusted host transport. Closing stdin revokes this stream's native session. */
 export const hostMediaCommand = Command.make("host-media", projectLocationFlags).pipe(
+  Command.withDescription(
+    "Serve a short-lived media authorization ticket to an OntoScience runtime.",
+  ),
   Command.unlisted,
   Command.withHandler((flags) =>
     Effect.gen(function* () {

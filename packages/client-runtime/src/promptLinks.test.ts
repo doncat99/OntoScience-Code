@@ -368,7 +368,7 @@ describe("resolvePromptLinkModelSelection", () => {
   });
 
   it("uses the instance default for an unknown model, and nothing for a missing provider", () => {
-    const providers = [provider("codex", "codex")];
+    const providers = [provider("codex-local", "codex")];
     expect(
       resolvePromptLinkModelSelection(providers, { provider: "codex", model: "nope" }),
     ).toEqual({

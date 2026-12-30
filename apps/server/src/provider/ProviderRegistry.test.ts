@@ -24,7 +24,11 @@ import * as Sink from "effect/Sink";
 import * as Stream from "effect/Stream";
 import * as TestClock from "effect/testing/TestClock";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import {
+  defaultInstanceIdForDriver,
+  ProviderDriverKind,
+  ProviderInstanceId,
+} from "@t3tools/contracts/providerInstance";
 import {
   ServerProvider,
   type ServerProviderSlashCommand,
@@ -103,7 +107,7 @@ const disabledDefaultSlots = (
 ): ContractServerSettings["providerInstances"] =>
   Object.fromEntries(
     drivers.map((driver) => [
-      ProviderInstanceId.make(driver),
+      defaultInstanceIdForDriver(ProviderDriverKind.make(driver)),
       { driver: ProviderDriverKind.make(driver), enabled: false },
     ]),
   );

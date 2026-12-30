@@ -1,5 +1,6 @@
-// oxlint-disable effecttsgo/node-builtin-import -- Effect has no incremental digest.
+// oxlint-disable effecttsgo/node-builtin-import -- Effect lacks incremental hashing and nanosecond file-change stamps.
 import * as NodeCrypto from "node:crypto";
+import * as NodeFSP from "node:fs/promises";
 import * as Context from "effect/Context";
 import * as SecureRandom from "effect/crypto/SecureRandom";
 import * as Effect from "effect/Effect";
@@ -192,6 +193,25 @@ const make = Effect.gen(function* () {
   ];
   // Files whose digest failed, by identity, so status polls stop calling them ready.
   const corrupt = new Map<string, string>();
+  const verified = new Map<string, string>();
+  // Process-local cache only: every new store verifies bytes; ctime detects same-size/mtime edits.
+  const cacheStamp = (model: ModelFile, file: string) =>
+    Effect.tryPromise({
+      try: () => NodeFSP.stat(file, { bigint: true }),
+      catch: (cause) =>
+        PlatformError.systemError({
+          _tag: "Unknown",
+          module: "FileSystem",
+          method: "stat",
+          pathOrDescriptor: file,
+          cause,
+        }),
+    }).pipe(
+      Effect.map((info) =>
+        [model.sha256, info.size, info.mtimeNs, info.ctimeNs, info.dev, info.ino].join(":"),
+      ),
+      Effect.orElseSucceed(() => undefined),
+    );
 
   // An installed file may be the current one or one an earlier catalog shipped; its size tells which.
   const fileVersion = (model: ModelFile, size: number) =>
@@ -226,7 +246,7 @@ const make = Effect.gen(function* () {
     Effect.orElseSucceed(() => false),
   );
 
-  // A verified file is trusted while its size, mtime, device and inode are unchanged.
+  // Verification receipts never cross a process boundary.
   const verifiedPath = Effect.fn("SpeechModelStore.verifiedPath")(function* (
     model: ModelFile,
     file: string,
@@ -234,18 +254,15 @@ const make = Effect.gen(function* () {
   ) {
     const info = yield* expectedFile(model, file);
     if (!info) return undefined;
-    const marker = identity(model, info);
-    if (corrupt.get(file) === marker) return undefined;
-    const recorded = yield* fs
-      .readFileString(`${file}.verified`)
-      .pipe(Effect.orElseSucceed(() => undefined));
-    if (recorded === marker) return file;
+    const marker = yield* cacheStamp(model, file);
+    if (marker === undefined || corrupt.get(file) === marker) return undefined;
+    if (verified.get(file) === marker) return file;
     onVerificationStart?.();
     const valid = yield* digestMatches(fileVersion(model, Number(info.size))!.sha256, file);
     if (!valid) corrupt.set(file, marker);
     const current = yield* expectedFile(model, file);
-    if (!valid || !current || identity(model, current) !== marker) return undefined;
-    yield* fs.writeFileString(`${file}.verified`, marker, { mode: 0o600 }).pipe(Effect.ignore);
+    if (!valid || !current || (yield* cacheStamp(model, file)) !== marker) return undefined;
+    verified.set(file, marker);
     return file;
   });
 
@@ -362,9 +379,8 @@ const make = Effect.gen(function* () {
               ? fs.writeFileString(`${finalPath}.source`, file, { mode: 0o600 })
               : fs.remove(`${finalPath}.source`, { force: true })
           ).pipe(Effect.ignore);
-          yield* fs
-            .writeFileString(`${finalPath}.verified`, marker, { mode: 0o600 })
-            .pipe(Effect.ignore);
+          const stamp = yield* cacheStamp(model, finalPath);
+          if (stamp !== undefined) verified.set(finalPath, stamp);
           linked.add(model);
         }
       }
@@ -422,11 +438,8 @@ const make = Effect.gen(function* () {
           return yield* new SpeechModelDownloadError({ modelId: model.id, reason: "verification" });
         yield* fs.rename(partialPath, finalPath);
         yield* fs.remove(`${finalPath}.source`, { force: true }).pipe(Effect.ignore);
-        // Rename changes file metadata, so record the verified file's final identity.
-        const info = yield* fs.stat(finalPath);
-        yield* fs
-          .writeFileString(`${finalPath}.verified`, identity(model, info), { mode: 0o600 })
-          .pipe(Effect.ignore);
+        const stamp = yield* cacheStamp(model, finalPath);
+        if (stamp !== undefined) verified.set(finalPath, stamp);
         return finalPath;
       }).pipe(
         // Bytes that do not match the catalog are discarded; an error status keeps them.
@@ -448,11 +461,12 @@ const make = Effect.gen(function* () {
       ),
     ),
     isReady: Effect.fn("SpeechModelStore.isReady")((model) =>
-      expectedFile(model, modelPath(model)).pipe(
-        Effect.map(
-          (info) => info !== undefined && corrupt.get(modelPath(model)) !== identity(model, info),
-        ),
-      ),
+      Effect.gen(function* () {
+        const file = modelPath(model);
+        if (!(yield* expectedFile(model, file))) return false;
+        const stamp = yield* cacheStamp(model, file);
+        return stamp !== undefined && corrupt.get(file) !== stamp;
+      }),
     ),
     installedPath: Effect.fn("SpeechModelStore.installedPath")((model) =>
       verifiedPath(model, modelPath(model)),

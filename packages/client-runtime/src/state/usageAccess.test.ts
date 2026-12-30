@@ -90,7 +90,7 @@ describe("unansweredUsageAccessRequests", () => {
   });
 
   it("drops an agent answered since the summary was scanned", () => {
-    const answered = config({ codex: { driver: "codex", usageAccess: "denied" } }, live);
+    const answered = config({ [codex]: { driver: "codex", usageAccess: "denied" } }, live);
     expect(
       unansweredUsageAccessRequests({ canAnswer: true, summary, config: answered }).map(
         (entry) => entry.instanceId,

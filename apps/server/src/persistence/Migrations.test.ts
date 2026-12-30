@@ -459,10 +459,82 @@ describe("runMigrations", () => {
     }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
   );
 
+  it.effect(
+    "completes the synced schema from 192 without changing source messages or saved notices",
+    () =>
+      Effect.gen(function* () {
+        const sql = yield* SqlClient.SqlClient;
+        yield* runMigrations({ toMigrationInclusive: 192 });
+        const payload = JSON.stringify({
+          text: "Find `before\nold\\_東京\nafter`.",
+          userEdit: "keep",
+        });
+        yield* sql`
+        WITH RECURSIVE batch(n) AS (SELECT 1 UNION ALL SELECT n + 1 FROM batch WHERE n < 501)
+        INSERT INTO orchestration_v2_projection_messages
+          (message_id, thread_id, role, streaming, created_at, updated_at, payload_json, search_text)
+        SELECT 'repair-' || n, 'preserved-thread', 'user', 0, '2026-12-01', '2026-12-01',
+          ${payload}, 'stale' FROM batch
+      `;
+        const original = yield* sql`
+        SELECT message_id, thread_id, role, streaming, created_at, updated_at, payload_json
+        FROM orchestration_v2_projection_messages ORDER BY message_id
+      `;
+        assert.deepStrictEqual(yield* runMigrations(), [[193, "CompleteSyncedSchema"]]);
+        assert.deepStrictEqual(
+          yield* sql`
+        SELECT message_id, thread_id, role, streaming, created_at, updated_at, payload_json
+        FROM orchestration_v2_projection_messages ORDER BY message_id
+      `,
+          original,
+        );
+        assert.equal(
+          (yield* sql<{ count: number }>`
+        SELECT count(*) AS count FROM orchestration_v2_projection_messages
+        WHERE search_text IS NULL AND cjk_bigrams = '東京'
+      `)[0]?.count,
+          501,
+        );
+        const indexes = yield* sql<{
+          name: string;
+        }>`SELECT name FROM sqlite_master WHERE type = 'index'`;
+        for (const name of [
+          "orchestration_v2_projection_messages_resuming_idx",
+          "orchestration_v2_projection_subagents_running_native_idx",
+        ])
+          assert.include(
+            indexes.map((index) => index.name),
+            name,
+          );
+        assert.deepStrictEqual(
+          (yield* sql<{
+            name: string;
+          }>`PRAGMA index_info(orchestration_v2_projection_provider_threads_session_idx)`).map(
+            (column) => column.name,
+          ),
+          ["provider_session_id", "provider_thread_id"],
+        );
+        assert.deepStrictEqual(
+          (yield* sql<{
+            name: string;
+          }>`PRAGMA index_info(orchestration_v2_projection_subagents_provider_thread_idx)`).map(
+            (column) => column.name,
+          ),
+          ["provider_thread_id", "thread_id"],
+        );
+        yield* sql`INSERT INTO launch_notices
+        (notice_key, caller_thread_id, thread_id, project_id, run_id, expires_at)
+        VALUES ('notice', 'caller', 'thread', 'project', 'run', '2027-01-01')`;
+        const notices = yield* sql`SELECT * FROM launch_notices`;
+        assert.deepStrictEqual(yield* runMigrations(), []);
+        assert.deepStrictEqual(yield* sql`SELECT * FROM launch_notices`, notices);
+      }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
+  );
+
   it.effect("refreshes the search text of settled messages with multiline or quoted code", () =>
     Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;
-      yield* runMigrations({ toMigrationInclusive: 187 });
+      yield* runMigrations({ toMigrationInclusive: 192 });
       const code = "Find `before\nold\\_東京\nafter`.";
       const stale = "Find `before\nold_東京\nafter`.";
       const quote = serializeAssistantCitation({
@@ -493,7 +565,7 @@ describe("runMigrations", () => {
       yield* insert("quote", 0, `See \`${quote}\`.`, null);
       yield* insert("streaming", 1, code, stale);
 
-      yield* runMigrations({ toMigrationInclusive: 188 });
+      yield* runMigrations({ toMigrationInclusive: 193 });
 
       const rows = yield* sql`
         SELECT message_id, search_text, cjk_bigrams

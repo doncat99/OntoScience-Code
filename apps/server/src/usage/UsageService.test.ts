@@ -667,7 +667,7 @@ describe("UsageService", () => {
         const { stateDir } = yield* ServerConfig.ServerConfig;
         const receipt = yield* fs.readFileString(
           NodePath.join(
-            CodexSampleUsage.instanceDirectory(NodePath, stateDir, "codex"),
+            CodexSampleUsage.instanceDirectory(NodePath, stateDir, sample.instanceId),
             "sample-session.jsonl",
           ),
         );

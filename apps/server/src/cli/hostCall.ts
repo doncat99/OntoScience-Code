@@ -28,6 +28,7 @@ export const readHostCall = Effect.gen(function* () {
 });
 
 export const hostCallCommand = Command.make("host-call", projectLocationFlags).pipe(
+  Command.withDescription("Call a host-owned T3 tool from an OntoScience runtime."),
   Command.unlisted,
   Command.withHandler((flags) =>
     Effect.gen(function* () {
