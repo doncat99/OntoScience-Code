@@ -185,8 +185,6 @@ jobs:
             /apps/mobile-nitro/Modules/
             !/apps/mobile-nitro/Modules/*/*
             /apps/mobile-nitro/Modules/*/package.json
-            !/apps/marketing/*
-            /apps/marketing/package.json
             !/apps/docs/*
             /apps/docs/package.json
             !/assets/nightly/
@@ -649,8 +647,6 @@ jobs:
             /apps/mobile-nitro/Modules/*/package.json
             !/apps/desktop/*
             /apps/desktop/package.json
-            !/apps/marketing/*
-            /apps/marketing/package.json
             !/apps/docs/*
             /apps/docs/package.json
             !/assets/dev/
@@ -883,8 +879,6 @@ jobs:
             /apps/mobile-nitro/Modules/
             !/apps/mobile-nitro/Modules/*/*
             /apps/mobile-nitro/Modules/*/package.json
-            !/apps/marketing/*
-            /apps/marketing/package.json
             !/apps/docs/*
             /apps/docs/package.json
             !/apps/mobile/src/

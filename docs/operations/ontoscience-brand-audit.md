@@ -19,11 +19,6 @@ with English. Technical identifiers are not product labels.
 
 ## Open delivery gaps
 
-- The upstream marketing application contains third-party legal documents,
-  testimonials, download links and service promises. Its shared layout now labels
-  it as upstream reference content and defaults to noindex. It is not approved as
-  the fork marketing site. Replacing it requires reviewed fork-owned content;
-  renaming the third-party legal promises would be inaccurate.
 - Full app icon export is blocked: the installed Xcode ictool is the asset compiler,
   not the Icon Composer 2 export-capable tool required by export-brand-icons.ts.
   The command exits with IconExportToolResolutionError. No complete desktop/iOS/
@@ -47,3 +42,27 @@ with English. Technical identifiers are not product labels.
 This commit contains the branding cleanup only. Unrelated onboarding changes
 remain outside the commit. Generated icon and integrated acceptance gaps above
 remain open.
+
+## Marketing site removal
+
+The upstream marketing application, its assets, legal pages, testimonials, download
+links and deployment jobs have been deleted at the product owner's request. Root
+commands, workspace lock importer and check/release tooling no longer reference it.
+The documentation app remains independently buildable. User-facing third-party
+notices are presented in OntoScience; source LICENSE and TRADEMARK remain with
+the independently distributed fork as attribution, not product marketing.
+
+Removal verification: 28 workflow credential/deployment tests and 12 check-changed
+helper tests passed; focused static checks passed on the six changed source files.
+OntoScience now displays the original T3 copyright and full MIT text in all three
+legal-page languages; its five focused notice-page tests passed. Acceptance Case
+`page-legal-third-party-notices` remains owned by the existing legal-page journey
+(keep, no baseline change). Packaged visual acceptance was not run.
+The pre-push check:changed run passed static checks, unused patches, HTML assets,
+workflow tests and React compiler checks; it failed formatting on unstaged Web
+translations, Desktop catalog freshness, onboarding browser tests and the agent
+context budget assertion. Its initial knip failure identified a schema exporter
+whose only consumer was the deleted site; that obsolete export was also removed,
+and the remaining schema URL was made private. Knip then passed; the focused
+project-file parser test also passed.
+These broader checks do not constitute a full integration pass.

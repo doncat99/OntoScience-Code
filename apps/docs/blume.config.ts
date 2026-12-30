@@ -44,10 +44,9 @@ export default defineConfig({
   navigation: {
     sidebar: sidebarFromReadme(),
     actions: [{ href: "https://github.com/doncat99/OntoScience-Code/releases", label: "Download" }],
-    // The footer lists GitHub as a text link, like t3.codes.
+    // The footer already lists the repository as a text link.
     repo: false,
   },
-  // Mirrors the t3.codes footer in apps/marketing/src/layouts/Layout.astro.
   footer: {
     copyright: `© ${new Date().getFullYear()} OntoScience Code · upstream notices in LICENSE`,
     links: [
@@ -57,8 +56,4 @@ export default defineConfig({
   },
   ai: { openInChat: false },
   feedback: false,
-  // apps/marketing serves the site-wide robots.txt.
-  seo: { robots: false },
-  // Served from apps/marketing's output at t3.codes/docs.
-  deployment: { site: "https://t3.codes", base: "/docs" },
 });
