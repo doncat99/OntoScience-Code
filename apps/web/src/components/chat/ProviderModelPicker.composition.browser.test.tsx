@@ -335,6 +335,8 @@ it("shows separate equal-name channel choices with channel logos and alphabetica
   configureWorkbenchHost({
     isOntoScienceProviderForCodexEnabled: () => managedCodexMode,
     isOntoScienceProviderForClaudeEnabled: () => true,
+    workspaceId: "workspace",
+    signal: new AbortController().signal,
     httpBaseUrl: "http://127.0.0.1:13775",
     wsBaseUrl: "ws://127.0.0.1:13775",
     branding: { appName: "OntoScience", markUrl: "/branding/ontoscience-symbol.svg" },
@@ -367,6 +369,8 @@ it("keeps the browsed provider when search finds the same Model Bank model on ac
     configureWorkbenchHost({
       isOntoScienceProviderForCodexEnabled: () => managedCodexMode,
       isOntoScienceProviderForClaudeEnabled: () => true,
+      workspaceId: "workspace",
+      signal: new AbortController().signal,
       httpBaseUrl: "http://127.0.0.1:13775",
       wsBaseUrl: "ws://127.0.0.1:13775",
       branding: { appName: "OntoScience", markUrl: "/branding/ontoscience-symbol.svg" },
@@ -402,6 +406,8 @@ it("keeps the active OntoScience execution instance when a searched binding is d
     configureWorkbenchHost({
       isOntoScienceProviderForCodexEnabled: () => managedCodexMode,
       isOntoScienceProviderForClaudeEnabled: () => true,
+      workspaceId: "workspace",
+      signal: new AbortController().signal,
       httpBaseUrl: "http://127.0.0.1:13775",
       wsBaseUrl: "ws://127.0.0.1:13775",
       branding: { appName: "OntoScience", markUrl: "/branding/ontoscience-symbol.svg" },
@@ -476,6 +482,8 @@ it("keeps models without Codex qualification out of the Codex provider list", as
     configureWorkbenchHost({
       isOntoScienceProviderForCodexEnabled: () => managedCodexMode,
       isOntoScienceProviderForClaudeEnabled: () => true,
+      workspaceId: "workspace",
+      signal: new AbortController().signal,
       httpBaseUrl: "http://127.0.0.1:13775",
       wsBaseUrl: "ws://127.0.0.1:13775",
       branding: { appName: "OntoScience", markUrl: "/branding/ontoscience-symbol.svg" },
@@ -713,6 +721,8 @@ it("opens the active provider catalog with OntoScience first in the workbench", 
     configureWorkbenchHost({
       isOntoScienceProviderForCodexEnabled: () => managedCodexMode,
       isOntoScienceProviderForClaudeEnabled: () => true,
+      workspaceId: "workspace",
+      signal: new AbortController().signal,
       httpBaseUrl: "http://127.0.0.1:13775",
       wsBaseUrl: "ws://127.0.0.1:13775",
       branding: { appName: "OntoScience", markUrl: "/branding/ontoscience-symbol.svg" },

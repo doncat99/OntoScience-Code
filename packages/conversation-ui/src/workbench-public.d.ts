@@ -1,4 +1,3 @@
-import type { ComponentType } from "react";
 export interface ConversationHostCommand {
   readonly type: "draft" | "send" | "stop";
   readonly threadId: string;
@@ -14,33 +13,41 @@ export interface ConversationHostState {
   readonly streaming: boolean;
   readonly error: string | null;
 }
+/** Exact native identity, supplied by T3 rather than inferred from mounted controls. */
+export interface NativeTurnIdentity {
+  readonly workspaceId: string;
+  readonly surfaceId: string;
+  readonly bindingId?: string | undefined;
+  readonly threadId: string;
+  readonly requestId: string;
+  readonly projectId: string;
+  readonly draft: boolean;
+  readonly draftId?: string | undefined;
+}
+export interface NativeHostTurn extends NativeTurnIdentity {
+  readonly signal: AbortSignal;
+  readonly text: string;
+  readonly files: readonly File[];
+  readonly attachmentCount: number;
+  readonly modelSelection: {
+    readonly instanceId: string;
+    readonly model: string;
+    readonly options: ReadonlyArray<{ id: string; value: string | boolean }>;
+  };
+}
+export interface CapturedHostTurn {
+  readContext(): Promise<string | null>;
+  submitTurn?(): Promise<boolean>;
+}
 export interface ConversationHost {
+  /** Capture business selections synchronously, before native transport/preparation awaits. */
+  captureTurn(turn: NativeHostTurn): CapturedHostTurn;
   onSendTiming?(event: {
     threadId: string;
     messageId: string;
     stage: "accepted" | "displayed" | "context-ready" | "failed";
     durationMs: number;
   }): void;
-  submitTurn?(event: {
-    signal?: AbortSignal;
-    threadId: string;
-    requestId?: string;
-    text: string;
-    files?: File[];
-    attachmentCount: number;
-    modelSelection: {
-      instanceId: string;
-      model: string;
-      options: ReadonlyArray<{ id: string; value: string | boolean }>;
-    };
-  }): Promise<boolean>;
-  readContext(
-    threadId: string,
-    prompt?: string,
-    scope?: { projectId: string; draft: boolean; signal?: AbortSignal },
-  ): Promise<string | null>;
-  subscribe(threadId: string, listener: (command: ConversationHostCommand) => void): () => void;
-  onState(state: ConversationHostState): void;
   readMessageFeedback?(event: {
     threadId: string;
     messageId: string;
@@ -52,19 +59,63 @@ export interface ConversationHost {
     itemId: string;
     action: "rate-up" | "rate-down" | "clear";
   }): void | Promise<void>;
-  onAssistantMessage?(message: {
-    readonly threadId: string;
-    readonly messageId: string;
-    readonly updatedAt: string;
-    readonly text: string;
-  }): void;
 }
-
 export interface ComposerHostState {
   readonly threadId: string;
+  readonly draftId?: string | undefined;
   readonly prompt: string;
+  readonly attachmentCount: number;
   readonly modelSelection: { readonly instanceId: string; readonly model: string };
   readonly contextWindow: { readonly usedTokens: number; readonly maxTokens: number | null } | null;
+}
+export interface ComposerHostSlot {
+  readonly id: string;
+  readonly surfaceId: string;
+  readonly container: HTMLElement;
+  readonly state: ComposerHostState;
+}
+export interface NativeSurfacePresentation {
+  getRegionContainer(region: "sidebar" | "panel"): HTMLElement | null;
+  onToggleSidebar(): void;
+  onPanelStateChange(
+    state: { open: boolean; maximized: boolean },
+    setOpen: (open: boolean) => void,
+  ): void;
+}
+export interface NativeSurfaceSnapshot {
+  readonly id: string;
+  readonly workspaceId: string;
+  readonly bindingId?: string | undefined;
+  readonly status: "preparing" | "ready" | "failed" | "disposed";
+  readonly attached: boolean;
+  readonly active: boolean;
+  readonly hostEmptyContent: boolean;
+  readonly threadId?: string | undefined;
+  readonly error?: string | undefined;
+  readonly composers: readonly ComposerHostSlot[];
+  readonly regions: Readonly<Partial<Record<"header-actions" | "empty", HTMLElement>>>;
+  readonly presentation?: NativeSurfacePresentation | undefined;
+}
+export type NativeSurfaceEvent =
+  | { readonly type: "state"; readonly state: ConversationHostState }
+  | {
+      readonly type: "assistant-message";
+      readonly message: { threadId: string; messageId: string; updatedAt: string; text: string };
+    };
+export interface NativeSurface {
+  readonly id: string;
+  readonly Component: import("react").ComponentType;
+  readonly mounted: Promise<void>;
+  getSnapshot(): NativeSurfaceSnapshot;
+  subscribe(listener: () => void): () => void;
+  observe(listener: (event: NativeSurfaceEvent) => void): () => void;
+  dispatch(command: ConversationHostCommand): void;
+  setPresentation(presentation: NativeSurfacePresentation | undefined): void;
+  dispose(): void;
+}
+export interface NativeSurfaceOptions {
+  readonly bindingId?: string | undefined;
+  readonly hostEmptyContent?: boolean;
 }
 
 export interface OntoScienceWorkbenchPreferences {
@@ -77,21 +128,26 @@ export interface OntoScienceWorkbenchPreferences {
 }
 
 export interface WorkbenchHostOptions {
+  readonly workspaceId: string;
+  readonly signal: AbortSignal;
+  /** The host application's exact execution provider. It takes precedence over T3's sticky draft fallback. */
   readonly readCurrentProviderInstanceId?: () => string | null;
   readonly subscribeCurrentProviderInstanceId?: (listener: () => void) => () => void;
+  /** Persist a deliberate provider/model choice in the host's canonical preference owner. */
   readonly onModelSelectionChange?: (selection: {
     readonly providerInstanceId: string;
     readonly model: string;
     readonly options: ReadonlyArray<{ readonly id: string; readonly value: string | boolean }>;
   }) => void | Promise<void>;
+  /** Project app-owned preferences into this embedded workbench without persisting a second copy. */
   readonly readOntoSciencePreferences?: () => OntoScienceWorkbenchPreferences;
   readonly subscribeOntoSciencePreferences?: (listener: () => void) => () => void;
+  /** Read and update the independent Codex credential source in provider settings. */
   readonly isOntoScienceProviderForCodexEnabled?: () => boolean;
   readonly setOntoScienceProviderForCodexEnabled?: (enabled: boolean) => Promise<void>;
+  /** Read and update the independent Claude credential source in provider settings. */
   readonly isOntoScienceProviderForClaudeEnabled?: () => boolean;
   readonly setOntoScienceProviderForClaudeEnabled?: (enabled: boolean) => Promise<void>;
-  readonly onComposerToolsChange?: (container: HTMLElement, state: ComposerHostState) => void;
-  readonly onComposerToolsUnmount?: (container: HTMLElement) => void;
   readonly conversation?: ConversationHost;
   readonly branding?: {
     readonly appName: string;
@@ -100,24 +156,20 @@ export interface WorkbenchHostOptions {
   readonly httpBaseUrl: string;
   readonly wsBaseUrl: string;
   readonly getPortalContainer?: () => HTMLElement;
-  readonly onToggleSidebar?: () => void;
-  readonly getRegionContainer?: (region: "sidebar" | "panel") => HTMLElement | null;
-  readonly onPanelStateChange?: (
-    state: { open: boolean; maximized: boolean },
-    setOpen: (open: boolean) => void,
-  ) => void;
   readonly readBearerToken: () => Promise<string>;
   readonly initialPath?: string;
   readonly onPathChange?: (path: string) => void;
   readonly layout?: "workbench" | "conversation" | "compact";
-  readonly i18n?: NativeI18nOptions;
 }
+
 export interface NativeI18nOptions {
   readonly locale?: string;
   readonly defaultLocale?: string;
   readonly locales?: readonly string[];
+  /** A URL or `{locale}` URL template returning the compiled translation catalog. */
   readonly translationEndpoint?: string;
 }
+
 export interface NativeWorkbenchOptions extends WorkbenchHostOptions {
   readonly i18n?: NativeI18nOptions;
 }
@@ -126,7 +178,9 @@ export interface NativeWorkbench {
   createSurface(
     path: string,
     layout?: WorkbenchHostOptions["layout"],
-  ): Promise<{ readonly Component: ComponentType }>;
+    options?: NativeSurfaceOptions,
+  ): Promise<NativeSurface>;
+  dispose(): void;
 }
 export class NativeWorkbenchInitializationError extends Error {
   readonly code: "NATIVE_WORKBENCH_INITIALIZATION_FAILED";

@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { T, useGT } from "gt-react";
 import { render } from "../../test/render";
 
-import { getI18nSnapshot, startI18n } from "./runtime";
+import { getI18nSnapshot, startI18n, whenLocaleReady } from "./runtime";
 import { NativeConversationProvider } from "../../../../packages/conversation-ui/src/NativeConversationProvider";
 
 describe("embedded i18n runtime", () => {
@@ -18,7 +18,8 @@ describe("embedded i18n runtime", () => {
     vi.stubEnv("T3_CONVERSATION_EMBEDDED", "true");
     document.documentElement.lang = "zh-CN";
 
-    startI18n();
+    const stop = startI18n();
+    fixture.defer(stop);
     await vi.waitFor(() =>
       expect(getI18nSnapshot()).toMatchObject({
         locale: "zh",
@@ -66,5 +67,10 @@ describe("embedded i18n runtime", () => {
         formattingLocale: "fa-IR",
       }),
     );
+    stop();
+    document.documentElement.lang = "zh-CN";
+    await Promise.resolve();
+    await whenLocaleReady();
+    expect(getI18nSnapshot()).toMatchObject({ locale: "en", formattingLocale: "fa-IR" });
   });
 });

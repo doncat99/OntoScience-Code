@@ -1,3 +1,5 @@
+import { useNativeSurfaceSnapshot } from "../workbenchSurfaceRegistry";
+import { NativeHostRegion } from "./chat/ComposerHostTools";
 import {
   composerRequiresModifier,
   composerShortcutEmpty,
@@ -1982,6 +1984,7 @@ export default function ChatView(props: ChatViewProps) {
     entries: timelineEntries,
     renderedRows: serverConversationRows,
   });
+  const nativeSurface = useNativeSurfaceSnapshot();
   const timelineMessages = timelineEntries.flatMap((entry) =>
     entry.kind === "message" ? [entry.message] : [],
   );
@@ -3806,7 +3809,8 @@ export default function ChatView(props: ChatViewProps) {
   );
   // Every layout exposes the active native thread to an attached host.
   useConversationHost({
-    threadId: activeThread?.id,
+    primary: !embedded && !poppedOut,
+    threadId: activeThread?.id ?? threadId,
     draft: hostDraft,
     send: hostSend,
     stop: onInterruptStable,
@@ -4311,6 +4315,7 @@ export default function ChatView(props: ChatViewProps) {
               ? panelLayoutControls
               : null}
             {inlineRightPanelOwnsTitleBar ? threadPanelHeaderControl : null}
+            <NativeHostRegion name="header-actions" />
             <ChatHeader
               activeThreadEnvironmentId={activeThread.environmentId}
               activeThreadId={activeThread.id}
@@ -4395,6 +4400,9 @@ export default function ChatView(props: ChatViewProps) {
               }}
               className="relative flex min-h-0 flex-1 flex-col bg-background"
             >
+              {timelineMessages.length === 0 && !embedded && !poppedOut ? (
+                <NativeHostRegion name="empty" />
+              ) : null}
               <ThreadWorkspaceMutationIdProvider workspace={threadWorkspace}>
                 <ThreadTimeline
                   turnNavigationRef={turnNavigationRef}
@@ -4506,7 +4514,11 @@ export default function ChatView(props: ChatViewProps) {
                   onIsAtEndChange={onIsAtEndChangeStable}
                   onViewportAttach={attachTimelineViewport}
                   onFooterGrow={onTimelineFooterGrowStable}
-                  hideEmptyPlaceholder={isDraftHeroState || threadDetailLoading}
+                  hideEmptyPlaceholder={
+                    Boolean(nativeSurface?.hostEmptyContent) ||
+                    isDraftHeroState ||
+                    threadDetailLoading
+                  }
                   emptyPlaceholderInset={composerReservedHeight}
                   topFadeEnabled={!hasTimelineTopBanner}
                   {...(threadHistoryControls === undefined

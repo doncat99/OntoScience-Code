@@ -52,9 +52,14 @@ export function reportClientError(source: ClientErrorSource, error: unknown): vo
 }
 
 /** Reports uncaught errors and unhandled rejections of this window. */
-export function startClientErrorReporting(): void {
-  window.addEventListener("error", (event) => reportClientError("window.error", event.error));
-  window.addEventListener("unhandledrejection", (event) =>
-    reportClientError("window.unhandledrejection", event.reason),
-  );
+export function startClientErrorReporting(): () => void {
+  const onError = (event: ErrorEvent) => reportClientError("window.error", event.error);
+  const onRejection = (event: PromiseRejectionEvent) =>
+    reportClientError("window.unhandledrejection", event.reason);
+  window.addEventListener("error", onError);
+  window.addEventListener("unhandledrejection", onRejection);
+  return () => {
+    window.removeEventListener("error", onError);
+    window.removeEventListener("unhandledrejection", onRejection);
+  };
 }

@@ -1,10 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useEffect, useRef } from "react";
+import { useWorkbenchSurface } from "../../workbenchSurfaceRegistry";
 import { useStableCallback } from "../../hooks/useStableCallback";
-import {
-  readWorkbenchHost,
-  type ConversationHost,
-  type ConversationHostCommand,
-} from "../../workbenchHost";
+import { type CapturedHostTurn, type ConversationHostCommand } from "../../workbenchHost";
 import {
   completedHostAssistantMessages,
   type HostAssistantMessage,
@@ -26,27 +23,18 @@ function waitForHost<A>(run: () => Promise<A>, signal?: AbortSignal): Promise<A>
   });
 }
 
-/** Only an explicitly selected business capability takes ownership of a turn. */
+/** Captured by T3 at acceptance; both business paths consume this same immutable turn. */
 export async function submitConversationHostTurn(
-  event: Parameters<NonNullable<ConversationHost["submitTurn"]>>[0],
+  turn: CapturedHostTurn | undefined,
+  signal: AbortSignal,
 ): Promise<boolean> {
-  return waitForHost(
-    async () => (await readWorkbenchHost()?.conversation?.submitTurn?.(event)) ?? false,
-    event.signal,
-  );
+  return waitForHost(async () => (await turn?.submitTurn?.()) ?? false, signal);
 }
-
-/** Read live business context directly from the native React host at submission. */
 export async function readConversationHostContext(
-  threadId: string,
-  prompt?: string,
-  scope?: { projectId: string; draft: boolean; signal?: AbortSignal },
+  turn: CapturedHostTurn | undefined,
+  signal: AbortSignal,
 ): Promise<string | null> {
-  const context = await waitForHost(
-    async () =>
-      (await readWorkbenchHost()?.conversation?.readContext(threadId, prompt, scope)) ?? null,
-    scope?.signal,
-  );
+  const context = await waitForHost(async () => (await turn?.readContext()) ?? null, signal);
   if (context !== null && (typeof context !== "string" || context.length > 131072))
     throw new Error("Business context is unavailable or exceeds its limit.");
   return context;
@@ -54,6 +42,7 @@ export async function readConversationHostContext(
 
 export function useConversationHost(input: {
   threadId: string | undefined;
+  primary: boolean;
   draft: (text: string | undefined, files?: File[]) => Promise<void>;
   send: (text: string, files?: File[]) => Promise<void>;
   stop: () => void;
@@ -63,7 +52,23 @@ export function useConversationHost(input: {
   messages: ReadonlyArray<HostAssistantMessage>;
   runs: ReadonlyArray<{ id: string; status: string }>;
 }) {
-  const host = readWorkbenchHost()?.conversation;
+  const surface = useWorkbenchSurface();
+  const host = surface
+    ? {
+        onState: (state: import("../../workbenchHost").ConversationHostState) =>
+          surface.publish({ type: "state", state }),
+        onAssistantMessage: (message: {
+          threadId: string;
+          messageId: string;
+          updatedAt: string;
+          text: string;
+        }) => surface.publish({ type: "assistant-message", message }),
+      }
+    : undefined;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Retention follows native running state for all sends, including direct composer sends.
+  useLayoutEffect(() => {
+    if (input.threadId) surface?.setWorking(input.threadId, input.working);
+  }, [surface, input.threadId, input.working]);
   const delivered = useRef<{ threadId: string; messageId: string; updatedAt: string } | null>(null);
   const request = useRef<{
     id: string;
@@ -114,9 +119,9 @@ export function useConversationHost(input: {
     if (command.type === "stop") input.stop();
   });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- subscribe to the native host's business actions while this thread is mounted
-  useEffect(
-    () => (input.threadId ? host?.subscribe(input.threadId, receive) : undefined),
-    [host, input.threadId, receive],
+  useLayoutEffect(
+    () => (input.threadId ? surface?.connect(input.threadId, receive, input.primary) : undefined),
+    [surface, input.threadId, receive, input.primary],
   );
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- replay only after subscription establishes the external business-result scope
   useEffect(() => {

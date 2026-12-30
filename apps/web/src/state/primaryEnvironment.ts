@@ -45,9 +45,15 @@ export function readHostEnvironmentId(): string | null {
   return appAtomRegistry.get(hostEnvironmentIdAtom);
 }
 
-export function startHostEnvironmentLookup(): void {
+export function startHostEnvironmentLookup(): () => void {
+  let disposed = false;
   void window.desktopBridge
     ?.getHostEnvironmentId?.()
-    .then((environmentId) => appAtomRegistry.set(hostEnvironmentIdAtom, environmentId))
+    .then((environmentId) => {
+      if (!disposed) appAtomRegistry.set(hostEnvironmentIdAtom, environmentId);
+    })
     .catch(() => {});
+  return () => {
+    disposed = true;
+  };
 }

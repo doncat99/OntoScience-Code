@@ -18,6 +18,8 @@ vi.mock(import("../../workbenchHost"), async (original) => ({
   ...(await original()),
   readWorkbenchHost: () => ({
     branding: { appName: "OntoScience", markUrl: "/branding/ontoscience-symbol.svg" },
+    workspaceId: "workspace",
+    signal: new AbortController().signal,
     httpBaseUrl: "http://localhost:3000",
     wsBaseUrl: "ws://localhost:3000",
     readBearerToken: async () => "test-token",

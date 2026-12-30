@@ -1,3 +1,4 @@
+import { useWorkbenchSurface } from "../../workbenchSurfaceRegistry";
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
@@ -105,6 +106,7 @@ export const ChatHeader = memo(function ChatHeader({
   onFindInThread,
   onSummarize,
 }: ChatHeaderProps) {
+  const nativeSurface = useWorkbenchSurface();
   const gt = useGT();
   const m = useMessages();
   const projects = useProjects();
@@ -431,7 +433,7 @@ export const ChatHeader = memo(function ChatHeader({
               onFocus={(event) => event.currentTarget.select()}
               onKeyDown={handleRenameKeyDown}
             />
-          ) : isServerThread ? (
+          ) : isServerThread && !nativeSurface?.bindingId ? (
             <SharedTooltipTrigger
               render={
                 <button

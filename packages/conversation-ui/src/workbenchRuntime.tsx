@@ -1,6 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { useEffect, useRef } from "react";
-import { attachWorkbenchSurface } from "../../../apps/web/src/workbenchSurfaceRegistry";
+import { createWorkbenchSurfaceOwner } from "../../../apps/web/src/workbenchSurfaceOwner";
 import { createMemoryHistory } from "@tanstack/react-router";
 import { AppRoot } from "../../../apps/web/src/AppRoot";
 import { startAppServices } from "../../../apps/web/src/appInit";
@@ -15,46 +14,56 @@ import {
 import "./workbench.css";
 
 export async function createWorkbench(options: WorkbenchHostOptions) {
+  options.signal.throwIfAborted();
   syncEmbeddedAppearance();
-  const router = startAppServices({
+  const { router, dispose: stopServices } = startAppServices({
     history: createMemoryHistory({ initialEntries: [options.initialPath ?? "/"] }),
     hostOwnsAppearance: true,
   });
-  await router.load();
-  router.subscribe("onResolved", () => {
+  options.signal.addEventListener("abort", stopServices, { once: true });
+  try {
+    await router.load();
+    options.signal.throwIfAborted();
+    await whenLocaleReady();
+    options.signal.throwIfAborted();
+  } catch (error) {
+    stopServices();
+    options.signal.removeEventListener("abort", stopServices);
+    throw error;
+  }
+  const stopNavigation = router.subscribe("onResolved", () => {
     if (readWorkbenchLayout() === "workbench") options.onPathChange?.(router.state.location.href);
   });
-  await whenLocaleReady();
   const rootContainer = document.createElement("div");
   rootContainer.style.display = "contents";
   workbenchPortalContainer().append(rootContainer);
-  const root = createRoot(rootContainer);
-  root.render(<AppRoot router={router} />);
+  let disposed = false;
+  const assertLive = () => {
+    options.signal.throwIfAborted();
+    if (disposed) throw new Error("Native workbench was released.");
+  };
   const navigate = async (path: string) => {
+    assertLive();
     if (!path.startsWith("/") || path.startsWith("//"))
       throw new Error("Workbench navigation must be an internal route.");
     setWorkbenchLayout("workbench");
     await router.navigate({ to: path });
+    assertLive();
   };
-  return {
-    navigate,
-    createSurface: async (path: string, layout: WorkbenchHostOptions["layout"] = "workbench") => {
-      if (!path.startsWith("/") || path.startsWith("//"))
-        throw new Error("Workbench navigation must be an internal route.");
-      if (layout === "workbench") {
-        await navigate(path);
-      }
-      return {
-        Component: function NativeWorkbenchSurface() {
-          const container = useRef<HTMLDivElement>(null);
-          // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- attach this host container to the single native React root
-          useEffect(() => {
-            if (!container.current) return;
-            return attachWorkbenchSurface({ container: container.current, path, layout });
-          }, []);
-          return <div ref={container} className="flex min-h-0 min-w-0 flex-1" />;
-        },
-      };
-    },
+  const surfaces = createWorkbenchSurfaceOwner(options, workbenchPortalContainer(), navigate);
+  const root = createRoot(rootContainer, { onUncaughtError: surfaces.fail });
+  root.render(<AppRoot router={router} />);
+  const dispose = () => {
+    if (disposed) return;
+    disposed = true;
+    stopNavigation();
+    surfaces.dispose();
+    root.unmount();
+    rootContainer.remove();
+    stopServices();
+    options.signal.removeEventListener("abort", stopServices);
+    options.signal.removeEventListener("abort", dispose);
   };
+  options.signal.addEventListener("abort", dispose, { once: true });
+  return { navigate, createSurface: surfaces.createSurface, dispose };
 }

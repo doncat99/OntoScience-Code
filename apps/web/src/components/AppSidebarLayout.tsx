@@ -1,3 +1,4 @@
+import { useSurfacePresentation } from "../workbenchSurfaceRegistry";
 /* oxlint-disable shadcn/no-unknown-classes -- t3-native-workbench is the embedding CSS scope marker, not a Tailwind utility. */
 import { createPortal } from "react-dom";
 import { readWorkbenchHost } from "../workbenchHost";
@@ -440,7 +441,7 @@ export function AppSidebarLayout({
   showSidebar?: boolean;
 }) {
   const gt = useGT();
-  const workbenchHost = readWorkbenchHost();
+  const workbenchHost = useSurfacePresentation();
   const hostSidebar = workbenchHost?.getRegionContainer?.("sidebar");
   const sidebarArea = workspaceAreaProps("sidebar", 0, gt`Threads`);
   const [sidebarRouteReveal] = useState<SidebarRouteReveal>(() => ({

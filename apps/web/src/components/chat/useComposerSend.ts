@@ -1,3 +1,4 @@
+import { useWorkbenchSurface } from "../../workbenchSurfaceRegistry";
 import { readConversationHostContext, submitConversationHostTurn } from "./conversationHost";
 import { trackSendDisplay } from "./sendTiming";
 import * as Equal from "effect/Equal";
@@ -343,6 +344,7 @@ interface ComposerSendInput {
  * when it fails.
  */
 export function useComposerSend(input: ComposerSendInput) {
+  const surface = useWorkbenchSurface();
   const m = useStableCallback(useMessages());
   const {
     environmentId,
@@ -1101,6 +1103,39 @@ export function useComposerSend(input: ComposerSendInput) {
       environmentContexts: composerEnvironmentContextsSnapshot,
       messageText: messageTextForSend,
     } = sendSnapshot;
+    const messageIdForSend = newMessageId();
+    const messageCreatedAt = new Date().toISOString();
+    let hostContext: string | null = null;
+    const hostController = new AbortController();
+    // Business selections are captured now, before any upload, transport or host preparation awaits.
+    const capturedHostTurn = surface?.captureTurn({
+      signal: hostController.signal,
+      threadId: threadIdForSend,
+      requestId: messageIdForSend,
+      projectId: activeProject.id,
+      draft: isLocalDraftThread,
+      draftId: draftId ?? undefined,
+      text: messageTextForSend,
+      files: [
+        ...composerImages.map((image) => image.file),
+        ...composerFilesSnapshot.flatMap((file) => (file.file ? [file.file] : [])),
+      ],
+      attachmentCount: composerAttachmentsSnapshot.length,
+      modelSelection: {
+        ...ctxSelectedModelSelection,
+        options: ctxSelectedModelSelection.options ?? [],
+      },
+    });
+    const prepareHostTurn = () => {
+      hostPreparation.current = hostController;
+      return (async () => {
+        if (await submitConversationHostTurn(capturedHostTurn, hostController.signal)) return true;
+        hostContext = await readConversationHostContext(capturedHostTurn, hostController.signal);
+        return false;
+      })().finally(() => {
+        if (hostPreparation.current === hostController) hostPreparation.current = null;
+      });
+    };
     let projectIsGitRepo = knownIsGitRepo;
     if (
       knownIsGitRepo === undefined &&
@@ -1235,40 +1270,6 @@ export function useComposerSend(input: ComposerSendInput) {
     const outgoingMessageContext = buildOutgoingMessageContext(
       composerAttachmentsSnapshot.map((attachment) => attachment.id),
     );
-    const messageIdForSend = newMessageId();
-    const messageCreatedAt = new Date().toISOString();
-    let hostContext: string | null = null;
-    const prepareHostTurn = async () => {
-      const controller = new AbortController();
-      hostPreparation.current = controller;
-      return submitConversationHostTurn({
-        signal: controller.signal,
-        threadId: threadIdForSend,
-        requestId: messageIdForSend,
-        text: messageTextForSend,
-        files: [
-          ...composerImages.map((image) => image.file),
-          ...composerFilesSnapshot.flatMap((file) => (file.file ? [file.file] : [])),
-        ],
-        attachmentCount: composerAttachmentsSnapshot.length,
-        modelSelection: {
-          ...ctxSelectedModelSelection,
-          options: ctxSelectedModelSelection.options ?? [],
-        },
-      })
-        .then(async (handledByHost) => {
-          if (handledByHost) return true;
-          hostContext = await readConversationHostContext(threadIdForSend, messageTextForSend, {
-            projectId: activeProject.id,
-            draft: isLocalDraftThread,
-            signal: controller.signal,
-          });
-          return false;
-        })
-        .finally(() => {
-          if (hostPreparation.current === controller) hostPreparation.current = null;
-        });
-    };
     const outgoingMessageText = formatOutgoingPrompt({
       provider: ctxSelectedProvider,
       model: ctxSelectedModel,

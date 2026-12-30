@@ -18,7 +18,8 @@ import { chunkLoadState } from "./lib/chunkReloadGuard";
 const stopTrackingKeyboardLayout = trackKeyboardLayout();
 import.meta.hot?.dispose(stopTrackingKeyboardLayout);
 
-const router = startAppServices();
+const { router, dispose: stopAppServices } = startAppServices();
+import.meta.hot?.dispose(stopAppServices);
 
 const cloudConfig = resolveCloudPublicConfig();
 const { clerkPublishableKey } = cloudConfig;

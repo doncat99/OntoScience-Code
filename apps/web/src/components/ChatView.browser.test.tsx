@@ -1,3 +1,5 @@
+import * as surfaceRegistry from "../workbenchSurfaceRegistry";
+vi.mock(import("../workbenchSurfaceRegistry"), { spy: true });
 import { recordServerClock } from "@t3tools/client-runtime/clock";
 import {
   scopeProjectRef,
@@ -714,21 +716,32 @@ it.each(["failure", "cancel", "handled"] as const)(
     const context = Promise.withResolvers<string | null>();
     const submitted = Promise.withResolvers<boolean>();
     const timings = vi.fn();
-    const submitTurn = vi.fn(() =>
+    const submitTurn = vi.fn((_event: unknown) =>
       outcome === "handled" ? submitted.promise : Promise.resolve(false),
     );
     using _environment = installFakeEnvironment([thread], { acceptCommands: true });
     await using _app = await openApp(`/${ENVIRONMENT_ID}/${thread.id}`);
     await expect.element(page.getByText(`Answer 0 for ${thread.id}.`)).toBeVisible();
+    const surface = new surfaceRegistry.WorkbenchSurfaceSession(
+      document.createElement("div"),
+      "/",
+      "workbench",
+      "workspace",
+      new AbortController().signal,
+    );
+    surface.setAttached(true);
+    using _surface = vi.spyOn(surfaceRegistry, "useWorkbenchSurface").mockReturnValue(surface);
     using _host = vi.spyOn(workbenchHost, "readWorkbenchHost").mockReturnValue({
+      workspaceId: "workspace",
+      signal: new AbortController().signal,
       httpBaseUrl: window.location.origin,
       wsBaseUrl: window.location.origin.replace("http", "ws"),
       readBearerToken: async () => "",
       conversation: {
-        submitTurn,
-        readContext: () => context.promise,
-        subscribe: () => () => {},
-        onState: () => {},
+        captureTurn: (event) => ({
+          submitTurn: () => submitTurn(event),
+          readContext: () => context.promise,
+        }),
         onSendTiming: timings,
       },
     });

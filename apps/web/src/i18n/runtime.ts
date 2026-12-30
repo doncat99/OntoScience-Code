@@ -9,8 +9,7 @@ let embeddedTranslations: Awaited<ReturnType<typeof getTranslationsSnapshot>> = 
 let requested: ReturnType<typeof resolveWebLocaleSelection> | undefined;
 let pending = Promise.resolve();
 let started = false;
-let subscribed = false;
-let hostLanguageObserver: MutationObserver | undefined;
+let stopI18n: (() => void) | undefined;
 
 async function activate(selection: ReturnType<typeof resolveWebLocaleSelection>): Promise<void> {
   let next = selection.formattingLocale;
@@ -61,20 +60,30 @@ function applyLanguageSetting(): void {
   pending = activate(selection);
 }
 
-export function startI18n(): void {
-  if (subscribed) return;
-  subscribed = true;
+export function startI18n(): () => void {
+  if (stopI18n) return stopI18n;
+  const stops: (() => void)[] = [];
   if (import.meta.env.T3_CONVERSATION_EMBEDDED) {
-    hostLanguageObserver = new MutationObserver(applyLanguageSetting);
+    const hostLanguageObserver = new MutationObserver(applyLanguageSetting);
     hostLanguageObserver.observe(document.documentElement, {
       attributes: true,
       attributeFilter: ["lang"],
     });
+    stops.push(() => hostLanguageObserver.disconnect());
   } else {
-    subscribeClientSettings(applyLanguageSetting);
+    stops.push(subscribeClientSettings(applyLanguageSetting));
     window.addEventListener("languagechange", applyLanguageSetting);
+    stops.push(() => window.removeEventListener("languagechange", applyLanguageSetting));
   }
   applyLanguageSetting();
+  const stop = () => {
+    if (stopI18n !== stop) return;
+    stops.forEach((stop) => stop());
+    requested = undefined;
+    stopI18n = undefined;
+  };
+  stopI18n = stop;
+  return stop;
 }
 
 export async function whenLocaleReady(): Promise<void> {

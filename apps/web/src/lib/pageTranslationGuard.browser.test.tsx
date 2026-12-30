@@ -29,7 +29,8 @@ function Status({ running }: { running: boolean }) {
 
 describe("guardDomAgainstPageTranslation", () => {
   it("keeps React committing after page translation replaced its text nodes", async () => {
-    guardDomAgainstPageTranslation();
+    using scope = new DisposableStack();
+    scope.defer(guardDomAgainstPageTranslation());
     await using screen = await render(<Status running />, { router: false });
     translatePage(screen.container);
 

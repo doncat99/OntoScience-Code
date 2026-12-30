@@ -85,7 +85,7 @@ import {
 import { resolveActiveThreadRouteRef, resolveThreadRouteTarget } from "./threadRoutes";
 
 /** Writes appearance settings onto the document, touching only the groups that changed. */
-function startClientAppearance(): void {
+function startClientAppearance(): () => void {
   const root = document.documentElement;
   let applied: ClientSettings | null = null;
   let appliedSeparateFonts: boolean | null = null;
@@ -144,9 +144,12 @@ function startClientAppearance(): void {
       });
     }
   };
-  subscribeClientSettings(apply);
-  subscribeLocalStorageKey(TYPOGRAPHY_ADVANCED_STORAGE_KEY, apply);
+  const stops = [
+    subscribeClientSettings(apply),
+    subscribeLocalStorageKey(TYPOGRAPHY_ADVANCED_STORAGE_KEY, apply),
+  ];
   apply();
+  return () => stops.forEach((stop) => stop());
 }
 
 function readOpenThreadRef(router: AppRouter): ScopedThreadRef | null {
@@ -162,7 +165,8 @@ function readOpenThreadRef(router: AppRouter): ScopedThreadRef | null {
  * Names the open thread and its project in the window title, or the app when none is open.
  * Screen readers read it on Alt+Tab, so it can lead with the thread and what it's doing.
  */
-function startDocumentTitle(router: AppRouter): void {
+function startDocumentTitle(router: AppRouter): () => void {
+  let disposed = false;
   const readOnGuestPage = () => router.state.matches.some((match) => match.routeId === "/guest");
   let openThreadRef = readOpenThreadRef(router);
   let onGuestPage = readOnGuestPage();
@@ -172,6 +176,7 @@ function startDocumentTitle(router: AppRouter): void {
       return;
     }
     const m = await getMessages();
+    if (disposed) return;
     // GuestPage titles the tab after the shared thread.
     if (onGuestPage || getClientSettings().broadcastMode) return;
     const thread =
@@ -234,13 +239,20 @@ function startDocumentTitle(router: AppRouter): void {
     write();
   };
   watchOpenThread();
-  appAtomRegistry.subscribe(primaryServerConfigAtom, write, { immediate: true });
-  appAtomRegistry.subscribe(environmentProjects.projectsAtom, write);
-  subscribeClientSettings(write);
-  subscribeClientSettingsHydration(write);
-  onLocaleChange(write);
-  router.subscribe("onResolved", updateOpenThread);
-  useComposerDraftStore.subscribe(updateOpenThread);
+  const stops = [
+    appAtomRegistry.subscribe(primaryServerConfigAtom, write, { immediate: true }),
+    appAtomRegistry.subscribe(environmentProjects.projectsAtom, write),
+    subscribeClientSettings(write),
+    subscribeClientSettingsHydration(write),
+    onLocaleChange(write),
+    router.subscribe("onResolved", updateOpenThread),
+    useComposerDraftStore.subscribe(updateOpenThread),
+  ];
+  return () => {
+    disposed = true;
+    unsubscribeOpenThread();
+    stops.forEach((stop) => stop());
+  };
 }
 
 /**
@@ -248,17 +260,27 @@ function startDocumentTitle(router: AppRouter): void {
  * onRendered only fires for a new href; onResolved also covers `router.invalidate()`, which
  * can swap the root between the bare outlet and the shell at the same address.
  */
-function startBrowserChromeThemeSync(router: AppRouter): void {
-  const resync = () => window.requestAnimationFrame(syncBrowserChromeTheme);
-  router.subscribe("onRendered", resync);
-  router.subscribe("onResolved", resync);
+function startBrowserChromeThemeSync(router: AppRouter): () => void {
+  let frame: number | undefined;
+  const resync = () => {
+    if (frame !== undefined) window.cancelAnimationFrame(frame);
+    frame = window.requestAnimationFrame(() => {
+      frame = undefined;
+      syncBrowserChromeTheme();
+    });
+  };
+  const stops = [router.subscribe("onRendered", resync), router.subscribe("onResolved", resync)];
+  return () => {
+    stops.forEach((stop) => stop());
+    if (frame !== undefined) window.cancelAnimationFrame(frame);
+  };
 }
 
 /**
  * Chat overlays belong to the thread they were opened in, so they drop when its view goes: the
  * route leaves the thread, or its pop-out closes.
  */
-function startThreadOverlayRetention(router: AppRouter): void {
+function startThreadOverlayRetention(router: AppRouter): () => void {
   const retain = () => {
     const target = resolveThreadRouteTarget(router.state.matches.at(-1)?.params ?? {});
     const draftSession =
@@ -273,25 +295,37 @@ function startThreadOverlayRetention(router: AppRouter): void {
           : null;
     retainThreadOverlaysForThread(threadRef ? scopedThreadKey(threadRef) : null);
   };
-  router.subscribe("onResolved", retain);
-  useThreadPopoutStore.subscribe((next, previous) => {
+  const stopRouter = router.subscribe("onResolved", retain);
+  const stopPopouts = useThreadPopoutStore.subscribe((next, previous) => {
     if (next.popouts.length >= previous.popouts.length) return;
     for (const popout of previous.popouts) {
       if (!next.popouts.includes(popout)) dismissChatOverlays(popout.key);
     }
     retain();
   });
+  return () => {
+    stopRouter();
+    stopPopouts();
+  };
 }
 
-/**
- * Starts every app-lifetime service once, before the first render, and returns the router.
- * They run for the life of the page, so their disposers are dropped here.
- */
+/** The native app and the embedded workbench release the same service scope. */
 export function startAppServices(
   options: { history?: RouterHistory; hostOwnsAppearance?: boolean } = {},
-): AppRouter {
+) {
+  const stops: (() => void)[] = [];
+  let disposed = false;
+  const keep = (stop: (() => void) | undefined) => {
+    if (stop) stops.push(stop);
+  };
+  const dispose = () => {
+    if (disposed) return;
+    disposed = true;
+    for (const stop of stops.reverse()) stop();
+    stops.length = 0;
+  };
   // Ahead of the history: the provider auth code must leave the address before anything reads it.
-  startProviderAuthDelivery();
+  keep(startProviderAuthDelivery());
 
   // Electron loads the app from a file-backed shell, so hash history avoids path resolution issues.
   const router = getRouter(
@@ -304,14 +338,15 @@ export function startAppServices(
   }
 
   syncDocumentPinchZoomAttribute();
-  installDesktopPasteAsText(window.desktopBridge, window);
-  guardDomAgainstPageTranslation();
+  keep(installDesktopPasteAsText(window.desktopBridge, window));
+  keep(guardDomAgainstPageTranslation());
 
-  startClientAppearance();
-  startI18n();
+  keep(startClientAppearance());
+  keep(startI18n());
   if (isElectron && !isLocalEnvironmentDisabled()) {
     const writeConnectionLabel = async () => {
       await whenLocaleReady();
+      if (disposed) return;
       const panel = document.getElementById("boot-shell-progress");
       if (!panel) return;
       const m = await getMessages();
@@ -320,52 +355,62 @@ export function startAppServices(
     void writeConnectionLabel();
     void ensureClientSettingsHydrated().then(writeConnectionLabel, () => undefined);
   }
-  void whenLocaleReady().then(() => startDocumentTitle(router));
-  startKeybindingsUpdateToasts();
-  startThreadNotifications(appAtomRegistry, router);
-  startHostEnvironmentLookup();
-  appAtomRegistry.subscribe(primaryRelayTracingAllowedAtom, setServerRelayTelemetry, {
-    immediate: true,
+  void whenLocaleReady().then(() => {
+    if (!disposed) keep(startDocumentTitle(router));
   });
-  startTelemetry();
-  startClientErrorReporting();
-  startEnvironmentThemeRepaint();
-  startThemeBackground();
-  startBrowserChromeThemeSync(router);
-  startDefaultThemeAdoption();
-  startModelPreferencesMigration();
-  startFollowingWorkspaceDefaults();
-  startGitHubStarPromptSync();
-  startAgentOpenedPreviews();
-  if (isElectron) startElectronBrowserHost();
-  startPreviewTitleRecording();
-  startBrowserProfileReporting();
-  registerOpenFavoriteEditorCommand();
-  startThreadOverlayRetention(router);
+  keep(startKeybindingsUpdateToasts());
+  keep(startThreadNotifications(appAtomRegistry, router));
+  keep(startHostEnvironmentLookup());
+  keep(
+    appAtomRegistry.subscribe(primaryRelayTracingAllowedAtom, setServerRelayTelemetry, {
+      immediate: true,
+    }),
+  );
+  keep(startTelemetry());
+  keep(startClientErrorReporting());
+  keep(startEnvironmentThemeRepaint());
+  keep(startThemeBackground());
+  keep(startBrowserChromeThemeSync(router));
+  keep(startDefaultThemeAdoption());
+  keep(startModelPreferencesMigration());
+  keep(startFollowingWorkspaceDefaults());
+  keep(startGitHubStarPromptSync());
+  keep(startAgentOpenedPreviews());
+  if (isElectron) keep(startElectronBrowserHost());
+  keep(startPreviewTitleRecording());
+  keep(startBrowserProfileReporting());
+  keep(registerOpenFavoriteEditorCommand());
+  keep(startThreadOverlayRetention(router));
   // Drafts promote as their server threads arrive, wherever the user is.
-  subscribeDraftThreadPromotion({
-    registry: appAtomRegistry,
-    threadShellAtom: environmentThreadShells.quietThreadShellAtom,
-    threadRefsAtom: environmentThreadShells.threadRefsAtom,
-  });
-  subscribeComposerDraftModelReconciliation({
-    registry: appAtomRegistry,
-    threadShellAtom: environmentThreadShells.threadShellAtom,
-    threadRefsAtom: environmentThreadShells.threadRefsAtom,
-    shellStateAtom: environmentShell.stateAtom,
-    pendingThreadIdsAtom: threadEnvironment.pendingThreadIdsAtom,
-  });
-  subscribeMovedComposerDrafts({
-    registry: appAtomRegistry,
-    threadShellAtom: environmentThreadShells.quietThreadShellAtom,
-    threadRefsAtom: environmentThreadShells.threadRefsAtom,
-    catalogValueAtom: environmentCatalog.catalogValueAtom,
-  });
-  installIdleThreadPages();
-  startMainAppLocationTracking(router);
-  startWorkspaceFocus(router);
-  startThreadVisitedMigration(appAtomRegistry);
-  startSshPasswordPromptQueue();
+  keep(
+    subscribeDraftThreadPromotion({
+      registry: appAtomRegistry,
+      threadShellAtom: environmentThreadShells.quietThreadShellAtom,
+      threadRefsAtom: environmentThreadShells.threadRefsAtom,
+    }),
+  );
+  keep(
+    subscribeComposerDraftModelReconciliation({
+      registry: appAtomRegistry,
+      threadShellAtom: environmentThreadShells.threadShellAtom,
+      threadRefsAtom: environmentThreadShells.threadRefsAtom,
+      shellStateAtom: environmentShell.stateAtom,
+      pendingThreadIdsAtom: threadEnvironment.pendingThreadIdsAtom,
+    }),
+  );
+  keep(
+    subscribeMovedComposerDrafts({
+      registry: appAtomRegistry,
+      threadShellAtom: environmentThreadShells.quietThreadShellAtom,
+      threadRefsAtom: environmentThreadShells.threadRefsAtom,
+      catalogValueAtom: environmentCatalog.catalogValueAtom,
+    }),
+  );
+  keep(installIdleThreadPages());
+  keep(startMainAppLocationTracking(router));
+  keep(startWorkspaceFocus(router));
+  keep(startThreadVisitedMigration(appAtomRegistry));
+  keep(startSshPasswordPromptQueue());
 
-  return router;
+  return { router, dispose };
 }

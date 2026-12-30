@@ -10,6 +10,8 @@ describe("embedded native workbench host", () => {
   it("uses the explicit environment and live host credential without changing browser location", async () => {
     const readBearerToken = vi.fn().mockResolvedValue("scoped-credential");
     configureWorkbenchHost({
+      workspaceId: "workspace",
+      signal: new AbortController().signal,
       httpBaseUrl: "http://127.0.0.1:13775",
       wsBaseUrl: "ws://127.0.0.1:13775",
       readBearerToken,
@@ -25,6 +27,8 @@ describe("embedded native workbench host", () => {
   it("exposes the host brand before native app modules initialize", async () => {
     const { configureWorkbenchHost, readWorkbenchHost } = await import("./workbenchHost");
     configureWorkbenchHost({
+      workspaceId: "workspace",
+      signal: new AbortController().signal,
       httpBaseUrl: "http://127.0.0.1:13775",
       wsBaseUrl: "ws://127.0.0.1:13775",
       branding: { appName: "OntoScience", markUrl: "/app-icon.png" },
@@ -41,6 +45,8 @@ describe("embedded native workbench host", () => {
   it("rejects an empty hosted app name or a non-app-local mark", async () => {
     const { configureWorkbenchHost } = await import("./workbenchHost");
     const base = {
+      workspaceId: "workspace",
+      signal: new AbortController().signal,
       httpBaseUrl: "http://127.0.0.1:1",
       wsBaseUrl: "ws://127.0.0.1:1",
       readBearerToken: async () => "token",
@@ -60,6 +66,8 @@ describe("embedded native workbench host", () => {
     const { configureWorkbenchHost } = await import("./workbenchHost");
     expect(() =>
       configureWorkbenchHost({
+        workspaceId: "workspace",
+        signal: new AbortController().signal,
         httpBaseUrl: "https://host.example",
         wsBaseUrl: "ws://host.example",
         readBearerToken: async () => "token",
@@ -67,6 +75,8 @@ describe("embedded native workbench host", () => {
     ).toThrow();
     expect(() =>
       configureWorkbenchHost({
+        workspaceId: "workspace",
+        signal: new AbortController().signal,
         httpBaseUrl: "http://127.0.0.1:1",
         wsBaseUrl: "ws://127.0.0.1:2",
         readBearerToken: async () => "token",
@@ -77,6 +87,8 @@ describe("embedded native workbench host", () => {
   it("rejects rebinding the page to another account runtime", async () => {
     const { configureWorkbenchHost } = await import("./workbenchHost");
     const options = {
+      workspaceId: "workspace",
+      signal: new AbortController().signal,
       httpBaseUrl: "http://127.0.0.1:1",
       wsBaseUrl: "ws://127.0.0.1:1",
       readBearerToken: async () => "token",

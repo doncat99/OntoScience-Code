@@ -1,38 +1,23 @@
 import { expect, it, vi } from "vite-plus/test";
 import { act, render } from "../../../test/render";
-import {
-  configureWorkbenchHost,
-  type ConversationHost,
-  type ConversationHostCommand,
-} from "../../workbenchHost";
+import { WorkbenchSurfaceContext, WorkbenchSurfaceSession } from "../../workbenchSurfaceRegistry";
 import { submitConversationHostTurn, useConversationHost } from "./conversationHost";
 
-const host: ConversationHost = {
-  readContext: async () => null,
-  subscribe: () => () => {},
-  onState: () => {},
-};
-configureWorkbenchHost({
-  httpBaseUrl: "http://localhost",
-  wsBaseUrl: "ws://localhost",
-  readBearerToken: async () => "",
-  conversation: host,
-});
-
-it("stages files-only drafts without replacing existing text and reports failures", async () => {
-  let receive: ((command: ConversationHostCommand) => void) | undefined;
-  const onState = vi.fn();
-  Object.assign(host, {
-    readContext: async () => null,
-    subscribe: (_id: string, listener: (command: ConversationHostCommand) => void) => {
-      receive = listener;
-      return () => {};
-    },
-    onState,
-  });
+it("stages files-only drafts on the addressed surface and reports failures", async () => {
+  const session = new WorkbenchSurfaceSession(
+    document.createElement("div"),
+    "/env/thread",
+    "compact",
+    "workspace",
+    new AbortController().signal,
+  );
+  session.setAttached(true);
+  const onEvent = vi.fn();
+  session.observe(onEvent);
   const draft = vi.fn(async (_text: string | undefined, _files?: File[]) => {});
   function Harness() {
     useConversationHost({
+      primary: true,
       threadId: "thread",
       draft,
       send: async () => {},
@@ -45,49 +30,38 @@ it("stages files-only drafts without replacing existing text and reports failure
     });
     return null;
   }
-  await using _screen = await render(<Harness />);
+  await using _screen = await render(
+    <WorkbenchSurfaceContext value={session}>
+      <Harness />
+    </WorkbenchSurfaceContext>,
+    { router: false, locale: false },
+  );
   const file = new File(["evidence"], "evidence.txt", { type: "text/plain" });
-  await act(async () => {
-    receive?.({ type: "draft", threadId: "thread", files: [file] });
-  });
+  await act(async () => session.dispatch({ type: "draft", threadId: "thread", files: [file] }));
   expect(draft).toHaveBeenCalledWith(undefined, [file]);
-  await act(async () => {
-    receive?.({ type: "draft", threadId: "other", files: [file] });
-  });
-  expect(draft).toHaveBeenCalledTimes(1);
+  expect(() => session.dispatch({ type: "draft", threadId: "other", files: [file] })).toThrow();
   draft.mockRejectedValueOnce(new Error("Attachment upload failed."));
-  await act(async () => {
-    receive?.({ type: "draft", threadId: "thread", requestId: "attach-1", files: [file] });
-  });
-  expect(onState).toHaveBeenCalledWith({
-    threadId: "thread",
-    requestId: "attach-1",
-    runId: null,
-    content: "",
-    streaming: false,
-    error: "Attachment upload failed.",
+  await act(async () =>
+    session.dispatch({ type: "draft", threadId: "thread", requestId: "attach-1", files: [file] }),
+  );
+  expect(onEvent).toHaveBeenCalledWith({
+    type: "state",
+    state: {
+      threadId: "thread",
+      requestId: "attach-1",
+      runId: null,
+      content: "",
+      streaming: false,
+      error: "Attachment upload failed.",
+    },
   });
 });
-
-it("delegates only explicitly selected business turns with the actual model and attachment boundary", async () => {
-  const event = {
-    threadId: "thread",
-    text: "Analyze evidence",
-    attachmentCount: 1,
-    modelSelection: {
-      instanceId: "codex-managed",
-      model: "selected-model",
-      options: [{ id: "verbosity", value: "high" }],
-    },
-  };
-  delete host.submitTurn;
-  expect(await submitConversationHostTurn(event)).toBe(false);
+it("submits the captured business turn without rereading current UI state", async () => {
+  const signal = new AbortController().signal;
+  expect(await submitConversationHostTurn({ readContext: async () => null }, signal)).toBe(false);
   const submitTurn = vi.fn(async () => true);
-  host.submitTurn = submitTurn;
-  expect(await submitConversationHostTurn(event)).toBe(true);
-  expect(submitTurn).toHaveBeenCalledWith(event);
+  const captured = { readContext: async () => null, submitTurn };
+  expect(await submitConversationHostTurn(captured, signal)).toBe(true);
   submitTurn.mockRejectedValueOnce(new Error("Business capability is not ready."));
-  await expect(submitConversationHostTurn(event)).rejects.toThrow(
-    "Business capability is not ready.",
-  );
+  await expect(submitConversationHostTurn(captured, signal)).rejects.toThrow("not ready");
 });

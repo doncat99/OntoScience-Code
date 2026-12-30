@@ -1,3 +1,4 @@
+import { useWorkbenchSurface } from "../../workbenchSurfaceRegistry";
 import { useConversationLayout } from "../../conversationLayout";
 import { copySnapshot } from "./copySnapshot";
 import { composerRequiresModifier } from "@t3tools/client-runtime/composer-shortcut-context";
@@ -141,7 +142,6 @@ import {
   replaceTextRange,
 } from "../../composer-logic";
 import { DEFAULT_COMPOSER_PLACEHOLDER } from "../../composerPlaceholder";
-import { readWorkbenchHost } from "../../workbenchHost";
 import { deriveComposerSendState, getAntigravitySendBlockReason } from "../ChatView.logic";
 import { threadHasStarted } from "../../lib/chatThreadActions";
 import {
@@ -755,6 +755,7 @@ function createComposerCitationVoiceDraft(input: {
 }
 
 export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps) {
+  const nativeSurface = useWorkbenchSurface();
   const gt = useGT();
   const m = useMessages();
   const {
@@ -5544,13 +5545,15 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                   <ComposerHostTools
                     state={{
                       threadId: activeThreadId ?? routeThreadRef.threadId,
+                      draftId: draftId ?? undefined,
+                      attachmentCount: composerImages.length + composerFiles.length,
                       prompt,
                       modelSelection: { instanceId: selectedInstanceId, model: selectedModel },
                       contextWindow: props.hostContextWindow ?? null,
                     }}
                   />
                 ) : null}
-                {composerAttachButton && !readWorkbenchHost()?.onComposerToolsChange ? (
+                {composerAttachButton && !nativeSurface ? (
                   <div className="me-2">{composerAttachButton}</div>
                 ) : null}
                 {keys.length > 0 ? (
@@ -5614,7 +5617,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
                     keepFullHistory={props.keepFullHistory}
                     onToggleKeepFullHistory={props.onToggleKeepFullHistory}
                   >
-                    {!readWorkbenchHost()?.onComposerToolsChange ? speechControls : null}
+                    {!nativeSurface ? speechControls : null}
                     <VoiceInputSetup
                       environmentId={speechInput.transcriptionEnvironmentId}
                       open={speechInput.setup.open}

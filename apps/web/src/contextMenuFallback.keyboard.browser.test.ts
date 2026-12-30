@@ -48,6 +48,8 @@ const portal = document.createElement("div");
 portal.className = "t3-native-workbench";
 document.body.append(portal);
 configureWorkbenchHost({
+  workspaceId: "workspace",
+  signal: new AbortController().signal,
   httpBaseUrl: "http://localhost",
   wsBaseUrl: "ws://localhost",
   readBearerToken: async () => "",

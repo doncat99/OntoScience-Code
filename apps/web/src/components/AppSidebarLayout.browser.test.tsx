@@ -1,3 +1,4 @@
+import { WorkbenchSurfaceContext, WorkbenchSurfaceSession } from "../workbenchSurfaceRegistry";
 import { page, userEvent } from "vite-plus/test/browser";
 import { describe, expect, it, vi } from "vite-plus/test";
 
@@ -32,13 +33,27 @@ describe("sidebar toggle shortcut", () => {
       httpBaseUrl: "http://127.0.0.1:3773",
       wsBaseUrl: "ws://127.0.0.1:3773",
       readBearerToken: async () => "test",
+      workspaceId: "workspace",
+      signal: new AbortController().signal,
+    });
+    const surface = new WorkbenchSurfaceSession(
+      document.createElement("div"),
+      "/",
+      "workbench",
+      "workspace",
+      new AbortController().signal,
+    );
+    surface.setPresentation({
       getRegionContainer: (region) => (region === "sidebar" ? sidebar : null),
       onToggleSidebar,
+      onPanelStateChange: () => {},
     });
     await using screen = await render(
-      <AppSidebarLayout>
-        <div />
-      </AppSidebarLayout>,
+      <WorkbenchSurfaceContext value={surface}>
+        <AppSidebarLayout>
+          <div />
+        </AppSidebarLayout>
+      </WorkbenchSurfaceContext>,
     );
     const toggle = screen.getByRole("button", { name: "Toggle main sidebar" });
     await userEvent.click(toggle);
