@@ -1,5 +1,10 @@
 # Contributing
 
+This is the independently maintained OntoScience Code fork. Submit fork issues and changes to
+[doncat99/OntoScience-Code](https://github.com/doncat99/OntoScience-Code).
+The guidance below is retained from upstream and describes upstream contribution policies,
+not an assertion that this fork is maintained by T3 Tools, Inc.
+
 T3 Code is a project built by and for the community of agentic devs pushing the absolute limits of
 modern AI tools.
 

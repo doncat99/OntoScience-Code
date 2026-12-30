@@ -98,7 +98,7 @@ export const makeWithRelease = Effect.fn("ProviderAuthService.makeWithRelease")(
         instanceId,
         operation,
         detail: instance
-          ? "This provider does not support sign-in in T3 Code."
+          ? "This provider does not support sign-in in OntoScience Code."
           : "This provider instance is no longer available.",
       });
     }

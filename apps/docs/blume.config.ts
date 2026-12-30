@@ -30,37 +30,29 @@ function sidebarFromReadme() {
 }
 
 export default defineConfig({
-  title: "T3 Code Docs",
+  title: "OntoScience Code Docs",
   description:
-    "How to install, use, and run T3 Code, the open-source control plane for coding agents.",
-  logo: { image: "/logo.svg", text: "Code", href: "https://t3.codes" },
-  github: { owner: "pingdotgg", repo: "t3code", dir: "apps/docs" },
+    "How to install, use, and run OntoScience Code, the open-source control plane for coding agents.",
+  logo: {
+    image: "/logo.svg",
+    text: "OntoScience Code",
+    href: "https://github.com/doncat99/OntoScience-Code",
+  },
+  github: { owner: "doncat99", repo: "OntoScience-Code", dir: "apps/docs" },
   theme: { mode: "dark", toggle: false },
   content: { root: DOCS_ROOT },
   navigation: {
     sidebar: sidebarFromReadme(),
-    actions: [{ href: "https://t3.codes/download", label: "Download" }],
+    actions: [{ href: "https://github.com/doncat99/OntoScience-Code/releases", label: "Download" }],
     // The footer lists GitHub as a text link, like t3.codes.
     repo: false,
   },
   // Mirrors the t3.codes footer in apps/marketing/src/layouts/Layout.astro.
   footer: {
-    copyright: `© ${new Date().getFullYear()} T3 Tools Inc · MIT licensed`,
+    copyright: `© ${new Date().getFullYear()} OntoScience Code · upstream notices in LICENSE`,
     links: [
-      { label: "GitHub", href: "https://github.com/pingdotgg/t3code" },
-      { label: "Discord", href: "https://discord.gg/jn4EGJjrvv" },
-      { label: "Download", href: "https://t3.codes/download" },
-      {
-        label: "iOS app",
-        href: "https://apps.apple.com/us/app/t3-code-remote-claude-more/id6787819824",
-      },
-      {
-        label: "Android app",
-        href: "https://play.google.com/store/apps/details?id=com.t3tools.t3code",
-      },
-      { label: "Terms", href: "https://t3.codes/terms-of-service" },
-      { label: "Privacy", href: "https://t3.codes/privacy-policy" },
-      { label: "Security", href: "https://t3.codes/security-policy" },
+      { label: "GitHub", href: "https://github.com/doncat99/OntoScience-Code" },
+      { label: "Releases", href: "https://github.com/doncat99/OntoScience-Code/releases" },
     ],
   },
   ai: { openInChat: false },

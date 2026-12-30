@@ -1792,22 +1792,24 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
       }),
   );
 
-  it.effect("gives native subagents T3 Code's instructions without the thread's model", () =>
-    Effect.gen(function* () {
-      const forSubagents = buildRuntimeInstructions({ harness: "OpenCode" });
-      const { thread } = yield* openResumed([
-        ...promptSeq(),
-        execStart(),
-        ...subagentStart(SESSION, "call-middle", MIDDLE, "Middle", true, forSubagents),
-        returnedRunning("call-middle", MIDDLE),
-        execStart(MIDDLE),
-        ...subagentStart(MIDDLE, "call-deep", DEEP, "Deep", true, forSubagents),
-        // A child of a session T3 Code does not own gets nothing.
-        ev("session.created", childCreated(CHILD, { parentID: "ses_unowned" })),
-        execOk(),
-      ]);
-      assert.equal((yield* thread.turn("hi")).terminal.status, "completed");
-    }),
+  it.effect(
+    "gives native subagents OntoScience Code's instructions without the thread's model",
+    () =>
+      Effect.gen(function* () {
+        const forSubagents = buildRuntimeInstructions({ harness: "OpenCode" });
+        const { thread } = yield* openResumed([
+          ...promptSeq(),
+          execStart(),
+          ...subagentStart(SESSION, "call-middle", MIDDLE, "Middle", true, forSubagents),
+          returnedRunning("call-middle", MIDDLE),
+          execStart(MIDDLE),
+          ...subagentStart(MIDDLE, "call-deep", DEEP, "Deep", true, forSubagents),
+          // A child of a session OntoScience Code does not own gets nothing.
+          ev("session.created", childCreated(CHILD, { parentID: "ses_unowned" })),
+          execOk(),
+        ]);
+        assert.equal((yield* thread.turn("hi")).terminal.status, "completed");
+      }),
   );
 
   it.effect("stops a foreground subagent's background subagent after the turn ended", () =>
@@ -2189,7 +2191,7 @@ it.layer(testLayer)("OpenCode2 adapter", (it) => {
       assert.equal(ended.status, "failed");
       assert.equal(
         ended.failure?.message,
-        "OpenCode is waiting on a request T3 Code couldn't answer.",
+        "OpenCode is waiting on a request OntoScience Code couldn't answer.",
       );
       assert.equal(response._tag, s.outcome);
     }),

@@ -41,7 +41,7 @@ const {
   description = t.defaultDescription,
   pageClass,
   jsonLd = [],
-  noindex = false,
+  noindex = true,
 } = Astro.props;
 const currentLocale = localeInfo(locale);
 const homeHref = localizedHref(locale, "/");
@@ -108,6 +108,12 @@ const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
     <script is:inline type="application/ld+json" set:html={structuredData} />
   </head>
   <body>
+    <aside aria-label="Upstream reference" style="padding: 1rem; background: var(--bg, #161616); color: var(--text, #f5f5f5); border-bottom: 1px solid currentColor;">
+      This directory contains the upstream T3 Code website for reference. It is not the
+      OntoScience Code website. The policies, testimonials, downloads and service offers below
+      belong to the upstream project and do not describe this fork.
+      <a href="https://github.com/doncat99/OntoScience-Code">OntoScience Code repository</a>
+    </aside>
     <div class:list={["page", pageClass]}>
       <nav class="nav">
         <div class="nav-inner">

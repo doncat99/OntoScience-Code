@@ -46,14 +46,14 @@
     ["port"],
     ", version ",
     ["version"],
-    "). If a OntoScience Code app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen OntoScience Code. You can also set a separate T3CODE_HOME and pair with the running server."
+    "). If an OntoScience Code app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen OntoScience Code. You can also set a separate T3CODE_HOME and pair with the running server."
   ],
   "c65fc4a0bf1c69d6": [
     "Another OntoScience Code server (for example `t3 serve`, or one started over SSH) is using this T3 home (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). If a OntoScience Code app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen OntoScience Code. You can also set a separate T3CODE_HOME and pair with the running server."
+    "). If an OntoScience Code app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen OntoScience Code. You can also set a separate T3CODE_HOME and pair with the running server."
   ],
   "98f22d2462790e6b": "¿Desactivar el entorno local?",
   "ca6eb94ac548ccaa": "The background service is already running, so OntoScience Code can't start its own server. The service keeps running, and you can connect to it in Settings → Environments.",
@@ -177,8 +177,7 @@
   "d0e24bc088b596e9": "Explorar…",
   "823f1de841139edb": "Usa solo código de confianza.",
   "bcc8af7701664bbc": "Esta interfaz y sus futuras modificaciones pueden acceder a tus entornos conectados y ejecutar comandos con tus permisos.",
-  "913be9aaf7c9ef7c": "Úsala bajo tu responsabilidad. La responsabilidad de T3 Tools es limitada.",
-  "5b9857a9cd0e7a6f": "Términos de servicio",
+  "9b93b3c15f62a3ed": "Use at your own risk.",
   "da5fddb339325f89": "Guía de interfaces personalizadas",
   "cb27bf7770f47446": "Confiar y usar",
   "0b5b18ce5695dd0c": "Ha cambiado la identidad del servidor de la interfaz",

@@ -566,7 +566,7 @@ export function settleProviderInstanceSave(
     ? {
         saved: false,
         error: resolve(
-          msg("This environment does not support this setting. Update T3 Code on it."),
+          msg("This environment does not support this setting. Update OntoScience Code on it."),
         ),
       }
     : { saved: true, instance };
@@ -704,7 +704,9 @@ export function describeProviderInstance(
             msg`The selected project has no checkout on ${{ environment: config.environment.label }}.`,
           )
         : enablement.projectDenial === "unsupported"
-          ? resolve(msg("This environment does not support this setting. Update T3 Code on it."))
+          ? resolve(
+              msg("This environment does not support this setting. Update OntoScience Code on it."),
+            )
           : enablement.mixed
             ? resolve(msg("On in some of this project's checkouts, off in others."))
             : enablement.overridden
@@ -720,7 +722,7 @@ export function describeProviderInstance(
       isManagedSettingPath(managedPolicy, `providerInstances.${instanceId}`)
         ? resolve(msg`Managed by ${{ organization: managedPolicy.organization }}.`)
         : undefined,
-    /** A managed Codex runtime takes its path and home from T3 Code, so it has no fields. */
+    /** A managed Codex runtime takes its path and home from OntoScience Code, so it has no fields. */
     configFields:
       definition === undefined ||
       (driver === "codex" && readCodexSetupMode(instance.config) === "managed")

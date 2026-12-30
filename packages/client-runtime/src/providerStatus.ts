@@ -223,7 +223,7 @@ export function managedProviderStatusTone(
   return "success";
 }
 
-/** The version a provider runs. One not installed may still name the version T3 Code would install. */
+/** The version a provider runs. One not installed may still name the version OntoScience Code would install. */
 export const installedProviderVersion = (provider: ServerProvider | undefined) =>
   provider?.installed === true ? getProviderVersionLabel(provider.version) : null;
 

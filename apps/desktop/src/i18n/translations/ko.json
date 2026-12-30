@@ -46,14 +46,14 @@
     ["port"],
     ", version ",
     ["version"],
-    "). If a OntoScience Code app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen OntoScience Code. You can also set a separate T3CODE_HOME and pair with the running server."
+    "). If an OntoScience Code app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen OntoScience Code. You can also set a separate T3CODE_HOME and pair with the running server."
   ],
   "c65fc4a0bf1c69d6": [
     "Another OntoScience Code server (for example `t3 serve`, or one started over SSH) is using this T3 home (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). If a OntoScience Code app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen OntoScience Code. You can also set a separate T3CODE_HOME and pair with the running server."
+    "). If an OntoScience Code app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen OntoScience Code. You can also set a separate T3CODE_HOME and pair with the running server."
   ],
   "98f22d2462790e6b": "로컬 환경을 끌까요?",
   "ca6eb94ac548ccaa": "The background service is already running, so OntoScience Code can't start its own server. The service keeps running, and you can connect to it in Settings → Environments.",
@@ -177,8 +177,7 @@
   "d0e24bc088b596e9": "찾아보기…",
   "823f1de841139edb": "신뢰하는 코드만 사용하세요.",
   "bcc8af7701664bbc": "이 프런트엔드와 이후 변경 사항은 연결된 환경에 접근하고 사용자의 권한으로 명령을 실행할 수 있습니다.",
-  "913be9aaf7c9ef7c": "사용에 따른 위험은 사용자가 부담합니다. T3 Tools의 책임은 제한됩니다.",
-  "5b9857a9cd0e7a6f": "서비스 약관",
+  "9b93b3c15f62a3ed": "Use at your own risk.",
   "da5fddb339325f89": "사용자 지정 프런트엔드 가이드",
   "cb27bf7770f47446": "신뢰하고 사용",
   "0b5b18ce5695dd0c": "프런트엔드 서버의 식별 정보가 변경되었습니다",

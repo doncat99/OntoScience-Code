@@ -46,14 +46,14 @@
     ["port"],
     ", version ",
     ["version"],
-    "). If a OntoScience Code app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen OntoScience Code. You can also set a separate T3CODE_HOME and pair with the running server."
+    "). If an OntoScience Code app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen OntoScience Code. You can also set a separate T3CODE_HOME and pair with the running server."
   ],
   "c65fc4a0bf1c69d6": [
     "Another OntoScience Code server (for example `t3 serve`, or one started over SSH) is using this T3 home (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). If a OntoScience Code app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen OntoScience Code. You can also set a separate T3CODE_HOME and pair with the running server."
+    "). If an OntoScience Code app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen OntoScience Code. You can also set a separate T3CODE_HOME and pair with the running server."
   ],
   "98f22d2462790e6b": "Stänga av den lokala miljön?",
   "ca6eb94ac548ccaa": "The background service is already running, so OntoScience Code can't start its own server. The service keeps running, and you can connect to it in Settings → Environments.",
@@ -177,8 +177,7 @@
   "d0e24bc088b596e9": "Bläddra…",
   "823f1de841139edb": "Använd bara kod du litar på.",
   "bcc8af7701664bbc": "Gränssnittet och framtida ändringar kan komma åt dina anslutna miljöer och köra kommandon med dina behörigheter.",
-  "913be9aaf7c9ef7c": "Använd på egen risk. T3 Tools har begränsat ansvar.",
-  "5b9857a9cd0e7a6f": "Användarvillkor",
+  "9b93b3c15f62a3ed": "Use at your own risk.",
   "da5fddb339325f89": "Guide till anpassade gränssnitt",
   "cb27bf7770f47446": "Lita på och använd",
   "0b5b18ce5695dd0c": "Gränssnittsserverns identitet har ändrats",
