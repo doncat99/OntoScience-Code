@@ -69,6 +69,7 @@ import { useComposerDraftStore } from "../composerDraftStore";
 import { makeThreadFixture, makeThreadProjectionFixture } from "../test-fixtures";
 import {
   getAntigravitySendBlockReason,
+  composerProviderCandidates,
   resolveComposerProviderSelection,
   peekRememberedThreadTimeline,
   rememberReadyThreadTimeline,
@@ -419,6 +420,72 @@ describe("resolveComposerProviderSelection", () => {
     });
     expect(selection.selectedProviderEntry).toBeUndefined();
     expect(selection.unavailableProviderInstanceId).toBe(hosted.instanceId);
+  });
+
+  it("uses the host's exact provider instance before an explicit T3 draft/sticky provider", () => {
+    const ontoscience = entry("ontoscience", "hostOntoScience");
+    const codex = entry("codex", "codex-managed");
+    const candidates = composerProviderCandidates({
+      hostProviderInstanceId: ontoscience.instanceId,
+      draftActiveProvider: codex.instanceId,
+      draftModelSelectionApplies: true,
+      draftModelSelectionExplicit: true,
+      threadStarted: false,
+      fallbackInstanceIds: [codex.instanceId],
+    });
+
+    const selection = resolveComposerProviderSelection({
+      entries: [codex, ontoscience],
+      candidateInstanceIds: candidates,
+      lockedProvider: null,
+      lockedInstanceId: null,
+    });
+
+    expect(selection.selectedProviderEntry?.instanceId).toBe(ontoscience.instanceId);
+  });
+
+  it("keeps the active thread's provider identity over a changed host default", () => {
+    const ontoscience = entry("ontoscience", "hostOntoScience");
+    const codex = entry("codex", "codex-managed");
+    const candidates = composerProviderCandidates({
+      hostProviderInstanceId: ontoscience.instanceId,
+      draftActiveProvider: codex.instanceId,
+      draftModelSelectionApplies: true,
+      draftModelSelectionExplicit: true,
+      threadStarted: true,
+      fallbackInstanceIds: [ontoscience.instanceId],
+    });
+
+    const selection = resolveComposerProviderSelection({
+      entries: [ontoscience, codex],
+      candidateInstanceIds: candidates,
+      lockedProvider: codex.driverKind,
+      lockedInstanceId: codex.instanceId,
+    });
+
+    expect(selection.selectedProviderEntry?.instanceId).toBe(codex.instanceId);
+  });
+
+  it("uses T3's explicit draft selection only when the host has no current agent", () => {
+    const ontoscience = entry("ontoscience", "hostOntoScience");
+    const codex = entry("codex", "codex-managed");
+    const candidates = composerProviderCandidates({
+      hostProviderInstanceId: null,
+      draftActiveProvider: codex.instanceId,
+      draftModelSelectionApplies: true,
+      draftModelSelectionExplicit: true,
+      threadStarted: false,
+      fallbackInstanceIds: [ontoscience.instanceId],
+    });
+
+    const selection = resolveComposerProviderSelection({
+      entries: [ontoscience, codex],
+      candidateInstanceIds: candidates,
+      lockedProvider: null,
+      lockedInstanceId: null,
+    });
+
+    expect(selection.selectedProviderEntry?.instanceId).toBe(codex.instanceId);
   });
 
   it("does not continue an existing Antigravity thread in another profile after deletion", () => {

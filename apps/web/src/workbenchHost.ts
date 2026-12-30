@@ -76,6 +76,15 @@ export interface OntoScienceWorkbenchPreferences {
 }
 
 export interface WorkbenchHostOptions {
+  /** The host application's exact execution provider. It takes precedence over T3's sticky draft fallback. */
+  readonly readCurrentProviderInstanceId?: () => string | null;
+  readonly subscribeCurrentProviderInstanceId?: (listener: () => void) => () => void;
+  /** Persist a deliberate provider/model choice in the host's canonical preference owner. */
+  readonly onModelSelectionChange?: (selection: {
+    readonly providerInstanceId: string;
+    readonly model: string;
+    readonly options: ReadonlyArray<{ readonly id: string; readonly value: string | boolean }>;
+  }) => void | Promise<void>;
   /** Project app-owned preferences into this embedded workbench without persisting a second copy. */
   readonly readOntoSciencePreferences?: () => OntoScienceWorkbenchPreferences;
   readonly subscribeOntoSciencePreferences?: (listener: () => void) => () => void;

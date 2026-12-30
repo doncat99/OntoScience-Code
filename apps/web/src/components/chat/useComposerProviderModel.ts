@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from "react";
 import {
   type DraftId,
   deriveEffectiveComposerModelState,
@@ -7,7 +8,7 @@ import { draftModelSelectionApplies } from "../../lib/chatThreadActions";
 import type { ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
-import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import type { ServerProvider } from "@t3tools/contracts/server";
 import {
   NO_PROVIDER_MODEL_SELECTION,
@@ -16,9 +17,11 @@ import {
 } from "../../providerInstances";
 import { type UnifiedSettings } from "@t3tools/contracts/settings";
 import { getComposerPromptInjectionState, getComposerProviderState } from "./composerProviderState";
-import { resolveComposerProviderSelection } from "../ChatView.logic";
+import { composerProviderCandidates, resolveComposerProviderSelection } from "../ChatView.logic";
+import { readWorkbenchHost } from "../../workbenchHost";
 
 const NO_PROVIDER_MODELS: ServerProvider["models"] = [];
+const noHostSubscription = () => () => undefined;
 
 /**
  * The provider instances the composer offers, which one is selected, and the model and options
@@ -51,6 +54,15 @@ export function useComposerProviderModel(
     threadStarted,
   } = input;
   const draftModelState = useComposerDraftModelState(threadRef);
+  const host = readWorkbenchHost();
+  const hostInstanceId = useSyncExternalStore(
+    host?.subscribeCurrentProviderInstanceId ?? noHostSubscription,
+    () => {
+      const instanceId = host?.readCurrentProviderInstanceId?.();
+      return instanceId ? ProviderInstanceId.make(instanceId) : null;
+    },
+    () => null,
+  );
   const providerInstanceEntries: ReadonlyArray<ProviderInstanceEntry> = providerInstanceEntriesFor(
     providerStatuses,
     settings,
@@ -58,12 +70,14 @@ export function useComposerProviderModel(
   );
   const selection = resolveComposerProviderSelection({
     entries: providerInstanceEntries,
-    candidateInstanceIds: [
-      draftModelSelectionApplies(draftModelState, threadStarted)
-        ? draftModelState.activeProvider
-        : null,
-      ...candidateInstanceIds,
-    ],
+    candidateInstanceIds: composerProviderCandidates({
+      hostProviderInstanceId: hostInstanceId,
+      draftActiveProvider: draftModelState.activeProvider,
+      draftModelSelectionApplies: draftModelSelectionApplies(draftModelState, threadStarted),
+      draftModelSelectionExplicit: draftModelState.modelSelectionExplicit,
+      threadStarted,
+      fallbackInstanceIds: candidateInstanceIds,
+    }),
     lockedProvider,
     lockedInstanceId,
   });

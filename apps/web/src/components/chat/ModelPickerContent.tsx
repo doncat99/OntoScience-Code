@@ -105,6 +105,7 @@ function dedupeModelPickerSearchMatches(
   models: ReadonlyArray<ModelPickerItem>,
   input: {
     activeInstanceId: ProviderInstanceId;
+    browsedInstanceId: ProviderInstanceId | "favorites";
     activeModelKey: string | null;
     selectedModelKeys: ReadonlySet<string>;
   },
@@ -113,9 +114,11 @@ function dedupeModelPickerSearchMatches(
   const indexByChannelModel = new Map<string, number>();
   const preference = (model: ModelPickerItem) => {
     const key = modelPickerModelKey(model.instanceId, model.slug);
-    if (key === input.activeModelKey) return 0;
-    if (input.selectedModelKeys.has(key)) return 1;
-    return model.instanceId === input.activeInstanceId ? 2 : 3;
+    if (input.browsedInstanceId !== "favorites" && model.instanceId === input.browsedInstanceId)
+      return 0;
+    if (key === input.activeModelKey) return 1;
+    if (input.selectedModelKeys.has(key)) return 2;
+    return model.instanceId === input.activeInstanceId ? 3 : 4;
   };
 
   for (const model of models) {
@@ -804,6 +807,7 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
       }));
       const uniqueMatches = dedupeModelPickerSearchMatches(matches, {
         activeInstanceId: props.activeInstanceId,
+        browsedInstanceId: selectedInstanceId,
         activeModelKey,
         selectedModelKeys: selectedModelKeySet,
       });

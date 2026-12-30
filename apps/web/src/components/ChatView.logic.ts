@@ -617,6 +617,29 @@ export function resolveComposerProviderSelection(input: {
   };
 }
 
+/**
+ * Build provider precedence for the composer. A host application's current agent is
+ * authoritative for an unstarted draft; a started thread keeps its own provider
+ * identity, and T3's draft/sticky selections are only fallbacks.
+ */
+export function composerProviderCandidates(input: {
+  hostProviderInstanceId: ProviderInstanceId | null | undefined;
+  draftActiveProvider: ProviderInstanceId | null | undefined;
+  draftModelSelectionApplies: boolean;
+  draftModelSelectionExplicit: boolean;
+  threadStarted: boolean;
+  fallbackInstanceIds: ReadonlyArray<ProviderInstanceId | null | undefined>;
+}): ReadonlyArray<ProviderInstanceId | null | undefined> {
+  return [
+    !input.threadStarted ? input.hostProviderInstanceId : null,
+    input.draftModelSelectionApplies && input.draftModelSelectionExplicit
+      ? input.draftActiveProvider
+      : null,
+    input.draftModelSelectionApplies ? input.draftActiveProvider : null,
+    ...input.fallbackInstanceIds,
+  ];
+}
+
 export function getAntigravitySendBlockReason(
   provider:
     | Pick<ServerProvider, "driver" | "installed" | "auth" | "models" | "status">

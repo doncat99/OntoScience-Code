@@ -362,7 +362,7 @@ it("shows separate equal-name channel choices with channel logos and alphabetica
   ]);
 });
 
-it("deduplicates a searched Model Bank binding across execution instances and keeps the active one", async () => {
+it("keeps the browsed provider when search finds the same Model Bank model on active Codex", async () => {
   if (!readWorkbenchHost())
     configureWorkbenchHost({
       isOntoScienceProviderForCodexEnabled: () => managedCodexMode,
@@ -377,6 +377,13 @@ it("deduplicates a searched Model Bank binding across execution instances and ke
     <HostedPicker withChannels duplicateOpenCcInDefault onSelect={onSelect} />,
   );
   await page.getByRole("button", { name: "Choose hosted model" }).click();
+  const panel = screen.container.ownerDocument.querySelector("[data-model-picker-content]");
+  expect(panel).not.toBeNull();
+  await page
+    .elementLocator(panel as HTMLElement)
+    .getByRole("toolbar", { name: "Providers", exact: true })
+    .getByRole("button", { name: "OntoScience", exact: true })
+    .click();
 
   const search = page.getByPlaceholder("Search models...");
   await search.fill("GPT-6 Sol");
@@ -387,7 +394,7 @@ it("deduplicates a searched Model Bank binding across execution instances and ke
   );
   expect(openCc).toBeDefined();
   await page.elementLocator(openCc as HTMLElement).click();
-  expect(onSelect).toHaveBeenCalledWith(ProviderInstanceId.make("codex-managed"), "opencc:gpt");
+  expect(onSelect).toHaveBeenCalledWith(ProviderInstanceId.make("hostOntoScience"), "OpenCC:gpt");
 });
 
 it("keeps the active OntoScience execution instance when a searched binding is duplicated", async () => {

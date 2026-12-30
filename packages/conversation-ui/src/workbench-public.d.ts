@@ -77,6 +77,13 @@ export interface OntoScienceWorkbenchPreferences {
 }
 
 export interface WorkbenchHostOptions {
+  readonly readCurrentProviderInstanceId?: () => string | null;
+  readonly subscribeCurrentProviderInstanceId?: (listener: () => void) => () => void;
+  readonly onModelSelectionChange?: (selection: {
+    readonly providerInstanceId: string;
+    readonly model: string;
+    readonly options: ReadonlyArray<{ readonly id: string; readonly value: string | boolean }>;
+  }) => void | Promise<void>;
   readonly readOntoSciencePreferences?: () => OntoScienceWorkbenchPreferences;
   readonly subscribeOntoSciencePreferences?: (listener: () => void) => () => void;
   readonly isOntoScienceProviderForCodexEnabled?: () => boolean;

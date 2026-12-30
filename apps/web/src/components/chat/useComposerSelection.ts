@@ -33,6 +33,7 @@ import {
   deriveLockedProvider,
   makeModelDisabledReason,
 } from "../ChatView.logic";
+import { readWorkbenchHost } from "../../workbenchHost";
 interface ComposerSelectionInput {
   readonly environmentId: EnvironmentId;
   readonly composerDraftTarget: ComposerThreadTarget;
@@ -247,6 +248,11 @@ export function useComposerSelection(input: ComposerSelectionInput) {
       replaceOptions: true,
     });
     setStickyComposerModelSelection(nextModelSelection);
+    void readWorkbenchHost()?.onModelSelectionChange?.({
+      providerInstanceId: instanceId,
+      model: resolvedModel,
+      options: nextModelSelection.options ?? [],
+    });
     if (!isLocalDraftThread) applyThreadModelPick(composerDraftTarget);
     if (options?.focusComposer !== false) scheduleComposerFocus();
   };
