@@ -645,20 +645,15 @@ it("keeps the details column scrollable while the picker footer stays visible", 
   expect(footer!.getBoundingClientRect().top).toBe(footerBounds.top);
 });
 
-it("forwards unconsumed details-column wheel input to the model list", async () => {
+it("does not redirect details-column wheel input to the model list", async () => {
   await using screen = await render(<HostedPicker showDetails manyModels />);
   await page.getByRole("button", { name: "Choose hosted model" }).click();
 
   const detailsColumn = screen.container.ownerDocument.querySelector<HTMLElement>(
     "[data-model-picker-effort]",
   );
-  const modelList = screen.container.ownerDocument.querySelector<HTMLElement>(
-    "[data-model-picker-list-scroll]",
-  );
   expect(detailsColumn).not.toBeNull();
-  expect(modelList).not.toBeNull();
   expect(detailsColumn!.scrollHeight).toBeGreaterThan(detailsColumn!.clientHeight);
-  expect(modelList!.scrollHeight).toBeGreaterThan(modelList!.clientHeight);
 
   const wheel = (deltaY: number) => {
     const event = new WheelEvent("wheel", { bubbles: true, cancelable: true, deltaY });
@@ -667,15 +662,8 @@ it("forwards unconsumed details-column wheel input to the model list", async () 
   };
 
   detailsColumn!.scrollTop = 10;
-  modelList!.scrollTop = 0;
   const detailsWheel = wheel(120);
   expect(detailsWheel.defaultPrevented).toBe(false);
-  expect(modelList!.scrollTop).toBe(0);
-
-  detailsColumn!.scrollTop = detailsColumn!.scrollHeight - detailsColumn!.clientHeight;
-  const listWheel = wheel(120);
-  expect(listWheel.defaultPrevented).toBe(true);
-  expect(modelList!.scrollTop).toBeGreaterThan(0);
 });
 
 it("keeps composition keys out of model selection and dismissal", async () => {

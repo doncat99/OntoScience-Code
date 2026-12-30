@@ -346,36 +346,6 @@ function lockBackgroundScroll(popup: HTMLElement | null) {
     }
     event.preventDefault();
   };
-  const forwardUnconsumedPickerWheel = (event: WheelEvent) => {
-    if (event.deltaY === 0 || event.ctrlKey || !isElementOfAnyWindow(event.target)) return;
-
-    const detailsColumn = event.target.closest<HTMLElement>("[data-model-picker-effort]");
-    if (!detailsColumn) return;
-    const detailsMaxScrollTop = detailsColumn.scrollHeight - detailsColumn.clientHeight;
-    const detailsCanScroll =
-      detailsMaxScrollTop > 0 &&
-      (event.deltaY < 0
-        ? detailsColumn.scrollTop > 1
-        : detailsColumn.scrollTop < detailsMaxScrollTop - 1);
-    if (detailsCanScroll) return;
-
-    const modelList = popup.querySelector<HTMLElement>("[data-model-picker-list-scroll]");
-    if (!modelList) return;
-
-    const deltaY =
-      event.deltaMode === WheelEvent.DOM_DELTA_LINE
-        ? event.deltaY * (Number.parseFloat(getComputedStyle(modelList).lineHeight) || 16)
-        : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
-          ? event.deltaY * modelList.clientHeight
-          : event.deltaY;
-    const maxScrollTop = modelList.scrollHeight - modelList.clientHeight;
-    const nextScrollTop = Math.max(0, Math.min(maxScrollTop, modelList.scrollTop + deltaY));
-    if (nextScrollTop === modelList.scrollTop) return;
-
-    event.preventDefault();
-    modelList.scrollTop = nextScrollTop;
-  };
-
   ownerDocument.addEventListener("wheel", preventBackgroundWheel, {
     capture: true,
     passive: false,
@@ -384,15 +354,9 @@ function lockBackgroundScroll(popup: HTMLElement | null) {
     capture: true,
     passive: false,
   });
-  popup.addEventListener("wheel", forwardUnconsumedPickerWheel, {
-    capture: true,
-    passive: false,
-  });
-
   return () => {
     ownerDocument.removeEventListener("wheel", preventBackgroundWheel, { capture: true });
     ownerDocument.removeEventListener("touchmove", preventBackgroundTouchMove, { capture: true });
-    popup.removeEventListener("wheel", forwardUnconsumedPickerWheel, { capture: true });
     documentElement.style.overscrollBehavior = previousDocumentOverscrollBehavior;
     body.style.overflow = previousBodyOverflow;
     body.style.paddingRight = previousBodyPaddingRight;
