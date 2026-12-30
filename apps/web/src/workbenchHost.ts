@@ -92,6 +92,7 @@ export interface NativeSurfaceSnapshot {
   readonly hostEmptyContent: boolean;
   readonly threadId?: string | undefined;
   readonly error?: string | undefined;
+  readonly restartRequired?: boolean | undefined;
   readonly composers: readonly ComposerHostSlot[];
   readonly regions: Readonly<Partial<Record<"header-actions" | "empty", HTMLElement>>>;
   readonly presentation?: NativeSurfacePresentation | undefined;

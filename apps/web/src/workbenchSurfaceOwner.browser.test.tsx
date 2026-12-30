@@ -107,3 +107,31 @@ it("isolates equal thread paths by business binding and preserves attachment dra
     await act(() => native.dispose());
   }
 });
+
+it("replaces a failed surface without letting late detach touch its replacement", async () => {
+  const native = createWorkbenchSurfaceOwner(
+    options(new AbortController().signal),
+    document.body,
+    async () => {},
+  );
+  try {
+    const old = await act(() => readySurface(native, "/environment/thread"));
+    await using first = await render(<old.Component />, { router: false, locale: false });
+    await act(() =>
+      snapshot()
+        .find((item) => item.id === old.id)!
+        .fail(new Error("view failed")),
+    );
+    const next = await act(() => readySurface(native, "/environment/thread"));
+    await using second = await render(<next.Component />, { router: false, locale: false });
+    await first.unmount();
+    expect(old.getSnapshot().status).toBe("disposed");
+    expect(next.getSnapshot()).toMatchObject({ status: "ready", attached: true });
+    await act(() => native.fail(new Error("runtime failed")));
+    expect(next.getSnapshot()).toMatchObject({ status: "failed", restartRequired: true });
+    await expect(native.createSurface("/environment/thread")).rejects.toThrow("runtime failed");
+    await second.unmount();
+  } finally {
+    await act(() => native.dispose());
+  }
+});

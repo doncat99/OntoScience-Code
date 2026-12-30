@@ -179,12 +179,13 @@ export class WorkbenchSurfaceSession {
     } else this.latestMessage = event;
     for (const observer of this.observers) observer(event);
   }
-  fail(error: unknown) {
+  fail(error: unknown, restartRequired = false) {
     if (this.state.status === "disposed") return;
     this.controller.abort(error);
     this.rejectMounted(error);
     this.update({
       status: "failed",
+      restartRequired,
       error: error instanceof Error ? error.message : String(error),
     });
   }

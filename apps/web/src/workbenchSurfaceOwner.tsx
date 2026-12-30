@@ -17,6 +17,7 @@ export function createWorkbenchSurfaceOwner(
     { surface: NativeSurface; session: WorkbenchSurfaceSession; lastUsed: number }
   >();
   let disposed = false;
+  let runtimeFailure: Error | undefined;
   let useOrder = 0;
   const activate = (target?: WorkbenchSurfaceSession) => {
     for (const entry of entries.values()) entry.session.setActive(entry.session === target);
@@ -24,6 +25,7 @@ export function createWorkbenchSurfaceOwner(
   const assertLive = () => {
     options.signal.throwIfAborted();
     if (disposed) throw new Error("Native workbench was released.");
+    if (runtimeFailure) throw runtimeFailure;
   };
   const trim = () => {
     const inactive = [...entries]
@@ -99,7 +101,7 @@ export function createWorkbenchSurfaceOwner(
           if (![...entries.values()].some((entry) => entry.session.getSnapshot().active))
             activate(session);
           return () => {
-            if (attachment !== lease || disposed || options.signal.aborted) return;
+            if (attachment !== lease || disposed || session.signal.aborted) return;
             attachment = undefined;
             session.setAttached(false);
             if (session.getSnapshot().active) activate();
@@ -138,7 +140,8 @@ export function createWorkbenchSurfaceOwner(
     createSurface,
     dispose,
     fail(error: unknown) {
-      for (const entry of entries.values()) entry.session.fail(error);
+      runtimeFailure = error instanceof Error ? error : new Error(String(error));
+      for (const entry of entries.values()) entry.session.fail(runtimeFailure, true);
     },
   };
 }
