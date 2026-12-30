@@ -11,7 +11,7 @@ import * as ChildProcess from "effect/process/ChildProcess";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 import { awaitCliNotarization, signMacArchiveContents } from "./build-cli-archive.ts";
-import { pruneRuntimeTestFiles, runtimeInventory } from "./lib/runtime-inventory.ts";
+import { pruneRuntimeDevelopmentFiles, runtimeInventory } from "./lib/runtime-inventory.ts";
 
 const signedEnv = {
   T3CODE_CLI_MAC_SIGN_IDENTITY: "Developer ID Application: Test (TEAM)",
@@ -80,7 +80,7 @@ const notarySubcommands = (calls: ReadonlyArray<ReadonlyArray<string>>) =>
 
 it.layer(NodeServices.layer)("build-cli-archive notarization", (it) => {
   it.effect(
-    "prunes only test suites and test files from staged node_modules before inventory",
+    "prunes development files while preserving compiled Zod entries and licenses before inventory",
     () =>
       Effect.gen(function* () {
         const fs = yield* FileSystem.FileSystem;
@@ -94,6 +94,16 @@ it.layer(NodeServices.layer)("build-cli-archive notarization", (it) => {
           "node_modules/pkg/dist/index.js": "runtime module",
           "node_modules/pkg/testing/helper.js": "runtime testing helper",
           "src/app.test.ts": "application-owned source",
+          "node_modules/zod/package.json": JSON.stringify({
+            name: "zod",
+            main: "./index.cjs",
+            module: "./index.js",
+          }),
+          "node_modules/zod/src/index.ts": "development source",
+          "node_modules/zod/index.js": "export {};",
+          "node_modules/zod/index.cjs": "module.exports = {};",
+          "node_modules/zod/README.md": "package documentation",
+          "node_modules/zod/LICENSE": "MIT license",
         };
         for (const [relative, contents] of Object.entries(files)) {
           const filePath = path.join(root, relative);
@@ -101,9 +111,9 @@ it.layer(NodeServices.layer)("build-cli-archive notarization", (it) => {
           yield* fs.writeFileString(filePath, contents);
         }
 
-        const report = yield* Effect.promise(() => pruneRuntimeTestFiles(root));
+        const report = yield* Effect.promise(() => pruneRuntimeDevelopmentFiles(root));
         const inventory = yield* Effect.promise(() => runtimeInventory(root));
-        assert.equal(report.filesAndDirectoriesRemoved, 4);
+        assert.equal(report.filesAndDirectoriesRemoved, 6);
         assert.equal(
           report.bytesRemoved,
           [
@@ -111,6 +121,8 @@ it.layer(NodeServices.layer)("build-cli-archive notarization", (it) => {
             files["node_modules/pkg/__tests__/module.test.js"],
             files["node_modules/pkg/test/module.spec.ts"],
             files["node_modules/pkg/dist/index.test.js"],
+            files["node_modules/zod/src/index.ts"],
+            files["node_modules/zod/README.md"],
           ].reduce((total, contents) => total + Buffer.byteLength(contents), 0),
         );
         assert.deepEqual(
@@ -118,6 +130,10 @@ it.layer(NodeServices.layer)("build-cli-archive notarization", (it) => {
           [
             "node_modules/pkg/dist/index.js",
             "node_modules/pkg/testing/helper.js",
+            "node_modules/zod/LICENSE",
+            "node_modules/zod/index.cjs",
+            "node_modules/zod/index.js",
+            "node_modules/zod/package.json",
             "src/app.test.ts",
           ],
         );

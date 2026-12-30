@@ -13,7 +13,7 @@ export async function fileDigest(path: string) {
   return hash.digest("hex");
 }
 
-export async function pruneRuntimeTestFiles(root: string) {
+export async function pruneRuntimeDevelopmentFiles(root: string) {
   const removedPaths: { path: string; bytes: number }[] = [];
   const testDirectoryNames = new Set(["test", "tests", "__tests__"]);
   const testFileName = /\.(?:test|spec)(?:\.[^.]+)+$/iu;
@@ -34,11 +34,37 @@ export async function pruneRuntimeTestFiles(root: string) {
       const path = relative ? `${relative}/${name}` : name;
       const metadata = await lstat(join(root, path));
       const inNodeModules = underNodeModules || name === "node_modules";
-      if (inNodeModules && metadata.isDirectory() && testDirectoryNames.has(name.toLowerCase())) {
+      let zodSource = false;
+      if (inNodeModules && metadata.isDirectory() && name === "src") {
+        try {
+          const manifest = JSON.parse(await readFile(join(root, relative, "package.json"), "utf8"));
+          if (
+            manifest.name === "zod" &&
+            manifest.main === "./index.cjs" &&
+            manifest.module === "./index.js"
+          ) {
+            await readFile(join(root, relative, "index.cjs"));
+            await readFile(join(root, relative, "index.js"));
+            zodSource = true;
+          }
+        } catch (error) {
+          if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+        }
+      }
+      // Zod publishes compiled ESM/CJS entries; @zod/source is a development-only condition.
+      if (
+        inNodeModules &&
+        metadata.isDirectory() &&
+        (testDirectoryNames.has(name.toLowerCase()) || zodSource)
+      ) {
         const bytes = await measure(path);
         await rm(join(root, path), { recursive: true, force: true });
         removedPaths.push({ path, bytes });
-      } else if (inNodeModules && metadata.isFile() && testFileName.test(name)) {
+      } else if (
+        inNodeModules &&
+        metadata.isFile() &&
+        (testFileName.test(name) || /^(?:readme|changelog|history)(?:\.[^.]+)?$/iu.test(name))
+      ) {
         await rm(join(root, path), { force: true });
         removedPaths.push({ path, bytes: metadata.size });
       } else if (metadata.isDirectory()) {

@@ -38,7 +38,7 @@ import { assertLinuxArm64PageCompatibility } from "./lib/linux-arm64-sea.ts";
 import { selectCliRuntimeExternalDependencies } from "./lib/cli-external-packages.ts";
 import { signWithJsign } from "./lib/windows-jsign.ts";
 import { windowsSystemTar } from "./lib/windows-tar.ts";
-import { pruneRuntimeTestFiles, writeRuntimeManifest } from "./lib/runtime-inventory.ts";
+import { pruneRuntimeDevelopmentFiles, writeRuntimeManifest } from "./lib/runtime-inventory.ts";
 import { resolveCatalogDependencies } from "./lib/resolve-catalog.ts";
 
 const BuildPlatform = Schema.Literals(["mac", "linux", "win"]);
@@ -786,11 +786,11 @@ const buildCliArchive = Effect.fn("buildCliArchive")(function* (input: {
     version: input.version,
   });
   const runtimeTestPrune = yield* Effect.tryPromise({
-    try: () => pruneRuntimeTestFiles(contentDir),
+    try: () => pruneRuntimeDevelopmentFiles(contentDir),
     catch: (cause) => new CliArchiveRuntimePruneError({ cause }),
   });
   yield* Effect.log(
-    `[cli-archive] Removed ${runtimeTestPrune.filesAndDirectoriesRemoved} test-only runtime paths (${String(runtimeTestPrune.bytesRemoved)} bytes).`,
+    `[cli-archive] Removed ${runtimeTestPrune.filesAndDirectoriesRemoved} development-only runtime paths (${String(runtimeTestPrune.bytesRemoved)} bytes).`,
   );
 
   const executablePath = path.join(contentDir, executableName);
