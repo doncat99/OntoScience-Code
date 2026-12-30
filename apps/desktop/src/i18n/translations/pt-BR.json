@@ -39,7 +39,7 @@
   ],
   "67566893f8a07349": ["The OntoScience Code background service is using this T3 home (PID ", ["pid"], ", port ", ["port"], ", version ", ["version"], "). Stop it with `", ["command"], "` and reopen OntoScience Code. You can also set a separate T3CODE_HOME and pair with the running server."],
   "9f8cafffbff39a61": ["The OntoScience Code background service is using this T3 home (PID ", ["pid"], ", port ", ["port"], "). Stop it with `", ["command"], "` and reopen OntoScience Code. You can also set a separate T3CODE_HOME and pair with the running server."],
-  "045de7edb6e18771": [
+  "3745ae0129808d58": [
     "Another OntoScience Code server (for example `t3 serve`, or one started over SSH) is using this T3 home (PID ",
     ["pid"],
     ", port ",
@@ -48,7 +48,7 @@
     ["version"],
     "). If an OntoScience Code app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen OntoScience Code. You can also set a separate T3CODE_HOME and pair with the running server."
   ],
-  "c65fc4a0bf1c69d6": [
+  "551f8f37c0d19a3d": [
     "Another OntoScience Code server (for example `t3 serve`, or one started over SSH) is using this T3 home (PID ",
     ["pid"],
     ", port ",

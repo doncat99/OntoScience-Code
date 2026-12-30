@@ -2196,7 +2196,7 @@
   "7ad1ff3a368cfe88": "在以下位置新建会话…",
   "571ffaa4bc0b1432": "不关联项目新建会话",
   "9a9813c9ac981d18": "排查 issue",
-  "94a9dcbdd219627b": "An agent investigates an OntoScience Code problem and helps file an issue",
+  "d7bcc4d005a0c398": "An agent investigates an OntoScience Code problem and helps file an issue",
   "f6386ab1adfc0f0a": "在当前会话中查找",
   "0a11016604287688": "在浏览器页面中查找",
   "1e4799a24780496c": "复制提示词链接",
@@ -4392,7 +4392,7 @@
   "e64431d59b1605cf": ["在 ", ["agents"], " 中找到"],
   "135da465e56d2ce3": [["count"], " / ", ["total"]],
   "82bae19370780d87": "重新检查",
-  "e70e15600bd79a77": "添加",
+  "17523781b9dc33c7": "添加",
   "d75da1327d7c4b27": "添加智能体自己的副本",
   "0019e97b2f3494a0": "启用",
   "d9490cd0395a943f": "停用",
@@ -12244,7 +12244,7 @@
   "eb6c5451645c411c": "其他模型能力",
   "298ff7a5cf4e2568": "Unavailable",
   "7068136983814ca7": "总结对话并压缩上下文",
-  "083520714cffe9e1": [["count","plural",{"other":["导入 ",["count"]," 个项目"]}]],
-  "8c4cd9ea8fb80d19": [["count","plural",{"other":["已导入 ",["count"]," 个项目"]}]],
-  "0ce3fa4af8944889": "无法导入项目"
+  "083520714cffe9e1": [["count", "plural", { "one": ["Import ", ["count"], " project"], "other": ["Import ", ["count"], " projects"] }]],
+  "8c4cd9ea8fb80d19": [["count", "plural", { "one": ["Imported ", ["count"], " project"], "other": ["Imported ", ["count"], " projects"] }]],
+  "0ce3fa4af8944889": "Could not import projects"
 }

@@ -3165,7 +3165,7 @@
   "7ad1ff3a368cfe88": "Neuer Thread in...",
   "571ffaa4bc0b1432": "Neuer Thread ohne Projekt",
   "9a9813c9ac981d18": "Ein Issue einordnen",
-  "94a9dcbdd219627b": "An agent investigates an OntoScience Code problem and helps file an issue",
+  "d7bcc4d005a0c398": "An agent investigates an OntoScience Code problem and helps file an issue",
   "f6386ab1adfc0f0a": "Im aktuellen Thread suchen",
   "0a11016604287688": "Auf der Seite im Browser suchen",
   "1e4799a24780496c": "Prompt-Link kopieren",
@@ -5463,7 +5463,7 @@
   "e64431d59b1605cf": ["Gefunden in ", ["agents"]],
   "135da465e56d2ce3": [["count"], " von ", ["total"]],
   "82bae19370780d87": "Erneut prüfen",
-  "e70e15600bd79a77": "Hinzufügen",
+  "17523781b9dc33c7": "Hinzufügen",
   "d75da1327d7c4b27": "Eigene Kopie der Agenten hinzufügen",
   "0019e97b2f3494a0": "Aktivieren",
   "d9490cd0395a943f": "Deaktivieren",
@@ -13466,7 +13466,7 @@
   "eb6c5451645c411c": "Weitere Modellfähigkeit",
   "298ff7a5cf4e2568": "Unavailable",
   "7068136983814ca7": "Unterhaltung zusammenfassen und komprimieren",
-  "083520714cffe9e1": [["count","plural",{"one":["Projekt ",["count"]," importieren"],"other":["Projekte ",["count"]," importieren"]}]],
-  "8c4cd9ea8fb80d19": [["count","plural",{"one":["Projekt ",["count"]," importiert"],"other":["Projekte ",["count"]," importiert"]}]],
-  "0ce3fa4af8944889": "Projekte konnten nicht importiert werden"
+  "083520714cffe9e1": [["count", "plural", { "one": ["Import ", ["count"], " project"], "other": ["Import ", ["count"], " projects"] }]],
+  "8c4cd9ea8fb80d19": [["count", "plural", { "one": ["Imported ", ["count"], " project"], "other": ["Imported ", ["count"], " projects"] }]],
+  "0ce3fa4af8944889": "Could not import projects"
 }

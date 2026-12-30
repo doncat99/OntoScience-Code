@@ -7,7 +7,11 @@ import {
   type AuthSessionState,
 } from "@t3tools/contracts/auth";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
-import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import {
+  driverForDefaultInstanceId,
+  ProviderDriverKind,
+  ProviderInstanceId,
+} from "@t3tools/contracts/providerInstance";
 import type { ProviderAuthState, ProviderInstallState } from "@t3tools/contracts/providerSetup";
 import type { ServerProvider } from "@t3tools/contracts/server";
 import * as Cause from "effect/Cause";
@@ -131,13 +135,13 @@ const CAN_SET_UP = { canInstall: true, canAuthenticate: true } as const;
 const NO_CHATGPT_CONNECTION = /Sign in with ChatGPT|Continue with ChatGPT|ChatGPT account|sharing/i;
 
 function agent(
-  id: "claudeAgent" | "codex" | "antigravity",
+  id: "claude-local" | "codex-local" | "antigravity",
   displayName: string,
   overrides: Partial<ServerProvider> = {},
 ): ServerProvider {
   return {
     instanceId: ProviderInstanceId.make(id),
-    driver: ProviderDriverKind.make(id),
+    driver: driverForDefaultInstanceId(ProviderInstanceId.make(id)),
     displayName,
     enabled: true,
     installed: true,
@@ -332,7 +336,7 @@ const codexDeviceCode: Partial<ProviderAuthState> = {
 };
 
 it("leaves onboarding completion to the host in embedded setup-only mode", async () => {
-  setup([agent("codex", "Codex")]);
+  setup([agent("codex-local", "Codex")]);
   await using _screen = await mountWelcome(false, true);
 
   expect(pageText()).toContain("Agents");
@@ -345,8 +349,8 @@ it.each([false, true])(
   async (reviewProjects) => {
     setup([
       agent("antigravity", "Antigravity", notInstalled),
-      agent("codex", "Codex", notInstalled),
-      agent("claudeAgent", "Claude Code", notInstalled),
+      agent("codex-local", "Codex", notInstalled),
+      agent("claude-local", "Claude Code", notInstalled),
     ]);
     await using _screen = await mountWelcome(reviewProjects);
 
@@ -366,8 +370,8 @@ it.each([false, true])(
     expect(pageText()).toContain("Step 1 of 2");
     await act(async () => {
       setInstall(
-        "codex",
-        install({ operationId: "codex-install", downloadedBytes: 96e6, totalBytes: 160e6 }),
+        "codex-local",
+        install({ operationId: "codex-local-install", downloadedBytes: 96e6, totalBytes: 160e6 }),
       );
     });
     // Codex waits its turn, and its row still shows its install.
@@ -381,11 +385,11 @@ it.each([false, true])(
 
 it("signs in to Claude Code with a pasted code, opening claude.ai only when asked", async () => {
   setup([
-    agent("claudeAgent", "Claude Code", signedOut),
-    agent("codex", "Codex", notInstalled),
+    agent("claude-local", "Claude Code", signedOut),
+    agent("codex-local", "Codex", notInstalled),
     agent("antigravity", "Antigravity", notInstalled),
   ]);
-  signInsStartWith({ claudeAgent: claudeBrowser(true) });
+  signInsStartWith({ "claude-local": claudeBrowser(true) });
   await using _screen = await mountWelcome();
 
   await click("Set up Claude Code");
@@ -410,16 +414,18 @@ it("signs in to Claude Code with a pasted code, opening claude.ai only when aske
     environmentId: primaryId,
     input: {
       instanceId: "claude-local",
-      flowId: "claudeAgent-flow",
+      flowId: "claude-local-flow",
       callbackUrl: "pasted-code#state",
     },
   });
 
   await act(async () => {
-    setAuth("claudeAgent", signIn("claudeAgent", { phase: "succeeded" }));
+    setAuth("claude-local", signIn("claude-local", { phase: "succeeded" }));
     setProviders([
-      agent("claudeAgent", "Claude Code", { auth: { status: "authenticated", label: "Max plan" } }),
-      agent("codex", "Codex", notInstalled),
+      agent("claude-local", "Claude Code", {
+        auth: { status: "authenticated", label: "Max plan" },
+      }),
+      agent("codex-local", "Codex", notInstalled),
       agent("antigravity", "Antigravity", notInstalled),
     ]);
   });
@@ -431,8 +437,8 @@ it("signs in to Claude Code with a pasted code, opening claude.ai only when aske
 });
 
 it("offers a copyable sign-in link when the browser blocks the pop-up", async () => {
-  setup([agent("claudeAgent", "Claude Code", signedOut), agent("codex", "Codex")]);
-  signInsStartWith({ claudeAgent: claudeBrowser(true) });
+  setup([agent("claude-local", "Claude Code", signedOut), agent("codex-local", "Codex")]);
+  signInsStartWith({ "claude-local": claudeBrowser(true) });
   state.openExternal.mockImplementation(createLocalApi().shell.openExternal);
   await using _screen = await mountWelcome();
   using _blockedPopup = vi.spyOn(window, "open").mockReturnValue(null);
@@ -461,11 +467,11 @@ it("offers a copyable sign-in link when the browser blocks the pop-up", async ()
 
 it("opens the next agent once one is ready: a device code for Codex", async () => {
   setup([
-    agent("claudeAgent", "Claude Code", signedOut),
-    agent("codex", "Codex", signedOut),
+    agent("claude-local", "Claude Code", signedOut),
+    agent("codex-local", "Codex", signedOut),
     agent("antigravity", "Antigravity"),
   ]);
-  signInsStartWith({ claudeAgent: claudeBrowser(true), codex: codexDeviceCode });
+  signInsStartWith({ "claude-local": claudeBrowser(true), "codex-local": codexDeviceCode });
   await using _screen = await mountWelcome();
 
   await click("Set up all");
@@ -474,10 +480,10 @@ it("opens the next agent once one is ready: a device code for Codex", async () =
   expect(state.startProviderAuth).toHaveBeenCalledOnce();
 
   await act(async () => {
-    setAuth("claudeAgent", signIn("claudeAgent", { phase: "succeeded" }));
+    setAuth("claude-local", signIn("claude-local", { phase: "succeeded" }));
     setProviders([
-      agent("claudeAgent", "Claude Code"),
-      agent("codex", "Codex", signedOut),
+      agent("claude-local", "Claude Code"),
+      agent("codex-local", "Codex", signedOut),
       agent("antigravity", "Antigravity"),
     ]);
   });
@@ -497,8 +503,8 @@ it("opens the next agent once one is ready: a device code for Codex", async () =
 });
 
 it("has two steps when the sign-in page finishes the sign-in on this machine", async () => {
-  setup([agent("claudeAgent", "Claude Code", signedOut), agent("codex", "Codex")]);
-  signInsStartWith({ claudeAgent: claudeBrowser(false) });
+  setup([agent("claude-local", "Claude Code", signedOut), agent("codex-local", "Codex")]);
+  signInsStartWith({ "claude-local": claudeBrowser(false) });
   await using _screen = await mountWelcome();
 
   await click("Set up Claude Code");
@@ -509,15 +515,15 @@ it("has two steps when the sign-in page finishes the sign-in on this machine", a
 });
 
 it("shows why an install failed and tries again on Retry", async () => {
-  setup([agent("claudeAgent", "Claude Code", notInstalled), agent("codex", "Codex")]);
+  setup([agent("claude-local", "Claude Code", notInstalled), agent("codex-local", "Codex")]);
   await using _screen = await mountWelcome();
 
   await click("Set up Claude Code");
   await vi.waitFor(() => expect(state.startProviderInstall).toHaveBeenCalledOnce());
   await act(async () =>
     setInstall(
-      "claudeAgent",
-      install({ operationId: "claudeAgent-install", phase: "failed", message: "No network." }),
+      "claude-local",
+      install({ operationId: "claude-local-install", phase: "failed", message: "No network." }),
     ),
   );
   await vi.waitFor(() => expect(pageText()).toContain("No network."));
@@ -526,8 +532,8 @@ it("shows why an install failed and tries again on Retry", async () => {
 });
 
 it("offers the server's other sign-in methods and a terminal, and restarts with the one picked", async () => {
-  setup([agent("claudeAgent", "Claude Code", signedOut), agent("codex", "Codex")]);
-  signInsStartWith({ claudeAgent: claudeBrowser(true) });
+  setup([agent("claude-local", "Claude Code", signedOut), agent("codex-local", "Codex")]);
+  signInsStartWith({ "claude-local": claudeBrowser(true) });
   await using _screen = await mountWelcome();
 
   await click("Set up Claude Code");
@@ -543,7 +549,7 @@ it("offers the server's other sign-in methods and a terminal, and restarts with 
 });
 
 it("stops a sign-in that was still starting when setup is cancelled", async () => {
-  setup([agent("claudeAgent", "Claude Code", signedOut), agent("codex", "Codex")]);
+  setup([agent("claude-local", "Claude Code", signedOut), agent("codex-local", "Codex")]);
   const started = Promise.withResolvers<unknown>();
   state.startProviderAuth.mockReturnValue(started.promise);
   await using _screen = await mountWelcome();
@@ -552,17 +558,17 @@ it("stops a sign-in that was still starting when setup is cancelled", async () =
   await vi.waitFor(() => expect(state.startProviderAuth).toHaveBeenCalledOnce());
   await click("Cancel setup: Claude Code");
   expect(state.cancelProviderAuth).not.toHaveBeenCalled();
-  await act(async () => started.resolve(AsyncResult.success(signIn("claudeAgent", {}))));
+  await act(async () => started.resolve(AsyncResult.success(signIn("claude-local", {}))));
   await vi.waitFor(() =>
     expect(state.cancelProviderAuth).toHaveBeenCalledWith({
       environmentId: primaryId,
-      input: { instanceId: "claude-local", flowId: "claudeAgent-flow" },
+      input: { instanceId: "claude-local", flowId: "claude-local-flow" },
     }),
   );
 });
 
 it("keeps the sign-in a second Set up was given when the cancelled start answers late", async () => {
-  setup([agent("claudeAgent", "Claude Code", signedOut), agent("codex", "Codex")]);
+  setup([agent("claude-local", "Claude Code", signedOut), agent("codex-local", "Codex")]);
   const first = Promise.withResolvers<unknown>();
   const second = Promise.withResolvers<unknown>();
   state.startProviderAuth.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise);
@@ -574,14 +580,14 @@ it("keeps the sign-in a second Set up was given when the cancelled start answers
   await click("Set up Claude Code");
   await vi.waitFor(() => expect(state.startProviderAuth).toHaveBeenCalledTimes(2));
   // The server gives the running flow to both starts.
-  const flow = AsyncResult.success(signIn("claudeAgent", {}));
+  const flow = AsyncResult.success(signIn("claude-local", {}));
   await act(async () => first.resolve(flow));
   await act(async () => second.resolve(flow));
   expect(state.cancelProviderAuth).not.toHaveBeenCalled();
 });
 
 it("stops an install that was still starting when setup is cancelled", async () => {
-  setup([agent("claudeAgent", "Claude Code", notInstalled), agent("codex", "Codex")]);
+  setup([agent("claude-local", "Claude Code", notInstalled), agent("codex-local", "Codex")]);
   const started = Promise.withResolvers<unknown>();
   state.startProviderInstall.mockReturnValueOnce(started.promise);
   await using _screen = await mountWelcome();
@@ -591,18 +597,18 @@ it("stops an install that was still starting when setup is cancelled", async () 
   await click("Cancel setup: Claude Code");
   expect(state.cancelProviderInstall).not.toHaveBeenCalled();
   await act(async () =>
-    started.resolve(AsyncResult.success(install({ operationId: "claudeAgent-install" }))),
+    started.resolve(AsyncResult.success(install({ operationId: "claude-local-install" }))),
   );
   await vi.waitFor(() =>
     expect(state.cancelProviderInstall).toHaveBeenCalledWith({
       environmentId: primaryId,
-      input: { instanceId: "claude-local", operationId: "claudeAgent-install" },
+      input: { instanceId: "claude-local", operationId: "claude-local-install" },
     }),
   );
 });
 
 it("shows why an install could not start, and never treats or stops another instance's install as its own", async () => {
-  setup([agent("codex", "Codex", notInstalled), agent("claudeAgent", "Claude Code")]);
+  setup([agent("codex-local", "Codex", notInstalled), agent("claude-local", "Claude Code")]);
   const busy = "Another Codex install is running on this computer. Try again when it finishes.";
   state.startProviderInstall.mockResolvedValueOnce(
     AsyncResult.failure(Cause.fail(new Error(busy))),
@@ -610,7 +616,7 @@ it("shows why an install could not start, and never treats or stops another inst
   await using _screen = await mountWelcome();
 
   // The driver's install stream shows an install another Codex instance started.
-  await act(async () => setInstall("codex", install({ operationId: "codex-work-install" })));
+  await act(async () => setInstall("codex-local", install({ operationId: "codex-work-install" })));
   expect(pageText()).not.toContain("Installing");
   await click("Set up Codex");
   await vi.waitFor(() => expect(pageText()).toContain(busy));
@@ -622,7 +628,7 @@ it("shows why an install could not start, and never treats or stops another inst
 });
 
 it("leaves the install step when Antigravity's install stream goes back to its managed runtime", async () => {
-  setup([agent("antigravity", "Antigravity", notInstalled), agent("claudeAgent", "Claude Code")]);
+  setup([agent("antigravity", "Antigravity", notInstalled), agent("claude-local", "Claude Code")]);
   signInsStartWith({});
   await using _screen = await mountWelcome();
 
@@ -637,7 +643,7 @@ it("leaves the install step when Antigravity's install stream goes back to its m
   await act(async () =>
     setProviders([
       agent("antigravity", "Antigravity", signedOut),
-      agent("claudeAgent", "Claude Code"),
+      agent("claude-local", "Claude Code"),
     ]),
   );
   // The sign-in step is current: it starts by itself.
@@ -647,9 +653,12 @@ it("leaves the install step when Antigravity's install stream goes back to its m
 });
 
 it("keeps a sign-in handed to a terminal from starting again by itself", async () => {
-  setup([agent("claudeAgent", "Claude Code", signedOut), agent("codex", "Codex", signedOut)]);
+  setup([
+    agent("claude-local", "Claude Code", signedOut),
+    agent("codex-local", "Codex", signedOut),
+  ]);
   // Welcome reopens while a sign-in it started earlier still runs.
-  setAuth("claudeAgent", signIn("claudeAgent", claudeBrowser(true)));
+  setAuth("claude-local", signIn("claude-local", claudeBrowser(true)));
   await using _screen = await mountWelcome();
 
   await click("Set up Claude Code");
@@ -658,9 +667,9 @@ it("keeps a sign-in handed to a terminal from starting again by itself", async (
   await click("Use a terminal");
   expect(state.cancelProviderAuth).toHaveBeenCalledWith({
     environmentId: primaryId,
-    input: { instanceId: "claude-local", flowId: "claudeAgent-flow" },
+    input: { instanceId: "claude-local", flowId: "claude-local-flow" },
   });
-  await act(async () => setAuth("claudeAgent", signIn("claudeAgent", { phase: "cancelled" })));
+  await act(async () => setAuth("claude-local", signIn("claude-local", { phase: "cancelled" })));
   await vi.waitFor(() => expect(pageText()).toContain("Sign-in stopped."));
   expect(state.startProviderAuth).not.toHaveBeenCalled();
   button("Start again");
@@ -672,27 +681,27 @@ it("keeps a sign-in handed to a terminal from starting again by itself", async (
 
 it("offers Set up again for a finished agent whose status changes, keeping the open one", async () => {
   setup([
-    agent("claudeAgent", "Claude Code", signedOut),
-    agent("codex", "Codex", signedOut),
+    agent("claude-local", "Claude Code", signedOut),
+    agent("codex-local", "Codex", signedOut),
     agent("antigravity", "Antigravity"),
   ]);
-  signInsStartWith({ claudeAgent: claudeBrowser(true), codex: codexDeviceCode });
+  signInsStartWith({ "claude-local": claudeBrowser(true), "codex-local": codexDeviceCode });
   await using _screen = await mountWelcome();
 
   await click("Set up all");
   await vi.waitFor(() => expect(pageText()).toContain("Sign in at claude.ai"));
   await act(async () =>
     setProviders([
-      agent("claudeAgent", "Claude Code"),
-      agent("codex", "Codex", signedOut),
+      agent("claude-local", "Claude Code"),
+      agent("codex-local", "Codex", signedOut),
       agent("antigravity", "Antigravity"),
     ]),
   );
   await vi.waitFor(() => expect(pageText()).toContain("K7QF-2MXD"));
   await act(async () =>
     setProviders([
-      agent("claudeAgent", "Claude Code", signedOut),
-      agent("codex", "Codex", signedOut),
+      agent("claude-local", "Claude Code", signedOut),
+      agent("codex-local", "Codex", signedOut),
       agent("antigravity", "Antigravity"),
     ]),
   );
@@ -701,8 +710,8 @@ it("offers Set up again for a finished agent whose status changes, keeping the o
 });
 
 it("does not restart a sign-in with another method once setup is cancelled", async () => {
-  setup([agent("claudeAgent", "Claude Code", signedOut), agent("codex", "Codex")]);
-  signInsStartWith({ claudeAgent: claudeBrowser(true) });
+  setup([agent("claude-local", "Claude Code", signedOut), agent("codex-local", "Codex")]);
+  signInsStartWith({ "claude-local": claudeBrowser(true) });
   await using _screen = await mountWelcome();
 
   await click("Set up Claude Code");
@@ -718,8 +727,8 @@ it("does not restart a sign-in with another method once setup is cancelled", asy
 
 it("signs in through the terminal on a server that cannot sign in for the user", async () => {
   setup([
-    agent("claudeAgent", "Claude Code", { ...signedOut, setup: undefined }),
-    agent("codex", "Codex"),
+    agent("claude-local", "Claude Code", { ...signedOut, setup: undefined }),
+    agent("codex-local", "Codex"),
   ]);
   await using _screen = await mountWelcome();
 
@@ -744,7 +753,7 @@ it("keeps a signed-in ChatGPT account ready, and moves a signed-out one to the C
     },
   };
   setup(
-    [agent("codex", "Codex", { auth: { status: "authenticated", label: "Pro plan" } })],
+    [agent("codex-local", "Codex", { auth: { status: "authenticated", label: "Pro plan" } })],
     managed,
   );
   {
@@ -755,8 +764,8 @@ it("keeps a signed-in ChatGPT account ready, and moves a signed-out one to the C
 
   setup(
     [
-      agent("codex", "Codex", signedOut),
-      agent("codex", "Codex Work", { ...signedOut, instanceId: codexWork }),
+      agent("codex-local", "Codex", signedOut),
+      agent("codex-local", "Codex Work", { ...signedOut, instanceId: codexWork }),
     ],
     managed,
   );
@@ -778,7 +787,7 @@ it("follows the Codex CLI install after Set up moves a signed-out ChatGPT accoun
   type Instances = Record<string, { readonly config?: { readonly setupMode?: string } }>;
   type Config = { readonly settings: { readonly providerInstances: Instances } };
   type Mutation = { readonly instanceId: string; readonly instance: Instances[string] };
-  setup([agent("codex", "Codex", notInstalled), agent("claudeAgent", "Claude Code")], {
+  setup([agent("codex-local", "Codex", notInstalled), agent("claude-local", "Claude Code")], {
     [ProviderInstanceId.make("codex-local")]: {
       driver: ProviderDriverKind.make("codex"),
       config: { setupMode: "managed" },
@@ -805,7 +814,7 @@ it("follows the Codex CLI install after Set up moves a signed-out ChatGPT accoun
   const managedStream = empty();
   const cliStream = empty();
   state.installs.set(
-    "codex",
+    "codex-local",
     Atom.make((get) =>
       get(
         appAtomRegistry.get(config).settings.providerInstances["codex-local"]?.config?.setupMode ===
@@ -816,7 +825,7 @@ it("follows the Codex CLI install after Set up moves a signed-out ChatGPT accoun
     ).pipe(Atom.keepAlive),
   );
   state.startProviderInstall.mockImplementation(async () => {
-    const started = install({ operationId: "codex-install" });
+    const started = install({ operationId: "codex-local-install" });
     appAtomRegistry.set(cliStream, AsyncResult.success(started));
     return AsyncResult.success(started);
   });
@@ -828,7 +837,7 @@ it("follows the Codex CLI install after Set up moves a signed-out ChatGPT accoun
   await act(async () =>
     appAtomRegistry.set(
       cliStream,
-      AsyncResult.success(install({ operationId: "codex-install", phase: "succeeded" })),
+      AsyncResult.success(install({ operationId: "codex-local-install", phase: "succeeded" })),
     ),
   );
   await vi.waitFor(() =>

@@ -2399,7 +2399,7 @@
   "7ad1ff3a368cfe88": "다음에서 새 스레드...",
   "571ffaa4bc0b1432": "프로젝트 없이 새 스레드",
   "9a9813c9ac981d18": "이슈 분류",
-  "94a9dcbdd219627b": "An agent investigates an OntoScience Code problem and helps file an issue",
+  "d7bcc4d005a0c398": "An agent investigates an OntoScience Code problem and helps file an issue",
   "f6386ab1adfc0f0a": "현재 스레드에서 찾기",
   "0a11016604287688": "브라우저 페이지에서 찾기",
   "1e4799a24780496c": "프롬프트 링크 복사",
@@ -4595,7 +4595,7 @@
   "e64431d59b1605cf": [["agents"], "에서 발견됨"],
   "135da465e56d2ce3": [["count"], " / ", ["total"]],
   "82bae19370780d87": "다시 확인",
-  "e70e15600bd79a77": "추가",
+  "17523781b9dc33c7": "추가",
   "d75da1327d7c4b27": "에이전트 자체 사본 추가",
   "0019e97b2f3494a0": "켜기",
   "d9490cd0395a943f": "끄기",
@@ -12457,7 +12457,7 @@
   "eb6c5451645c411c": "기타 모델 기능",
   "298ff7a5cf4e2568": "Unavailable",
   "7068136983814ca7": "대화 요약 및 컨텍스트 압축",
-  "083520714cffe9e1": [["count","plural",{"other":["프로젝트 ",["count"],"개 가져오기"]}]],
-  "8c4cd9ea8fb80d19": [["count","plural",{"other":["프로젝트 ",["count"],"개를 가져왔습니다"]}]],
-  "0ce3fa4af8944889": "프로젝트를 가져오지 못했습니다"
+  "083520714cffe9e1": [["count", "plural", { "one": ["Import ", ["count"], " project"], "other": ["Import ", ["count"], " projects"] }]],
+  "8c4cd9ea8fb80d19": [["count", "plural", { "one": ["Imported ", ["count"], " project"], "other": ["Imported ", ["count"], " projects"] }]],
+  "0ce3fa4af8944889": "Could not import projects"
 }

@@ -34,7 +34,6 @@ with English. Technical identifiers are not product labels.
   46 tests passed, 1 skipped. A mistakenly renamed MCP protocol-label test input
   was corrected to preserve the actual wire identity.
 - git diff --check passed after formatting.
-- check:changed completed with failures in formatting and both test batches.
   Static checks, knip, GraphQL, HTML assets, i18n, Astro and React compiler passed.
   Test failures include provider maintenance, usage, prompt links and browser tests;
   their attribution is not fully established. Full integration acceptance is not passed.
@@ -58,11 +57,47 @@ OntoScience now displays the original T3 copyright and full MIT text in all thre
 legal-page languages; its five focused notice-page tests passed. Acceptance Case
 `page-legal-third-party-notices` remains owned by the existing legal-page journey
 (keep, no baseline change). Packaged visual acceptance was not run.
-The pre-push check:changed run passed static checks, unused patches, HTML assets,
-workflow tests and React compiler checks; it failed formatting on unstaged Web
-translations, Desktop catalog freshness, onboarding browser tests and the agent
-context budget assertion. Its initial knip failure identified a schema exporter
-whose only consumer was the deleted site; that obsolete export was also removed,
-and the remaining schema URL was made private. Knip then passed; the focused
-project-file parser test also passed.
-These broader checks do not constitute a full integration pass.
+The original pre-push check failed on catalog freshness/formatting, onboarding
+browser fixtures and the agent-context measurement snapshot. An isolated checkout
+reproduced all three failures in committed HEAD; they were not caused solely by
+unstaged translations. Comparing the same checks at `3eb12afead` (before branding),
+`f97ea55e31` (before marketing removal) and `554ac80538` established:
+
+- Before branding: catalogs and format passed; onboarding had 18 failures and the
+  MCP measurement already exceeded its snapshot by 711 bytes.
+- After branding: the same onboarding failures persisted; source/catalog drift
+  and formatting failed; branding added 54 Claude, 81 Codex and 36 MCP bytes.
+- Marketing removal introduced none of these failures. Its obsolete schema
+  exporter was removed and knip passed.
+
+Onboarding fixtures now use the current local instance IDs, including their auth
+and install operation identities, and derive drivers through the contract helper.
+The original behavioral assertions remain. Catalogs are generated from source,
+with existing localized messages carried to changed hashes; English articles were
+corrected in source rather than by hand-editing the generated English catalog.
+
+The measured snapshot is 7,022 Claude instruction bytes, 8,840 Codex context bytes
+and 66,236 MCP tool-list bytes. The earlier 711-byte MCP growth consists of the
+runtime-request response tool (675 bytes plus its list separator) and the optional
+threadContext schema field (35 bytes). The snapshot was aligned to these existing
+production inputs; no model-facing instructions/tools or budget CI policy were
+changed in this repair. Any PR increasing the snapshot against its base still
+requires the existing agent-context-increase approval label. Model evals were not
+run for this fixture/catalog/measurement repair; it provides no new model-behavior
+acceptance evidence for those earlier tool changes.
+
+Focused onboarding verification: 27/27 browser tests passed. Web, Mobile and
+Desktop catalog checks passed. The repair's check:changed selection passed format,
+static checks, knip, GraphQL generation, i18n, six test files and React Compiler.
+These checks are supporting evidence, not a full-suite or packaged-App claim.
+No product/data version, persisted state, acceptance pass criterion or UI layout
+changed; no new product Acceptance Case is required for this repair.
+
+The wider branding comparison also exposed an artifact-test type import that
+required an ignored dist/index.js before a clean source checkout could typecheck.
+The test now resolves types from the canonical shipped public declarations and
+loads the generated artifact by URL at runtime. Source checks passed with dist
+physically absent; both UI entries were then built and all 11 artifact tests
+passed. Runtime assertions still require the built files. The wider 236-file
+Vitest selection reached the ad hoc 180-second batch budget; its outcome is not
+a pass. Smaller batches with the same file selection retain diagnostic output.

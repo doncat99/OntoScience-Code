@@ -115,7 +115,7 @@ const isSshLaunchedServe = (pid: number) =>
   );
 
 /**
- * A server that a OntoScience Code app on another machine launched over SSH, recorded as `managed`
+ * A server that an OntoScience Code app on another machine launched over SSH, recorded as `managed`
  * under `<home>/ssh-launch/<key>/`. A newer one may have migrated the database past this app.
  */
 const isYieldingSshServer = Effect.fn("DesktopHomeOwner.isYieldingSshServer")(function* (
@@ -258,10 +258,10 @@ export const homeOwnedMessage = (owner: Option.Option<HomeOwner>, baseDir: strin
       }
       return owner.serverVersion
         ? m(
-            msg`Another OntoScience Code server (for example \`t3 serve\`, or one started over SSH) is using this T3 home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}, version ${{ version: variables.version }}). If a OntoScience Code app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen OntoScience Code. You can also set a separate T3CODE_HOME and pair with the running server.`,
+            msg`Another OntoScience Code server (for example \`t3 serve\`, or one started over SSH) is using this T3 home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}, version ${{ version: variables.version }}). If an OntoScience Code app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen OntoScience Code. You can also set a separate T3CODE_HOME and pair with the running server.`,
           )
         : m(
-            msg`Another OntoScience Code server (for example \`t3 serve\`, or one started over SSH) is using this T3 home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}). If a OntoScience Code app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen OntoScience Code. You can also set a separate T3CODE_HOME and pair with the running server.`,
+            msg`Another OntoScience Code server (for example \`t3 serve\`, or one started over SSH) is using this T3 home (PID ${{ pid: variables.pid }}, port ${{ port: variables.port }}). If an OntoScience Code app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen OntoScience Code. You can also set a separate T3CODE_HOME and pair with the running server.`,
           );
     },
   });
