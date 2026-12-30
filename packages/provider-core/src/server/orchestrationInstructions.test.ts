@@ -4,12 +4,30 @@ import {
   stripT3PromptInstructions,
   T3_CODE_BROWSER_TOOL_INSTRUCTIONS,
   T3_CODE_DEVICE_TOOL_INSTRUCTIONS,
+  T3_CODE_IMAGE_GENERATION_INSTRUCTIONS,
+  t3CodeOrchestrationSections,
   T3_CODE_ORCHESTRATION_INSTRUCTIONS,
   t3AcpPromptWithInstructions,
   t3OrchestrationPrompt,
   t3OrchestrationSystemPrompt,
 } from "./orchestrationInstructions.ts";
 import { buildRuntimeInstructions } from "./runtimeInstructions.ts";
+
+describe("image generation capability", () => {
+  it("reaches native harnesses without a host-selected skill and fits Codex context limits", () => {
+    for (const nativeSubagents of [true, false]) {
+      const sections = t3CodeOrchestrationSections(nativeSubagents);
+      assert.include(sections, T3_CODE_IMAGE_GENERATION_INSTRUCTIONS);
+      for (const section of sections) {
+        assert.isBelow(new TextEncoder().encode(section).length, 4001);
+      }
+    }
+    assert.include(
+      t3OrchestrationSystemPrompt(true, false, false),
+      T3_CODE_IMAGE_GENERATION_INSTRUCTIONS,
+    );
+  });
+});
 
 describe("T3 device instructions", () => {
   it.each([

@@ -31,6 +31,7 @@ import * as IdAllocator from "@t3tools/provider-core/server/IdAllocator";
 import { turnScopedSelectionTransition } from "@t3tools/provider-core/server/selectionTransition";
 import { makeProviderFailure } from "@t3tools/provider-core/server/failure";
 import * as ProviderHost from "@t3tools/provider-core/server/ProviderHost";
+import { T3_CODE_IMAGE_GENERATION_INSTRUCTIONS } from "@t3tools/provider-core/server/orchestrationInstructions";
 import {
   providerMessageContentWithAttachments,
   type ProviderAttachmentContentBlock,
@@ -444,6 +445,7 @@ export const makeOntoScienceAdapterV2 = Effect.fn("makeOntoScienceAdapterV2")(fu
               Effect.mapError((cause) => protocolError("Attachment preparation failed", cause)),
             );
           const requestMessages: Array<HostProviderChatMessage> = [
+            { role: "system", content: T3_CODE_IMAGE_GENERATION_INSTRUCTIONS },
             ...(turn.appContext ?? []).map((context) => ({
               role: "system" as const,
               content: context.text,

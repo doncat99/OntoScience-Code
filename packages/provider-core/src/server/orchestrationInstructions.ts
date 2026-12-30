@@ -19,6 +19,15 @@ export interface T3CodeOrchestrationOptions {
   readonly widgetRouting?: boolean;
 }
 
+// Shared agent behavior; the connected tool owns models, credentials and execution.
+export const T3_CODE_IMAGE_GENERATION_INSTRUCTIONS = `### Image generation and reference edits
+
+When asked to generate or edit a raster image, use the connected image-generation tools and their current schemas. This is a default capability: no project kind, selected skill or skill installation is required. Discover deferred tools before declaring generation unavailable. If no generation tool is available, explain that limitation; do not invent a tool, inspect provider credentials, call provider APIs or run a generation script as a substitute.
+
+Turn the request into an image brief: new image or reference edit, subject, required changes and constraints, composition, style, aspect ratio and output name. Choose reasonable defaults; ask only when the subject or relationship to a reference is ambiguous. If the user asks only for a brief or prompt, return that without generating. Ordinary coding and image analysis do not require generation.
+
+Use the tool's available model catalog and exact model/channel identities, request context and authorization. Follow its asynchronous run contract through completion; a submitted job is not a finished image. Report the returned failure without switching execution routes. For edits, identify each supplied reference and preserve the requested constraints. Never claim a reference was used unless the execution result confirms its bytes reached the generator. Show only verified output files or URLs.`;
+
 // Codex truncates entries over 4,000 bytes; keep each section self-contained and below that limit.
 export const t3CodeOrchestrationSections = (
   nativeSubagents = true,
@@ -54,6 +63,7 @@ ${widgetRouting ? WIDGET_ROUTING : ""}${themeRouting ? THEME_ROUTING : ""}- ${
       : `\`t3_theme_set\` also arranges OntoScience Code's own sidebar thread rows. Asked by name to change what they show: use it`
   }, never settings.json, and T3's source only when asked to edit it. Any other sidebar is the project's: edit its files.
 - T3 tools may load late. Try the name once before calling it absent.`,
+  T3_CODE_IMAGE_GENERATION_INSTRUCTIONS,
   `### Visuals and preview
 
 - Answer data with a trend or comparison with a chart and show any visual asked for here: pass an HTML file or inline HTML to \`html_preview\`, then \`html_render\`. A screenshot file or text reply doesn't show it. Never start a server for it. Local images: absolute paths, unresized. Page tools write only on user request. Never use them to show results. An image to post, send or use elsewhere: a \`.png\` file path, never \`html_render\`.

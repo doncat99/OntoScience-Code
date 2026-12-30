@@ -455,6 +455,10 @@ export const McpToolUseCase = Schema.Struct({
      * `$sequence` and `$byArgs`: see `nextMock`.
      */
     mocks: Schema.optional(Schema.Record(Schema.String, Schema.Unknown)),
+    /** External MCP contracts, with results supplied by mocks; never execute real services. */
+    externalTools: Schema.optional(
+      Schema.Array(Schema.StructWithRest(Schema.Struct({ name: Schema.String }), Rest)),
+    ),
     /** Regexes on one part of a shell command. A match wins over the shell simulator. */
     shellMocks: Schema.optional(
       Schema.Array(Schema.Struct({ match: Schema.String, output: Schema.String })),
@@ -1177,7 +1181,7 @@ export const makeSample = (testCase: McpToolUseCase, base: Base): Sample => {
   return {
     testCase,
     base,
-    tools: [...base.nativeTools],
+    tools: [...base.nativeTools, ...(testCase.setup.externalTools ?? [])],
     repo: testCase.setup.world?.repo ?? "acme/app",
     shell,
     shellUsage: emptyUsage(),

@@ -437,6 +437,12 @@ Limits: the shell is simulated, so a CLI's output is the simulator's reading of 
 
 ## Where T3's text lives
 
+`cases/image-generation.ndjson` checks connected image tools, prompt-only intent,
+and an unavailable generator. `setup.externalTools` supplies synthetic external
+MCP schemas; `setup.mocks` supplies their results. The eval never calls an image
+service. These cases exercise the shared default instructions without installing
+a project skill.
+
 - `packages/provider-core/src/server/runtimeInstructions.ts`
 - `packages/provider-core/src/server/orchestrationInstructions.ts`
 - `apps/server/src/provider/CodexDeveloperInstructions.ts`

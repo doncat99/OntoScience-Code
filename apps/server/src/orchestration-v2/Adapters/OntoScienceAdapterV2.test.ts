@@ -21,6 +21,7 @@ import * as McpProviderSessions from "@t3tools/provider-core/server/McpProviderS
 import * as ProviderAdapter from "@t3tools/provider-core/server/ProviderAdapter";
 import * as ProviderHost from "@t3tools/provider-core/server/ProviderHost";
 import * as TestProviderHost from "@t3tools/provider-testing/TestProviderHost";
+import { T3_CODE_IMAGE_GENERATION_INSTRUCTIONS } from "@t3tools/provider-core/server/orchestrationInstructions";
 
 import { makeTurnInput } from "./AcpAdapter.testkit.ts";
 import { makeOntoScienceAdapterV2 } from "./OntoScienceAdapterV2.ts";
@@ -246,8 +247,9 @@ describe("OntoScience MCP input", () => {
         vi.stubGlobal("fetch", originalFetch);
       }
       expect(calls).toHaveLength(2);
-      expect(calls[0]?.messages).toHaveLength(1);
+      expect(calls[0]?.messages).toHaveLength(2);
       expect(calls[1]?.messages).toMatchObject([
+        { role: "system", content: T3_CODE_IMAGE_GENERATION_INSTRUCTIONS },
         {
           role: "assistant",
           content: [
@@ -261,6 +263,7 @@ describe("OntoScience MCP input", () => {
         { role: "user", content: "test prompt" },
       ]);
       expect(calls[0]?.messages).toMatchObject([
+        { role: "system", content: T3_CODE_IMAGE_GENERATION_INSTRUCTIONS },
         {
           role: "user",
           content: [
