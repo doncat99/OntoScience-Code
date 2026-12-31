@@ -17,7 +17,11 @@ import {
 } from "../../providerInstances";
 import { type UnifiedSettings } from "@t3tools/contracts/settings";
 import { getComposerPromptInjectionState, getComposerProviderState } from "./composerProviderState";
-import { composerProviderCandidates, resolveComposerProviderSelection } from "../ChatView.logic";
+import {
+  composerProviderCandidates,
+  logicalAgentIdForProviderDriver,
+  resolveComposerProviderSelection,
+} from "../ChatView.logic";
 import { readWorkbenchHost } from "../../workbenchHost";
 
 const NO_PROVIDER_MODELS: ServerProvider["models"] = [];
@@ -56,13 +60,18 @@ export function useComposerProviderModel(
   const draftModelState = useComposerDraftModelState(threadRef);
   const host = readWorkbenchHost();
   const hostInstanceId = useSyncExternalStore(
-    host?.subscribeCurrentProviderInstanceId ?? noHostSubscription,
+    host?.subscribeCurrentExecutionProviderInstanceId ?? noHostSubscription,
     () => {
-      const instanceId = host?.readCurrentProviderInstanceId?.();
+      const instanceId = host?.readCurrentExecutionProviderInstanceId?.();
       return instanceId ? ProviderInstanceId.make(instanceId) : null;
     },
     () => null,
   );
+  const hostExecutionProviderInstanceIdForThread = logicalAgentIdForProviderDriver(lockedProvider)
+    ? (host?.resolveProviderExecutionInstanceId?.(
+        logicalAgentIdForProviderDriver(lockedProvider)!,
+      ) ?? hostInstanceId)
+    : hostInstanceId;
   const providerInstanceEntries: ReadonlyArray<ProviderInstanceEntry> = providerInstanceEntriesFor(
     providerStatuses,
     settings,
@@ -71,7 +80,7 @@ export function useComposerProviderModel(
   const selection = resolveComposerProviderSelection({
     entries: providerInstanceEntries,
     candidateInstanceIds: composerProviderCandidates({
-      hostProviderInstanceId: hostInstanceId,
+      hostExecutionProviderInstanceId: hostExecutionProviderInstanceIdForThread,
       draftActiveProvider: draftModelState.activeProvider,
       draftModelSelectionApplies: draftModelSelectionApplies(draftModelState, threadStarted),
       draftModelSelectionExplicit: draftModelState.modelSelectionExplicit,

@@ -464,6 +464,7 @@ import {
   deriveLockedProvider,
   resolveFileAttachmentUrl,
   composerProviderCandidates,
+  logicalAgentIdForProviderDriver,
   resolveComposerProviderSelection,
   resolveThreadMetadataUpdateForNextTurn,
   resolveSendEnvMode,
@@ -1577,10 +1578,11 @@ export default function ChatView(props: ChatViewProps) {
   // Without this subscription ChatView falls back to local Codex while an embedded host
   // is already executing through its managed provider, producing a false sign-in banner.
   const workbenchHost = readWorkbenchHost();
-  const hostProviderInstanceId = useSyncExternalStore(
-    workbenchHost?.subscribeCurrentProviderInstanceId ?? noWorkbenchHostProviderSubscription,
+  const hostExecutionProviderInstanceId = useSyncExternalStore(
+    workbenchHost?.subscribeCurrentExecutionProviderInstanceId ??
+      noWorkbenchHostProviderSubscription,
     () => {
-      const instanceId = workbenchHost?.readCurrentProviderInstanceId?.();
+      const instanceId = workbenchHost?.readCurrentExecutionProviderInstanceId?.();
       return instanceId ? ProviderInstanceId.make(instanceId) : null;
     },
     () => null,
@@ -1604,6 +1606,11 @@ export default function ChatView(props: ChatViewProps) {
     providers: providerStatuses,
   });
   const modelPickerLockedProvider = supportsProviderSwitchingViaHandoff ? null : lockedProvider;
+  const hostExecutionProviderInstanceIdForThread = logicalAgentIdForProviderDriver(lockedProvider)
+    ? (workbenchHost?.resolveProviderExecutionInstanceId?.(
+        logicalAgentIdForProviderDriver(lockedProvider)!,
+      ) ?? hostExecutionProviderInstanceId)
+    : hostExecutionProviderInstanceId;
   const pullRequestsCapabilityKnown = serverConfig !== null;
   const supportsPullRequests = serverConfig !== null;
   const attachmentEnvironmentConfig = environmentById.get(environmentId)?.serverConfig ?? null;
@@ -1691,7 +1698,7 @@ export default function ChatView(props: ChatViewProps) {
   const { selectedProviderEntry, requestedDriverKind } = resolveComposerProviderSelection({
     entries: providerInstanceEntries,
     candidateInstanceIds: composerProviderCandidates({
-      hostProviderInstanceId,
+      hostExecutionProviderInstanceId: hostExecutionProviderInstanceIdForThread,
       draftActiveProvider: selectedProviderByThreadId,
       draftModelSelectionApplies: composerModelSelectionApplies,
       draftModelSelectionExplicit: composerModelSelectionExplicit,

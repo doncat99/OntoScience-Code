@@ -426,7 +426,7 @@ describe("resolveComposerProviderSelection", () => {
     const ontoscience = entry("ontoscience", "hostOntoScience");
     const codex = entry("codex", "codex-managed");
     const candidates = composerProviderCandidates({
-      hostProviderInstanceId: ontoscience.instanceId,
+      hostExecutionProviderInstanceId: ontoscience.instanceId,
       draftActiveProvider: codex.instanceId,
       draftModelSelectionApplies: true,
       draftModelSelectionExplicit: true,
@@ -444,33 +444,33 @@ describe("resolveComposerProviderSelection", () => {
     expect(selection.selectedProviderEntry?.instanceId).toBe(ontoscience.instanceId);
   });
 
-  it("keeps the active thread's provider identity over a changed host default", () => {
-    const ontoscience = entry("ontoscience", "hostOntoScience");
-    const codex = entry("codex", "codex-managed");
+  it("applies the current execution mode to an existing logical agent", () => {
+    const codexLocal = entry("codex", "codex-local");
+    const codexManaged = entry("codex", "codex-managed");
     const candidates = composerProviderCandidates({
-      hostProviderInstanceId: ontoscience.instanceId,
-      draftActiveProvider: codex.instanceId,
+      hostExecutionProviderInstanceId: codexLocal.instanceId,
+      draftActiveProvider: codexManaged.instanceId,
       draftModelSelectionApplies: true,
       draftModelSelectionExplicit: true,
       threadStarted: true,
-      fallbackInstanceIds: [ontoscience.instanceId],
+      fallbackInstanceIds: [codexManaged.instanceId],
     });
 
     const selection = resolveComposerProviderSelection({
-      entries: [ontoscience, codex],
+      entries: [codexManaged, codexLocal],
       candidateInstanceIds: candidates,
-      lockedProvider: codex.driverKind,
-      lockedInstanceId: codex.instanceId,
+      lockedProvider: codexManaged.driverKind,
+      lockedInstanceId: codexManaged.instanceId,
     });
 
-    expect(selection.selectedProviderEntry?.instanceId).toBe(codex.instanceId);
+    expect(selection.selectedProviderEntry?.instanceId).toBe(codexLocal.instanceId);
   });
 
   it("uses T3's explicit draft selection only when the host has no current agent", () => {
     const ontoscience = entry("ontoscience", "hostOntoScience");
     const codex = entry("codex", "codex-managed");
     const candidates = composerProviderCandidates({
-      hostProviderInstanceId: null,
+      hostExecutionProviderInstanceId: null,
       draftActiveProvider: codex.instanceId,
       draftModelSelectionApplies: true,
       draftModelSelectionExplicit: true,

@@ -618,12 +618,22 @@ export function resolveComposerProviderSelection(input: {
 }
 
 /**
- * Build provider precedence for the composer. A host application's current agent is
- * authoritative for an unstarted draft; a started thread keeps its own provider
- * identity, and T3's draft/sticky selections are only fallbacks.
+ * Build provider precedence for the composer. The host application's current
+ * execution mode is authoritative for both new and existing chats. A thread
+ * keeps its logical Codex/Claude agent and model history, while its execution
+ * instance follows the current managed/local mode.
  */
+export function logicalAgentIdForProviderDriver(
+  driver: ProviderDriverKind | null | undefined,
+): string | null {
+  if (driver === "codex") return "codex";
+  if (driver === "claudeAgent") return "claude";
+  if (driver === "ontoscience") return "ontoscience";
+  return null;
+}
+
 export function composerProviderCandidates(input: {
-  hostProviderInstanceId: ProviderInstanceId | null | undefined;
+  hostExecutionProviderInstanceId: ProviderInstanceId | null | undefined;
   draftActiveProvider: ProviderInstanceId | null | undefined;
   draftModelSelectionApplies: boolean;
   draftModelSelectionExplicit: boolean;
@@ -631,7 +641,7 @@ export function composerProviderCandidates(input: {
   fallbackInstanceIds: ReadonlyArray<ProviderInstanceId | null | undefined>;
 }): ReadonlyArray<ProviderInstanceId | null | undefined> {
   return [
-    !input.threadStarted ? input.hostProviderInstanceId : null,
+    input.hostExecutionProviderInstanceId,
     input.draftModelSelectionApplies && input.draftModelSelectionExplicit
       ? input.draftActiveProvider
       : null,

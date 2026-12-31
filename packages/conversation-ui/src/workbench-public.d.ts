@@ -131,9 +131,14 @@ export interface OntoScienceWorkbenchPreferences {
 export interface WorkbenchHostOptions {
   readonly workspaceId: string;
   readonly signal: AbortSignal;
-  /** The host application's exact execution provider. It takes precedence over T3's sticky draft fallback. */
-  readonly readCurrentProviderInstanceId?: () => string | null;
-  readonly subscribeCurrentProviderInstanceId?: (listener: () => void) => () => void;
+  /** The host application's logical agent identity (for example, Codex or Claude). */
+  readonly readCurrentProviderAgentId?: () => string | null;
+  readonly subscribeCurrentProviderAgentId?: (listener: () => void) => () => void;
+  /** The execution instance selected by the current managed/local mode. */
+  readonly readCurrentExecutionProviderInstanceId?: () => string | null;
+  readonly subscribeCurrentExecutionProviderInstanceId?: (listener: () => void) => () => void;
+  /** Resolve the current execution instance for a logical agent retained by a thread. */
+  readonly resolveProviderExecutionInstanceId?: (agentId: string) => string | null;
   /** Persist a deliberate provider/model choice in the host's canonical preference owner. */
   readonly onModelSelectionChange?: (selection: {
     readonly providerInstanceId: string;
