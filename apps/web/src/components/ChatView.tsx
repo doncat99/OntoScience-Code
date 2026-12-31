@@ -196,6 +196,7 @@ import {
   useEffect,
   useLayoutEffect,
   useRef,
+  useSyncExternalStore,
   useState,
 } from "react";
 import { BackgroundThreadContext } from "./chat/backgroundThread";
@@ -462,6 +463,7 @@ import {
   shouldRenderPreviewMiniPlayer,
   deriveLockedProvider,
   resolveFileAttachmentUrl,
+  composerProviderCandidates,
   resolveComposerProviderSelection,
   resolveThreadMetadataUpdateForNextTurn,
   resolveSendEnvMode,
@@ -626,6 +628,7 @@ function createPromptHistoryReader(input: {
 
 const selectShellWorktreePath = (shell: EnvironmentThreadShell | null) =>
   shell?.worktreePath ?? null;
+const noWorkbenchHostProviderSubscription = () => () => undefined;
 
 export default function ChatView(props: ChatViewProps) {
   const conversationLayout = useConversationLayout();
@@ -1570,6 +1573,18 @@ export default function ChatView(props: ChatViewProps) {
     threadHasStarted(activeThread),
   );
   const selectedProviderByThreadId = composerModelSelectionApplies ? composerActiveProvider : null;
+  // Keep the status banner on the same host-owned provider identity as the composer.
+  // Without this subscription ChatView falls back to local Codex while an embedded host
+  // is already executing through its managed provider, producing a false sign-in banner.
+  const workbenchHost = readWorkbenchHost();
+  const hostProviderInstanceId = useSyncExternalStore(
+    workbenchHost?.subscribeCurrentProviderInstanceId ?? noWorkbenchHostProviderSubscription,
+    () => {
+      const instanceId = workbenchHost?.readCurrentProviderInstanceId?.();
+      return instanceId ? ProviderInstanceId.make(instanceId) : null;
+    },
+    () => null,
+  );
   // A handoff can start in the detail projection before the shell catches up.
   const composerThreadModelSelection =
     serverProjection &&
@@ -1675,12 +1690,18 @@ export default function ChatView(props: ChatViewProps) {
   const activeThreadModelInstanceId = activeThread?.modelSelection.instanceId;
   const { selectedProviderEntry, requestedDriverKind } = resolveComposerProviderSelection({
     entries: providerInstanceEntries,
-    candidateInstanceIds: [
-      selectedProviderByThreadId,
-      activeRuntime?.providerInstanceId,
-      activeThreadModelInstanceId,
-      activeProjectDefaultModelSelection?.instanceId,
-    ],
+    candidateInstanceIds: composerProviderCandidates({
+      hostProviderInstanceId,
+      draftActiveProvider: selectedProviderByThreadId,
+      draftModelSelectionApplies: composerModelSelectionApplies,
+      draftModelSelectionExplicit: composerModelSelectionExplicit,
+      threadStarted: threadHasStarted(activeThread),
+      fallbackInstanceIds: [
+        activeRuntime?.providerInstanceId,
+        activeThreadModelInstanceId,
+        activeProjectDefaultModelSelection?.instanceId,
+      ],
+    }),
     lockedProvider,
     lockedInstanceId: activeRuntime?.providerInstanceId ?? activeThreadModelInstanceId,
   });
