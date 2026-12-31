@@ -761,6 +761,36 @@ it.layer(
       }),
     );
 
+    it.effect("uses broker-managed authentication for hosted Codex instances", () =>
+      Effect.gen(function* () {
+        const status = yield* checkCodexProviderStatus(
+          {
+            ...defaultCodexSettings,
+            hostedExecution: true,
+            customModels: [{ slug: "hosted-codex", name: "Hosted Codex" }],
+          },
+          () =>
+            Effect.succeed(
+              makeCodexProbeSnapshot({
+                account: { account: null, requiresOpenaiAuth: true },
+              }),
+            ),
+          undefined,
+          { status: "authenticated", type: "hosted", label: "OntoScience" },
+        );
+        assert.strictEqual(status.status, "ready");
+        assert.deepStrictEqual(status.auth, {
+          status: "authenticated",
+          type: "hosted",
+          label: "OntoScience",
+        });
+        assert.deepStrictEqual(
+          status.models.map((model) => model.slug),
+          ["gpt-live-codex", "hosted-codex"],
+        );
+      }),
+    );
+
     it.effect("reads the version of a Codex CLI too old to run app-server (#20351)", () =>
       Effect.gen(function* () {
         if ((yield* HostProcess.Platform) === "win32") return;

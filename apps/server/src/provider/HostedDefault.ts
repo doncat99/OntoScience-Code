@@ -46,6 +46,7 @@ export const hostedDefaultInstance = (host: typeof HostedDefault.Type) => ({
   enabled: host.executionModes.codex,
   config: {
     setupMode: "existing" as const,
+    hostedExecution: true,
     binaryPath: host.binaryPath ?? "",
     homePath: host.homePath,
     shadowHomePath: "",

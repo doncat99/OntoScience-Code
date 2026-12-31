@@ -257,7 +257,7 @@ export const CodexDriver: ProviderDriver<
       ...stampInstance(draft),
       // The vendor installer puts `codex` on PATH, so it cannot fill a custom binary path.
       setup: {
-        canAuthenticate: true,
+        canAuthenticate: config.hostedExecution !== true,
         canInstall: ["", "codex"].includes(config.binaryPath.trim()),
       },
     });
@@ -336,9 +336,12 @@ export const CodexDriver: ProviderDriver<
     const checkProvider = modelCatalog.refreshInBackground.pipe(
       Effect.andThen(
         Effect.zipWith(
-          checkCodexProviderStatus(effectiveConfig, undefined, processEnv).pipe(
-            Effect.provideService(Scope.Scope, providerScope),
-          ),
+          checkCodexProviderStatus(
+            effectiveConfig,
+            undefined,
+            processEnv,
+            hosted ? { status: "authenticated", type: "hosted", label: "OntoScience" } : undefined,
+          ).pipe(Effect.provideService(Scope.Scope, providerScope)),
           currentCatalog,
           (draft, catalog) =>
             stampIdentity(

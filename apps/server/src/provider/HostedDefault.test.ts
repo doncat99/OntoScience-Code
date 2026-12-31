@@ -262,9 +262,10 @@ describe("HostedDefault", () => {
   it("uses the native Codex driver with a host catalog", () => {
     const instance = hostedDefaultInstance(decodeHostedDefault(input));
     expect(instance.driver).toBe("codex");
-    expect(instance.displayName).toBe("Default");
+    expect(instance.displayName).toBe("Codex · Managed");
     expect(instance.config).toMatchObject({
       setupMode: "existing",
+      hostedExecution: true,
       binaryPath: input.binaryPath,
       homePath: input.homePath,
       customModels: input.models,
