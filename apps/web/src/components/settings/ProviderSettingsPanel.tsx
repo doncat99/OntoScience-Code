@@ -128,7 +128,11 @@ import { ProviderInstanceRow } from "./ProviderInstanceRow";
 import { useSecretSources } from "./SecretSourceInput";
 import { TextGeneratorsSettings } from "./TextGeneratorsSettings";
 import { UsageProviderSettings } from "./UsageProviderSettings";
-import { ProviderSetupSection, useProviderProgramActions } from "./ProviderSetupSection";
+import {
+  ProviderInstallationRow,
+  ProviderSetupSection,
+  useProviderProgramActions,
+} from "./ProviderSetupSection";
 import { ProviderAuthenticationSection } from "./ProviderAuthenticationSection";
 import { CodexSetupSection, CodexManagedRuntimeFields } from "./CodexSetupSection";
 import { providerClients } from "./providerDriverMeta";
@@ -718,6 +722,9 @@ export function EnvironmentProviderSettings({
         key={row.instanceId}
         instance={row.explicitInstance ?? { driver: row.driver }}
         provider={liveProviderFor(row)}
+        programProvider={serverProviders.find(
+          (candidate) => candidate.instanceId === row.instanceId,
+        )}
         managedExecution={usesHost(row)}
         projectOverride={
           enablement.projectScoped
@@ -745,6 +752,9 @@ export function EnvironmentProviderSettings({
         readOnly={readOnly}
         canWriteSettings={canWriteSettings}
         liveProvider={liveProviderFor(row)}
+        programProvider={serverProviders.find(
+          (candidate) => candidate.instanceId === row.instanceId,
+        )}
         managedExecution={usesHost(row)}
         isUpdateDispatching={updatingProviderInstanceIds.has(row.instanceId)}
         showProjectOverride={enablement.projectScoped}
@@ -1043,6 +1053,7 @@ function ProviderInstanceEntry({
   readOnly,
   canWriteSettings,
   liveProvider,
+  programProvider,
   managedExecution,
   isUpdateDispatching,
   showProjectOverride,
@@ -1066,6 +1077,7 @@ function ProviderInstanceEntry({
   readonly readOnly: boolean;
   readonly canWriteSettings: boolean;
   readonly liveProvider: ServerProvider | undefined;
+  readonly programProvider: ServerProvider | undefined;
   readonly managedExecution: boolean;
   readonly isUpdateDispatching: boolean;
   readonly showProjectOverride: boolean;
@@ -1140,11 +1152,11 @@ function ProviderInstanceEntry({
     return saved;
   };
   const onRunUpdate =
-    readOnly || liveProvider === undefined
+    readOnly || programProvider === undefined
       ? undefined
       : (targetVersion: string | undefined) => {
-          if (!isUpdateDispatching && !isProviderUpdateActive(liveProvider)) {
-            void actions.runProviderUpdate(liveProvider, targetVersion);
+          if (!isUpdateDispatching && !isProviderUpdateActive(programProvider)) {
+            void actions.runProviderUpdate(programProvider, targetVersion);
           }
         };
 
@@ -1155,7 +1167,7 @@ function ProviderInstanceEntry({
     environmentId,
     environmentLabel,
     instanceId,
-    provider: liveProvider,
+    provider: programProvider,
     enabled,
     readOnly,
     displayName: driverOption?.label ?? liveProvider?.displayName ?? String(driver),
@@ -1169,7 +1181,7 @@ function ProviderInstanceEntry({
     readOnly:
       readOnly ||
       codexSetupMode === "managed" ||
-      (driver !== "antigravity" && liveProvider?.setup?.canInstall !== true),
+      (driver !== "antigravity" && programProvider?.setup?.canInstall !== true),
   });
   const account: ComponentProps<typeof ProviderInstanceDetail>["account"] = ({
     signInKey,
@@ -1226,7 +1238,12 @@ function ProviderInstanceEntry({
     <>
       {channelControl}
       {usesOntoScienceCredentials ? (
-        <SettingsRow title={gt`Account`} description={gt`Authenticated · OntoScience`} />
+        <>
+          {programProvider && !readOnly ? (
+            <ProviderInstallationRow {...setupProps} provider={programProvider} />
+          ) : null}
+          <SettingsRow title={gt`Account`} description={gt`Authenticated · OntoScience`} />
+        </>
       ) : (
         account(input)
       )}
@@ -1240,6 +1257,7 @@ function ProviderInstanceEntry({
       instance={instance}
       driverOption={driverOption}
       provider={liveProvider}
+      programProvider={programProvider}
       managedExecution={managedExecution}
       readOnly={readOnly}
       canWriteSettings={canWriteSettings}

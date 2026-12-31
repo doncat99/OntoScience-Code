@@ -1,7 +1,7 @@
 import { RegistryContext } from "@effect/atom-react";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
-import type { ProviderAuthState } from "@t3tools/contracts/providerSetup";
+import type { ProviderAuthState, ProviderInstallState } from "@t3tools/contracts/providerSetup";
 import type { ServerProvider } from "@t3tools/contracts/server";
 import { DEFAULT_UNIFIED_SETTINGS, type UnifiedSettings } from "@t3tools/contracts/settings";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -16,6 +16,8 @@ import { act, render } from "../../../test/render";
 const state = vi.hoisted(() => ({
   providers: null as unknown as Atom.Writable<ReadonlyArray<ServerProvider>>,
   providerAuthQuery: null as unknown,
+  providerInstallQuery: null as unknown,
+  providerInstallation: null as ProviderInstallState | null,
   providerAuth: null as ProviderAuthState | null,
   settings: null as unknown as UnifiedSettings,
   canManageProviders: true,
@@ -26,6 +28,7 @@ const state = vi.hoisted(() => ({
   mutationEnvironmentIds: [] as string[],
   useOntoScienceCredentials: { codex: false, claude: false },
   refresh: vi.fn(),
+  startInstall: vi.fn(),
   updateProvider: vi.fn(),
   uninstall: vi.fn(),
   acceptUrlAuth: vi.fn(),
@@ -44,8 +47,11 @@ vi.mock(import("../../state/server"), async (original) => {
   const config = Atom.make(null);
   const providerAuth = Atom.make(null);
   state.providerAuthQuery = providerAuth;
+  const providerInstall = Atom.make(null);
+  state.providerInstallQuery = providerInstall;
   const commandLabels = {
     refreshProviders: "refresh",
+    startProviderInstall: "install",
     updateProvider: "update",
     uninstallAcpRegistryManagedBinary: "uninstall",
     acceptAcpRegistryUrlAuth: "accept-url-auth",
@@ -64,6 +70,7 @@ vi.mock(import("../../state/server"), async (original) => {
       ...labelled,
       configValueAtom: (() => config) as never,
       providerAuthState: (() => providerAuth) as never,
+      providerInstallState: (() => providerInstall) as never,
       providersValueAtom: (() => providers) as never,
     } as never,
   };
@@ -73,6 +80,7 @@ vi.mock(import("../../state/use-atom-command"), async (original) => ({
   useAtomCommand: ((command: { label?: string }) =>
     ({
       refresh: state.refresh,
+      install: state.startInstall,
       update: state.updateProvider,
       uninstall: state.uninstall,
       "accept-url-auth": state.acceptUrlAuth,
@@ -89,7 +97,12 @@ vi.mock(import("~/localApi"), async (original) => {
 vi.mock(import("../../state/query"), async (original) => ({
   ...(await original()),
   useEnvironmentQuery: ((query: unknown) => ({
-    data: query === state.providerAuthQuery ? state.providerAuth : null,
+    data:
+      query === state.providerAuthQuery
+        ? state.providerAuth
+        : query === state.providerInstallQuery
+          ? state.providerInstallation
+          : null,
     error: null,
     isPending: false,
     refresh: vi.fn(),
@@ -242,6 +255,8 @@ async function setup() {
   state.canWriteSettings = true;
   state.searchTargetId = null;
   state.providerAuth = null;
+  state.providerInstallation = null;
+  state.startInstall.mockReset().mockResolvedValue(AsyncResult.success(undefined));
   state.readEnvironmentIds = [];
   state.updateEnvironmentIds = [];
   state.mutationEnvironmentIds = [];
@@ -258,6 +273,105 @@ async function setup() {
 }
 
 describe("EnvironmentProviderSettings routing", () => {
+  it.each([
+    ["codex", "codex", "Codex", "codex-local", "codex-managed"],
+    ["claude", "claudeAgent", "Claude", "claude-local", "claude-managed"],
+  ] as const)(
+    "keeps %s installation available with managed execution enabled",
+    async (mode, driver, name, localId, managedId) => {
+      await setup();
+      state.useOntoScienceCredentials[mode] = true;
+      state.providerInstallation = {
+        driver: ProviderDriverKind.make(driver),
+        operationId: null,
+        phase: "idle",
+        downloadedBytes: 0,
+        totalBytes: null,
+        version: null,
+        installedVersion: null,
+        canRemove: false,
+        message: null,
+      };
+      const local: ServerProvider = {
+        ...provider(),
+        instanceId: ProviderInstanceId.make(localId),
+        driver: ProviderDriverKind.make(driver),
+        displayName: name,
+        installed: false,
+        version: null,
+        status: "error",
+        auth: { status: "unauthenticated" },
+        setup: { canInstall: true, canAuthenticate: true },
+        versionAdvisory: {
+          status: "unknown",
+          currentVersion: null,
+          latestVersion: null,
+          updateCommand: null,
+          canUpdate: false,
+          checkedAt: "2026-07-24T12:00:00.000Z",
+          message: null,
+        },
+      };
+      await setProviders([
+        local,
+        {
+          ...local,
+          instanceId: ProviderInstanceId.make(managedId),
+          installed: true,
+          status: "ready",
+          version: "managed-version",
+          auth: { status: "authenticated" },
+          setup: { canInstall: false, canAuthenticate: false },
+        },
+      ]);
+      await using _screen = await render(panel({ openInstanceId: local.instanceId }));
+      await expect
+        .element(page.getByRole("switch", { name: `Use managed execution for ${name}` }))
+        .toBeChecked();
+      await expect.element(page.getByText(/Authenticated · OntoScience/).first()).toBeVisible();
+      await userEvent.click(page.getByRole("button", { name: `Install ${name}`, exact: true }));
+      expect(state.startInstall).toHaveBeenCalledWith({
+        environmentId,
+        input: { instanceId: local.instanceId },
+      });
+      await expect
+        .element(page.getByText("managed-version", { exact: true }))
+        .not.toBeInTheDocument();
+      await expect
+        .element(page.getByRole("button", { name: /Retry sign-in/ }))
+        .not.toBeInTheDocument();
+      state.providerInstallation = {
+        ...state.providerInstallation,
+        phase: "failed",
+        message: "Installation failed",
+      };
+      await setProviders([local]);
+      await userEvent.click(page.getByRole("button", { name: "Retry installation", exact: true }));
+      expect(state.startInstall).toHaveBeenLastCalledWith({
+        environmentId,
+        input: { instanceId: local.instanceId },
+      });
+      state.providerInstallation = {
+        ...state.providerInstallation,
+        phase: "succeeded",
+        installedVersion: "1.0.0",
+        message: null,
+      };
+      await setProviders([
+        {
+          ...local,
+          installed: true,
+          version: "1.0.0",
+          versionAdvisory: provider().versionAdvisory!,
+        },
+      ]);
+      await userEvent.click(page.getByRole("button", { name: "Update now", exact: true }));
+      expect(state.updateProvider).toHaveBeenCalledWith({
+        environmentId,
+        input: { provider: driver, instanceId: local.instanceId },
+      });
+    },
+  );
   it("keeps host-managed execution instances out of provider installation settings", async () => {
     await setup();
     const hosted = [

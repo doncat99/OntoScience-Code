@@ -52,12 +52,14 @@ export function providerInstanceView(
   {
     instance,
     provider,
+    programProvider,
     projectOverride,
     isUpdateDispatching,
     managedExecution,
   }: {
     readonly instance: ProviderInstanceConfig;
     readonly provider: ServerProvider | undefined;
+    readonly programProvider: ServerProvider | undefined;
     readonly projectOverride:
       | Pick<ProjectOverrideControl, "effectiveEnabled" | "mixed">
       | undefined;
@@ -79,9 +81,13 @@ export function providerInstanceView(
     summary: managedExecution
       ? getManagedProviderInstanceSummary(provider, enabled, resolve)
       : getProviderInstanceSummary(provider, enabled, resolve),
-    versionLabel: installedProviderVersion(provider),
-    version: providerVersionState(provider, { enabled, dispatching: isUpdateDispatching }, resolve),
-    hasCompatibilityWarning: enabled && hasProviderCompatibilityWarning(provider),
+    versionLabel: installedProviderVersion(programProvider),
+    version: providerVersionState(
+      programProvider,
+      { enabled, dispatching: isUpdateDispatching },
+      resolve,
+    ),
+    hasCompatibilityWarning: enabled && hasProviderCompatibilityWarning(programProvider),
   };
 }
 

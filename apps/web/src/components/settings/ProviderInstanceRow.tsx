@@ -31,6 +31,7 @@ const DOT_CLASS_NAMES = {
 export function ProviderInstanceRow({
   instance,
   provider,
+  programProvider,
   projectOverride,
   isUpdateDispatching,
   managedExecution,
@@ -39,6 +40,7 @@ export function ProviderInstanceRow({
 }: {
   readonly instance: ProviderInstanceConfig;
   readonly provider: ServerProvider | undefined;
+  readonly programProvider: ServerProvider | undefined;
   readonly projectOverride: Pick<ProjectOverrideControl, "effectiveEnabled" | "mixed"> | undefined;
   readonly isUpdateDispatching: boolean;
   readonly managedExecution: boolean;
@@ -48,7 +50,14 @@ export function ProviderInstanceRow({
   const m = useMessages();
   const { name, enabled, tone, summary, version, versionLabel, hasCompatibilityWarning } =
     providerInstanceView(
-      { instance, provider, projectOverride, isUpdateDispatching, managedExecution },
+      {
+        instance,
+        provider,
+        programProvider,
+        projectOverride,
+        isUpdateDispatching,
+        managedExecution,
+      },
       m,
     );
   // Next to a green dot, the plan alone says it is signed in.

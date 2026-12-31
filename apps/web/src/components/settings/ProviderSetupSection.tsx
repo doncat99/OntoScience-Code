@@ -251,7 +251,7 @@ export function useProviderProgramActions(
 type InstallAction = "install" | "cancel";
 
 /** The provider's program, only while it is missing, on its way, outdated or broken. */
-function ProviderInstallationRow(
+export function ProviderInstallationRow(
   props: ProviderSetupSectionProps & { readonly provider: ServerProvider },
 ) {
   const { environmentId, instanceId, provider, enabled, displayName: name } = props;

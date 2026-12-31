@@ -192,6 +192,7 @@ export function ProviderInstanceDetail({
   instance,
   driverOption,
   provider,
+  programProvider,
   managedExecution,
   readOnly,
   canWriteSettings,
@@ -220,6 +221,7 @@ export function ProviderInstanceDetail({
   /** Undefined for a driver this build does not know: its configuration is only preserved. */
   readonly driverOption: ProviderClientDefinition | undefined;
   readonly provider: ServerProvider | undefined;
+  readonly programProvider: ServerProvider | undefined;
   readonly managedExecution: boolean;
   readonly readOnly: boolean;
   readonly canWriteSettings: boolean;
@@ -258,7 +260,7 @@ export function ProviderInstanceDetail({
   const gt = useGT();
   const m = useMessages();
   const { name, enabled, tone, summary, versionLabel, version, ...view } = providerInstanceView(
-    { instance, provider, projectOverride, isUpdateDispatching, managedExecution },
+    { instance, provider, programProvider, projectOverride, isUpdateDispatching, managedExecution },
     m,
   );
   const { advisory, isReinstall, isUpdating, progress, problem, restartNotice, run } = version;
@@ -273,7 +275,11 @@ export function ProviderInstanceDetail({
       : provider.setup?.canInstall === true);
   const showsProblem =
     (tone === "warning" || tone === "danger") && !fixedByAccountRow && !isReinstall && !progress;
-  const missing = showsProblem ? missingProviderProgram(provider, instance.config, m) : null;
+  const missing =
+    showsProblem || (managedExecution && enabled)
+      ? missingProviderProgram(programProvider, instance.config, m)
+      : null;
+  const showsMissingProgram = missing !== null && programProvider?.setup?.canInstall !== true;
   const problemDetail = missing?.detail ?? summary.detail;
   const urlAuthAction = provider?.auth.action;
   const email = provider?.auth.email?.trim();
@@ -502,7 +508,7 @@ export function ProviderInstanceDetail({
               </Button>
             </AlertAction>
           </Alert>
-        ) : showsProblem ? (
+        ) : showsProblem || showsMissingProgram ? (
           <Alert variant={tone === "danger" ? "error" : "warning"} controlAlignment="first-line">
             <AlertTriangleIcon />
             <AlertTitle>
