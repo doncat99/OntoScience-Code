@@ -1607,9 +1607,15 @@ export default function ChatView(props: ChatViewProps) {
   });
   const modelPickerLockedProvider = supportsProviderSwitchingViaHandoff ? null : lockedProvider;
   const hostExecutionProviderInstanceIdForThread = logicalAgentIdForProviderDriver(lockedProvider)
-    ? (workbenchHost?.resolveProviderExecutionInstanceId?.(
+    ? workbenchHost?.resolveProviderExecutionInstanceId?.(
         logicalAgentIdForProviderDriver(lockedProvider)!,
-      ) ?? hostExecutionProviderInstanceId)
+      )
+      ? ProviderInstanceId.make(
+          workbenchHost.resolveProviderExecutionInstanceId!(
+            logicalAgentIdForProviderDriver(lockedProvider)!,
+          )!,
+        )
+      : hostExecutionProviderInstanceId
     : hostExecutionProviderInstanceId;
   const pullRequestsCapabilityKnown = serverConfig !== null;
   const supportsPullRequests = serverConfig !== null;

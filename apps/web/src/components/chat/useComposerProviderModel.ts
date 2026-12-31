@@ -68,9 +68,13 @@ export function useComposerProviderModel(
     () => null,
   );
   const hostExecutionProviderInstanceIdForThread = logicalAgentIdForProviderDriver(lockedProvider)
-    ? (host?.resolveProviderExecutionInstanceId?.(
-        logicalAgentIdForProviderDriver(lockedProvider)!,
-      ) ?? hostInstanceId)
+    ? host?.resolveProviderExecutionInstanceId?.(logicalAgentIdForProviderDriver(lockedProvider)!)
+      ? ProviderInstanceId.make(
+          host.resolveProviderExecutionInstanceId(
+            logicalAgentIdForProviderDriver(lockedProvider)!,
+          )!,
+        )
+      : hostInstanceId
     : hostInstanceId;
   const providerInstanceEntries: ReadonlyArray<ProviderInstanceEntry> = providerInstanceEntriesFor(
     providerStatuses,
