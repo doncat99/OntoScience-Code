@@ -258,6 +258,11 @@ interface LiveShell {
   readonly origin: Persistence.ShellCacheOrigin | undefined;
 }
 
+const shellReloads = new WeakMap<
+  SubscriptionRef.SubscriptionRef<EnvironmentShellState>,
+  () => Effect.Effect<void>
+>();
+
 export const makeEnvironmentShellState = Effect.fn("EnvironmentShellState.make")(function* () {
   const supervisor = yield* EnvironmentSupervisor.EnvironmentSupervisor;
   const cache = yield* Persistence.EnvironmentCacheStore;
@@ -1352,6 +1357,7 @@ export const makeEnvironmentShellState = Effect.fn("EnvironmentShellState.make")
     Effect.forkScoped,
   );
 
+  shellReloads.set(state, () => Queue.offer(reloadRequests, undefined));
   return state;
 });
 
@@ -1365,6 +1371,8 @@ export class EnvironmentShells extends Context.Service<
   {
     /** The environment's shell state, then each change, for as long as the stream runs. */
     readonly changes: (environmentId: EnvironmentId) => Stream.Stream<EnvironmentShellState>;
+    /** Request a fresh authoritative shell snapshot for an environment. */
+    readonly reload: (environmentId: EnvironmentId) => Effect.Effect<void>;
   }
 >()("@t3tools/client-runtime/state/environmentShells") {}
 
@@ -1375,9 +1383,10 @@ const make = Effect.gen(function* () {
   const states = yield* RcMap.make({
     lookup: Effect.fn("EnvironmentShells.sync")(function* (environmentId: EnvironmentId) {
       const state = yield* SubscriptionRef.make(EMPTY_SHELL_STATE);
+      const shell = yield* makeEnvironmentShellState();
       yield* followStreamInEnvironment(
         environmentId,
-        Stream.unwrap(makeEnvironmentShellState().pipe(Effect.map(SubscriptionRef.changes))),
+        Stream.unwrap(Effect.succeed(SubscriptionRef.changes(shell))),
         { onRemoved: Stream.make(EMPTY_SHELL_STATE) },
       ).pipe(
         Stream.runForEach((next) => SubscriptionRef.set(state, next)),
@@ -1387,9 +1396,21 @@ const make = Effect.gen(function* () {
     }),
     idleTimeToLive: IDLE_TIME_TO_LIVE,
   });
+  const reload = Effect.fn("EnvironmentShells.reload")(function* (environmentId: EnvironmentId) {
+    yield* Effect.scoped(
+      Effect.gen(function* () {
+        const state = yield* RcMap.get(states, environmentId);
+        const request = shellReloads.get(state);
+        if (request !== undefined) yield* request();
+      }),
+    );
+  });
   return EnvironmentShells.of({
     changes: (environmentId) =>
-      Stream.unwrap(Effect.map(RcMap.get(states, environmentId), SubscriptionRef.changes)),
+      Stream.unwrap(
+        Effect.map(RcMap.get(states, environmentId), (state) => SubscriptionRef.changes(state)),
+      ),
+    reload,
   });
 });
 

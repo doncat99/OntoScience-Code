@@ -2,6 +2,7 @@ import {
   configureWorkbenchHost,
   type WorkbenchHostOptions,
 } from "../../../apps/web/src/workbenchHost";
+import { requestEnvironmentShellReload } from "../../../apps/web/src/state/shell";
 import { ensureNativeI18nInitialized, type NativeI18nOptions } from "./nativeI18n";
 export type {
   WorkbenchHostOptions,
@@ -52,14 +53,37 @@ export async function createNativeWorkbench(options: NativeWorkbenchOptions) {
   });
   try {
     await refreshCatalog();
+    // Host registration is performed by a separate T3 command process. The
+    // long-lived web shell therefore needs an explicit authoritative reload;
+    // its live event stream cannot observe that process-local mutation.
+    requestEnvironmentShellReload();
   } catch (error) {
     stopProjectSubscription?.();
     throw error;
   }
-  configureWorkbenchHost(options);
+  const projectHost = options.projects;
+  const hostOptions: NativeWorkbenchOptions = projectHost
+    ? {
+        ...options,
+        projects: {
+          ...projectHost,
+          createNamedProject: async (input) => {
+            const project = await projectHost.createNamedProject(input);
+            requestEnvironmentShellReload();
+            return project;
+          },
+          importWorkspace: async (input) => {
+            const project = await projectHost.importWorkspace(input);
+            requestEnvironmentShellReload();
+            return project;
+          },
+        },
+      }
+    : options;
+  configureWorkbenchHost(hostOptions);
   const { createWorkbench } = await import("./workbenchRuntime");
   try {
-    const workbench = await createWorkbench(options);
+    const workbench = await createWorkbench(hostOptions);
     return {
       ...workbench,
       dispose() {

@@ -64,7 +64,7 @@ it("starting without a project moves focus to the newly mounted No project trigg
   await expect.element(page.getByRole("combobox", { name: "No project" })).toHaveFocus();
 });
 
-it("lays a right-to-left project name out right to left in the project tooltip", async () => {
+it("shows the resolved project name as a read-only heading", async () => {
   const rtlProjectId = ProjectId.make("project-rtl");
   const projectTitle = "مشروع لوحة التحكم الرئيسية (النسخة 2)";
   using _environment = installFakeEnvironment([], {
@@ -78,13 +78,9 @@ it("lays a right-to-left project name out right to left in the project tooltip",
 
   await using _app = await openApp(`/draft/${draftId}`);
 
-  const trigger = page.getByRole("combobox", { name: projectTitle });
-  await expect.element(trigger).toBeVisible();
-  await trigger.hover();
-
-  const tooltip = page.getByText(projectTitle, { exact: true }).last();
-  await vi.waitFor(() => {
-    expect(tooltip.element().closest("[data-slot='tooltip-popup']")).not.toBeNull();
-  });
-  expect(tooltip.element().closest("[dir]")?.getAttribute("dir")).toBe("rtl");
+  await expect.element(page.getByRole("heading", { name: /What should we build/ })).toBeVisible();
+  const projectName = page.getByText(projectTitle, { exact: true });
+  await expect.element(projectName).toBeVisible();
+  expect(projectName.element().getAttribute("dir")).toBe("rtl");
+  await expect.element(page.getByRole("combobox", { name: projectTitle })).not.toBeInTheDocument();
 });

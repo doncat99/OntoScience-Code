@@ -151,6 +151,9 @@ export function createEnvironmentShellAtoms<R, E>(
   );
 
   const { statusAtom, hasSnapshotAtom } = createEnvironmentShellProgressAtoms(stateValueAtom);
+  const reload = runtime.fn<EnvironmentId>()((environmentId) =>
+    Effect.flatMap(EnvironmentShells.EnvironmentShells, (shells) => shells.reload(environmentId)),
+  );
 
   return {
     stateAtom,
@@ -160,6 +163,7 @@ export function createEnvironmentShellAtoms<R, E>(
     ),
     statusAtom,
     hasSnapshotAtom,
+    reload,
   };
 }
 

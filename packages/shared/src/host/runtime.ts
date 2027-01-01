@@ -788,6 +788,17 @@ export async function startT3Runtime(input: {
     const savedByRoot = new Map(
       [...saved.values()].map((project) => [project.workspaceRoot, project]),
     );
+    const canonicalIds = new Set(canonical.map((project) => project.projectId));
+    for (const project of saved.values()) {
+      options.signal?.throwIfAborted();
+      // Older hosted integrations registered one native MCP project per conversation.
+      // Those rows are historical projections, not user projects. Archive them during
+      // authoritative host reconciliation so their threads remain readable while the
+      // picker exposes only the host's canonical project objects.
+      if (project.id.startsWith("mcp:") && !canonicalIds.has(project.id)) {
+        await call("t3_project_update", { projectId: project.id, archived: true }, options);
+      }
+    }
     for (const project of canonical) {
       options.signal?.throwIfAborted();
       const byId = saved.get(project.projectId);

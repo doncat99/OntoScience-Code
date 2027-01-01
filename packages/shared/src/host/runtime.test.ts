@@ -142,11 +142,11 @@ if (args.includes('host-call')) {
     const project = await NodeFSP.readFile(NodePath.join(base, 'project.json'), 'utf8').then(JSON.parse).catch(() => null);
     result = params.cursor === 100
       ? { projects: project ? [{ id: project.projectId ?? 'project-a', workspaceRoot: project.workspaceRoot, title: project.title }] : [], nextCursor: null }
-      : { projects: [{ id: 'unrelated', workspaceRoot: NodePath.join(base, 'missing-root') }], nextCursor: 100 };
+      : { projects: [{ id: 'unrelated', workspaceRoot: NodePath.join(base, 'missing-root') }, { id: 'mcp:legacy-conversation', workspaceRoot: NodePath.join(base, 'legacy-conversation'), title: 'Default Project' }], nextCursor: 100 };
   }
   if (tool === 't3_project_read') { const saved = JSON.parse(await NodeFSP.readFile(NodePath.join(base, 'project.json'), 'utf8')); result = { id: saved.projectId ?? 'project-a', workspaceRoot: saved.workspaceRoot }; }
   if (tool === 't3_project_create') { await NodeFSP.writeFile(NodePath.join(base, 'project.json'), JSON.stringify(params)); result = { id: params.projectId ?? 'project-a', workspaceRoot: params.workspaceRoot }; }
-  if (tool === 't3_project_update') { const file = NodePath.join(base, 'project.json'); const project = JSON.parse(await NodeFSP.readFile(file, 'utf8')); await NodeFSP.writeFile(file, JSON.stringify({ ...project, title: params.title })); }
+  if (tool === 't3_project_update') { if (params.archived === true) { const archived = await NodeFSP.readFile(NodePath.join(base, 'archived.json'), 'utf8').then(JSON.parse).catch(() => []); archived.push(params.projectId); await NodeFSP.writeFile(NodePath.join(base, 'archived.json'), JSON.stringify(archived)); } else { const file = NodePath.join(base, 'project.json'); const project = JSON.parse(await NodeFSP.readFile(file, 'utf8')); await NodeFSP.writeFile(file, JSON.stringify({ ...project, title: params.title })); } }
   if (tool === 't3_thread_wait') result = { timedOut: !done, status: done ? 'completed' : 'running' };
   if (tool === 't3_thread_read') {
     if (params.itemId === 'user-input') throw new Error('Run activity must not reread the submitted user context.');
@@ -422,6 +422,9 @@ if (args[0] === '--base-dir') {
       await runtime.registerProjects([
         { projectId: "project-a", title: "Canonical research", workspaceRoot: root },
       ]);
+      expect(
+        JSON.parse(await NodeFSP.readFile(NodePath.join(stateDir, "archived.json"), "utf8")),
+      ).toContain("mcp:legacy-conversation");
       expect(
         JSON.parse(await NodeFSP.readFile(NodePath.join(stateDir, "project.json"), "utf8")),
       ).toMatchObject({ title: "Canonical research" });
