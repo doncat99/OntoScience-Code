@@ -600,6 +600,8 @@ export type ProjectCreateNewResult = typeof ProjectCreateNewResult.Type;
 
 export const ProjectCreateFromThreadInput = Schema.Struct({
   threadId: ThreadId,
+  /** The embedding host's canonical identity when the Project is host-owned. */
+  projectId: Schema.optional(ProjectId),
 });
 export type ProjectCreateFromThreadInput = typeof ProjectCreateFromThreadInput.Type;
 

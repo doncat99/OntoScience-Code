@@ -19,7 +19,7 @@ import {
   EnvironmentAuthorizationError,
   sessionGrantsScope,
 } from "@t3tools/contracts/auth";
-import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { EnvironmentId, ProjectId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { resolveWorktreeCleanup } from "@t3tools/shared/projectSettings";
 import * as Cause from "effect/Cause";
@@ -77,6 +77,7 @@ import { showThreadUndoNotice } from "./showThreadUndoNotice";
 import { useAtomCommand } from "../state/use-atom-command";
 import { threadTriagePermitted, useOrchestrationCommand } from "../state/use-orchestration-command";
 import { useAtomQueryRunner } from "../state/use-atom-query-runner";
+import { readWorkbenchHost } from "../workbenchHost";
 
 export class ThreadArchiveBlockedError extends Schema.TaggedError<ThreadArchiveBlockedError>()(
   "ThreadArchiveBlockedError",
@@ -1310,10 +1311,46 @@ export function useThreadActions() {
     reorderActiveThread,
     markThreadUnread,
     setThreadAutoSettle,
-    turnThreadIntoProject: (target: ScopedThreadRef) =>
-      createProjectFromThread({
+    turnThreadIntoProject: async (target: ScopedThreadRef) => {
+      const host = readWorkbenchHost();
+      if (host) {
+        if (!host.projects) {
+          return AsyncResult.failure(
+            Cause.fail(new Error("The host Project service is unavailable.")),
+          );
+        }
+        if (!canTurnThreadIntoProject(target)) {
+          return AsyncResult.failure(
+            Cause.fail(
+              new Error("Only a No project thread with its own folder can become a project."),
+            ),
+          );
+        }
+        const thread = readThreadShell(target);
+        const workspaceRoot = thread?.worktreePath;
+        if (!thread || !workspaceRoot) {
+          return AsyncResult.failure(Cause.fail(new Error("The thread workspace is unavailable.")));
+        }
+        try {
+          const project = await host.projects.importWorkspace({
+            workspaceRoot,
+            title: thread.title,
+            signal: host.signal,
+          });
+          return createProjectFromThread({
+            environmentId: target.environmentId,
+            input: { threadId: target.threadId, projectId: ProjectId.make(project.projectId) },
+          });
+        } catch (error) {
+          return AsyncResult.failure(
+            Cause.fail(error instanceof Error ? error : new Error(String(error))),
+          );
+        }
+      }
+      return createProjectFromThread({
         environmentId: target.environmentId,
         input: { threadId: target.threadId },
-      }),
+      });
+    },
   };
 }

@@ -123,6 +123,9 @@ const ProjectCreateTool = Tool.make("t3_project_create", {
     "Register a project folder. `createWorkspaceRootIfMissing` creates it; a registered folder is rejected. No `workspaceRoot`: makes a git repo from `title` with README, icon, first commit (`commitError` on failure; project still exists). Clone first with `t3_project_clone` if needed.",
   parameters: Schema.Struct({
     environmentId: OrchestratorMcpEnvironmentTarget,
+    // Used by an embedding host to register its canonical Project ID.
+    // Ordinary T3 project creation continues to allocate its own identity.
+    projectId: Schema.optional(ProjectId),
     ...ProjectCreatePayload.fields,
     workspaceRoot: Schema.optional(ProjectCreatePayload.fields.workspaceRoot),
     defaultModelSelection: Schema.optional(Schema.NullOr(OrchestratorMcpModelSelection)),

@@ -66,8 +66,16 @@ export type T3Runtime = {
   clientSession(): Promise<{ token: string; expiresAt: string }>;
   registerProject(
     workspaceRoot: string,
-    options?: { signal?: AbortSignal; deadlineMs?: number; title?: string },
+    options?: { signal?: AbortSignal; deadlineMs?: number; title?: string; projectId?: string },
   ): Promise<string>;
+  registerProjects(
+    projects: ReadonlyArray<{
+      readonly projectId: string;
+      readonly title: string;
+      readonly workspaceRoot: string;
+    }>,
+    options?: { signal?: AbortSignal; deadlineMs?: number },
+  ): Promise<void>;
   call(
     tool: string,
     args: Record<string, unknown>,
@@ -598,7 +606,7 @@ export async function startT3Runtime(input: {
   const projectRegistrations = new Map<string, Promise<string>>();
   const registerProject = async (
     workspaceRoot: string,
-    options: { signal?: AbortSignal; deadlineMs?: number; title?: string } = {},
+    options: { signal?: AbortSignal; deadlineMs?: number; title?: string; projectId?: string } = {},
   ) => {
     const root = await NodeFSP.realpath(workspaceRoot);
     const title = options.title?.trim() || NodePath.basename(root);
@@ -629,6 +637,12 @@ export async function startT3Runtime(input: {
               "Native project mapping changed. Resolve the current project before continuing.",
             );
           }
+          if (options.projectId && current.id !== options.projectId) {
+            throw new T3RuntimeError(
+              "T3_CALL_FAILED",
+              "Host project identity is already registered with a different native identity.",
+            );
+          }
           if (options.title && cached.title !== title) {
             await call("t3_project_update", { projectId: cached.id, title }, options);
             cached.title = title;
@@ -641,10 +655,32 @@ export async function startT3Runtime(input: {
             projects: Array<{ id: string; workspaceRoot: string; title?: string }>;
             nextCursor: number | null;
           };
-          if (!Array.isArray(page.projects))
+          if (!Array.isArray(page.projects) || page.projects.length > 100)
             throw new T3RuntimeError("T3_CALL_FAILED", "T3 project page is invalid.");
           for (const project of page.projects) {
-            if ((await NodeFSP.realpath(project.workspaceRoot).catch(() => undefined)) === root) {
+            const projectRoot = await NodeFSP.realpath(project.workspaceRoot).catch(
+              () => undefined,
+            );
+            if (options.projectId && project.id === options.projectId) {
+              if (projectRoot !== root) {
+                throw new T3RuntimeError(
+                  "T3_CALL_FAILED",
+                  "Host project identity is already registered to another workspace root.",
+                );
+              }
+              if (options.title && project.title !== title)
+                await call("t3_project_update", { projectId: project.id, title }, options);
+              resolvedProjects.delete(root);
+              resolvedProjects.set(root, { id: project.id, title });
+              return project.id;
+            }
+            if (projectRoot === root) {
+              if (options.projectId) {
+                throw new T3RuntimeError(
+                  "T3_CALL_FAILED",
+                  "Host project workspace is already registered with a different identity.",
+                );
+              }
               if (options.title && project.title !== title)
                 await call("t3_project_update", { projectId: project.id, title }, options);
               resolvedProjects.delete(root);
@@ -662,7 +698,11 @@ export async function startT3Runtime(input: {
         }
         const project = (await call(
           "t3_project_create",
-          { workspaceRoot: root, title },
+          {
+            workspaceRoot: root,
+            title,
+            ...(options.projectId ? { projectId: options.projectId } : {}),
+          },
           options,
         )) as { id?: string };
         if (!project.id)
@@ -680,6 +720,120 @@ export async function startT3Runtime(input: {
       return await registration;
     } finally {
       if (projectRegistrations.get(root) === registration) projectRegistrations.delete(root);
+    }
+  };
+  const registerProjects: T3Runtime["registerProjects"] = async (projects, options = {}) => {
+    if (projects.length > 2_000) {
+      throw new T3RuntimeError(
+        "T3_CALL_FAILED",
+        "Host Project catalog exceeds its registration limit.",
+      );
+    }
+    const canonical = [] as Array<{ projectId: string; title: string; workspaceRoot: string }>;
+    const ids = new Set<string>();
+    const roots = new Set<string>();
+    for (const project of projects) {
+      options.signal?.throwIfAborted();
+      if (
+        !project.projectId.trim() ||
+        project.projectId !== project.projectId.trim() ||
+        !project.title.trim()
+      )
+        throw new T3RuntimeError(
+          "T3_CALL_FAILED",
+          "Host Project catalog contains an invalid identity.",
+        );
+      const root = await NodeFSP.realpath(project.workspaceRoot);
+      if (ids.has(project.projectId) || roots.has(root))
+        throw new T3RuntimeError(
+          "T3_CALL_FAILED",
+          "Host Project catalog contains duplicate identity or workspace roots.",
+        );
+      ids.add(project.projectId);
+      roots.add(root);
+      canonical.push({
+        projectId: project.projectId,
+        title: project.title.trim(),
+        workspaceRoot: root,
+      });
+    }
+    const saved = new Map<string, { id: string; workspaceRoot: string; title?: string }>();
+    let cursor = 0;
+    for (;;) {
+      options.signal?.throwIfAborted();
+      const page = (await call("t3_project_list", { cursor, limit: 100 }, options)) as {
+        projects: Array<{ id: string; workspaceRoot: string; title?: string }>;
+        nextCursor: number | null;
+      };
+      if (!page || !Array.isArray(page.projects) || page.projects.length > 100)
+        throw new T3RuntimeError("T3_CALL_FAILED", "T3 project page is invalid.");
+      for (const project of page.projects)
+        saved.set(project.id, {
+          ...project,
+          workspaceRoot: await NodeFSP.realpath(project.workspaceRoot).catch(
+            () => project.workspaceRoot,
+          ),
+        });
+      if (page.nextCursor === null) break;
+      if (!Number.isSafeInteger(page.nextCursor) || page.nextCursor <= cursor)
+        throw new T3RuntimeError("T3_CALL_FAILED", "T3 project cursor did not advance.");
+      cursor = page.nextCursor;
+    }
+    if (saved.size > 20_000) {
+      throw new T3RuntimeError(
+        "T3_CALL_FAILED",
+        "T3 project catalog exceeds its registration limit.",
+      );
+    }
+    const savedByRoot = new Map(
+      [...saved.values()].map((project) => [project.workspaceRoot, project]),
+    );
+    for (const project of canonical) {
+      options.signal?.throwIfAborted();
+      const byId = saved.get(project.projectId);
+      const byRoot = savedByRoot.get(project.workspaceRoot);
+      if (byId && byId.workspaceRoot !== project.workspaceRoot)
+        throw new T3RuntimeError(
+          "T3_CALL_FAILED",
+          "Host project identity is already registered to another workspace root.",
+        );
+      if (byRoot && byRoot.id !== project.projectId)
+        throw new T3RuntimeError(
+          "T3_CALL_FAILED",
+          "Host project workspace is already registered with a different identity.",
+        );
+      if (!byId) {
+        const created = (await call(
+          "t3_project_create",
+          {
+            projectId: project.projectId,
+            workspaceRoot: project.workspaceRoot,
+            title: project.title,
+          },
+          options,
+        )) as { id?: string; workspaceRoot?: string };
+        if (
+          created.id !== project.projectId ||
+          !created.workspaceRoot ||
+          (await NodeFSP.realpath(created.workspaceRoot).catch(() => undefined)) !==
+            project.workspaceRoot
+        ) {
+          throw new T3RuntimeError(
+            "T3_CALL_FAILED",
+            "T3 did not confirm the canonical host Project identity.",
+          );
+        }
+      } else if (byId.title !== project.title) {
+        await call(
+          "t3_project_update",
+          { projectId: project.projectId, title: project.title },
+          options,
+        );
+      }
+      resolvedProjects.delete(project.workspaceRoot);
+      resolvedProjects.set(project.workspaceRoot, { id: project.projectId, title: project.title });
+      if (resolvedProjects.size > 128)
+        resolvedProjects.delete(resolvedProjects.keys().next().value!);
     }
   };
 
@@ -1248,6 +1402,7 @@ export async function startT3Runtime(input: {
             providers,
             clientSession,
             registerProject,
+            registerProjects,
             call,
             rpc,
             run,

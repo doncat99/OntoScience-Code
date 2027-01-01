@@ -1,5 +1,6 @@
 import { CommandId, ProjectId, type ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { OrchestrationV2ThreadShell } from "@t3tools/contracts/orchestrationV2";
+import type { Project } from "@t3tools/contracts/project";
 import type { ThreadWorkspaceDestination } from "@t3tools/contracts/rpc";
 import { expandHomePath } from "@t3tools/provider-core/server/pathExpansion";
 import * as HostProcess from "@t3tools/shared/HostProcess";
@@ -67,6 +68,7 @@ export class ThreadWorkspaceService extends Context.Service<
      */
     readonly promote: (input: {
       readonly threadId: ThreadId;
+      readonly projectId?: ProjectId | undefined;
     }) => Effect.Effect<{ readonly projectId: ProjectId }, ThreadWorkspaceError>;
   }
 >()("t3/project/ThreadWorkspaceService") {}
@@ -103,6 +105,20 @@ const make = Effect.gen(function* () {
     const folder = thread.worktreePath ?? Option.getOrUndefined(project)?.workspaceRoot;
     const scratchRoot = Option.getOrUndefined(yield* managedFolders.scratchRoot);
     const isScratch = yield* managedFolders.isScratchProject(thread.projectId);
+    const hostProject = input.projectId
+      ? yield* projects
+          .getById(input.projectId)
+          .pipe(Effect.mapError(fail("Could not read the host Project.")))
+      : Option.none<Project>();
+    const hostProjectMatchesFolder =
+      folder !== undefined &&
+      Option.isSome(hostProject) &&
+      (yield* realPath(hostProject.value.workspaceRoot)) === (yield* realPath(folder));
+    if (input.projectId && !hostProjectMatchesFolder) {
+      return yield* new ThreadWorkspaceError({
+        reason: "The host Project does not own this thread's folder.",
+      });
+    }
     // A thread already rooted at its folder is a partial earlier promotion; finish it.
     const alreadyPromoted =
       Option.isSome(project) && project.value.workspaceRoot === folder && !isScratch;
@@ -110,7 +126,7 @@ const make = Effect.gen(function* () {
       folder === undefined ||
       scratchRoot === undefined ||
       (yield* realPath(path.dirname(folder))) !== (yield* realPath(scratchRoot)) ||
-      !(isScratch || alreadyPromoted)
+      !(isScratch || alreadyPromoted || hostProjectMatchesFolder)
     ) {
       return yield* new ThreadWorkspaceError({
         reason: "Only a No project thread with its own folder can become a project.",
@@ -142,7 +158,7 @@ const make = Effect.gen(function* () {
 
     return yield* Effect.uninterruptible(
       Effect.gen(function* () {
-        const projectId = yield* createProject(thread.title, folder);
+        const projectId = input.projectId ?? (yield* createProject(thread.title, folder));
         yield* scheduledTasks
           .moveThreadTasks({ threadIds: [...moveSet.keys()], projectId })
           .pipe(Effect.mapError(fail("Could not move the thread's scheduled tasks.")));

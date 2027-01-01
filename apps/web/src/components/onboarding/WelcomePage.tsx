@@ -11,12 +11,7 @@ import {
   AuthTerminalOperateScope,
   AuthOrchestrationOperateScope,
 } from "@t3tools/contracts/auth";
-import {
-  type EnvironmentId,
-  type ProjectId,
-  CommandId,
-  ThreadId,
-} from "@t3tools/contracts/baseSchemas";
+import { type EnvironmentId, ProjectId, CommandId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedProjectRef } from "@t3tools/contracts/environment";
 import { isManagedDriverAllowed } from "@t3tools/contracts/managedPolicy";
 import {
@@ -135,6 +130,7 @@ import { WorkspacePageHeader } from "../WorkspacePageHeader";
 import { cn } from "../../lib/utils";
 import { formatCompactRelativeTime } from "@t3tools/client-runtime/relative-time";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import { readWorkbenchHost } from "../../workbenchHost";
 
 const AGENT_ONBOARDING_THREAD_ID = ThreadId.make("onboarding-agent-setup");
 const SCAN_LIMIT_MESSAGE = msg(
@@ -1707,6 +1703,7 @@ function useProjectImport({
   const gt = useGT();
   const createProject = useAtomCommand(projectEnvironment.create, { reportFailure: false });
   const importThreads = useAtomCommand(agentSessionImport, { reportFailure: false });
+  const workbenchHost = readWorkbenchHost();
   const importWarningRef = useRef("");
   // Per project, so a retry that skips finished projects still counts their threads.
   const importedThreadsRef = useRef(new Map<string, number>());
@@ -1844,34 +1841,52 @@ function useProjectImport({
         if (importedProjects.has(candidate.key)) continue;
         let projectId = resolveOnboardingProjectId(readProjects(), environmentId, candidate);
         if (projectId === null) {
-          let attempt = projectAttempts.get(candidate.key);
-          if (attempt === undefined) {
-            const nextProjectId = newProjectId();
-            attempt = {
-              projectId: nextProjectId,
-              commandId: CommandId.make(`onboarding:project:create:${nextProjectId}`),
-            };
-            projectAttempts.set(candidate.key, attempt);
-          }
-          projectId = attempt.projectId;
-          const result = await createProject({
-            environmentId,
-            input: {
-              projectId,
-              commandId: attempt.commandId,
-              title: candidate.title,
-              workspaceRoot: candidate.path,
-              createWorkspaceRootIfMissing: false,
-              defaultModelSelection: null,
-            },
-          });
-          if (importGeneration !== importGenerationRef.current) return false;
-          if (result._tag !== "Success") {
-            if (!isAtomCommandInterrupted(result)) {
-              projectAttempts.delete(candidate.key);
+          if (workbenchHost) {
+            if (!workbenchHost.projects) {
+              importWarningRef.current = "The host Project service is unavailable.";
               refreshEnvironments.add(environmentId);
+              continue;
             }
-            continue;
+            try {
+              const imported = await workbenchHost.projects.importWorkspace({
+                workspaceRoot: candidate.path,
+                title: candidate.title,
+              });
+              projectId = ProjectId.make(imported.projectId);
+            } catch {
+              refreshEnvironments.add(environmentId);
+              continue;
+            }
+          } else {
+            let attempt = projectAttempts.get(candidate.key);
+            if (attempt === undefined) {
+              const nextProjectId = newProjectId();
+              attempt = {
+                projectId: nextProjectId,
+                commandId: CommandId.make(`onboarding:project:create:${nextProjectId}`),
+              };
+              projectAttempts.set(candidate.key, attempt);
+            }
+            projectId = attempt.projectId;
+            const result = await createProject({
+              environmentId,
+              input: {
+                projectId,
+                commandId: attempt.commandId,
+                title: candidate.title,
+                workspaceRoot: candidate.path,
+                createWorkspaceRootIfMissing: false,
+                defaultModelSelection: null,
+              },
+            });
+            if (importGeneration !== importGenerationRef.current) return false;
+            if (result._tag !== "Success") {
+              if (!isAtomCommandInterrupted(result)) {
+                projectAttempts.delete(candidate.key);
+                refreshEnvironments.add(environmentId);
+              }
+              continue;
+            }
           }
         }
 

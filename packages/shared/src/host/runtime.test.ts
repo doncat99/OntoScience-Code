@@ -141,11 +141,11 @@ if (args.includes('host-call')) {
   if (tool === 't3_project_list') {
     const project = await NodeFSP.readFile(NodePath.join(base, 'project.json'), 'utf8').then(JSON.parse).catch(() => null);
     result = params.cursor === 100
-      ? { projects: project ? [{ id: 'project-a', workspaceRoot: project.workspaceRoot, title: project.title }] : [], nextCursor: null }
+      ? { projects: project ? [{ id: project.projectId ?? 'project-a', workspaceRoot: project.workspaceRoot, title: project.title }] : [], nextCursor: null }
       : { projects: [{ id: 'unrelated', workspaceRoot: NodePath.join(base, 'missing-root') }], nextCursor: 100 };
   }
-  if (tool === 't3_project_read') { const saved = JSON.parse(await NodeFSP.readFile(NodePath.join(base, 'project.json'), 'utf8')); result = { id: 'project-a', workspaceRoot: saved.workspaceRoot }; }
-  if (tool === 't3_project_create') { await NodeFSP.writeFile(NodePath.join(base, 'project.json'), JSON.stringify(params)); result = { id: 'project-a', workspaceRoot: params.workspaceRoot }; }
+  if (tool === 't3_project_read') { const saved = JSON.parse(await NodeFSP.readFile(NodePath.join(base, 'project.json'), 'utf8')); result = { id: saved.projectId ?? 'project-a', workspaceRoot: saved.workspaceRoot }; }
+  if (tool === 't3_project_create') { await NodeFSP.writeFile(NodePath.join(base, 'project.json'), JSON.stringify(params)); result = { id: params.projectId ?? 'project-a', workspaceRoot: params.workspaceRoot }; }
   if (tool === 't3_project_update') { const file = NodePath.join(base, 'project.json'); const project = JSON.parse(await NodeFSP.readFile(file, 'utf8')); await NodeFSP.writeFile(file, JSON.stringify({ ...project, title: params.title })); }
   if (tool === 't3_thread_wait') result = { timedOut: !done, status: done ? 'completed' : 'running' };
   if (tool === 't3_thread_read') {
@@ -402,9 +402,12 @@ if (args[0] === '--base-dir') {
       expect(
         JSON.parse(await NodeFSP.readFile(NodePath.join(stateDir, "launch.json"), "utf8"))[4],
       ).toBe("project-a");
-      expect(await runtime.registerProject(root, { title: "Research workspace" })).toBe(
-        "project-a",
-      );
+      expect(
+        await runtime.registerProject(root, {
+          title: "Research workspace",
+          projectId: "project-a",
+        }),
+      ).toBe("project-a");
       expect(
         JSON.parse(await NodeFSP.readFile(NodePath.join(stateDir, "project.json"), "utf8")),
       ).toEqual({
@@ -416,6 +419,23 @@ if (args[0] === '--base-dir') {
           (call: string) => call === "t3_project_create",
         ),
       ).toHaveLength(1);
+      await runtime.registerProjects([
+        { projectId: "project-a", title: "Canonical research", workspaceRoot: root },
+      ]);
+      expect(
+        JSON.parse(await NodeFSP.readFile(NodePath.join(stateDir, "project.json"), "utf8")),
+      ).toMatchObject({ title: "Canonical research" });
+      await expect(
+        runtime.registerProjects([
+          { projectId: "project-a", title: "Wrong root", workspaceRoot: stateDir },
+        ]),
+      ).rejects.toThrow("another workspace root");
+      await expect(
+        runtime.registerProjects([
+          { projectId: "duplicate", title: "First", workspaceRoot: root },
+          { projectId: "duplicate", title: "Second", workspaceRoot: stateDir },
+        ]),
+      ).rejects.toThrow("duplicate identity or workspace roots");
       await runtime.interrupt("thread-a", "run-a");
       expect(
         JSON.parse(await NodeFSP.readFile(NodePath.join(stateDir, "calls.json"), "utf8")),

@@ -5889,6 +5889,30 @@ it.layer(layerScratchPromotionTest)("turning a No project thread into a project"
     }),
   );
 
+  it.effect("promotes into the embedding host's registered Project identity", () =>
+    Effect.gen(function* () {
+      const promotion = yield* ThreadWorkspaceService.ThreadWorkspaceService;
+      const projects = yield* ProjectService.ProjectService;
+      const { folder, createThread } = yield* setup("host-managed");
+      const threadId = yield* createThread("main", folder);
+      const hostProjectId = ProjectId.make("host-managed-canonical-project");
+      yield* projects.create({
+        commandId: CommandId.make("host-managed-project-create"),
+        projectId: hostProjectId,
+        title: "Host-managed Project",
+        workspaceRoot: folder,
+      });
+
+      assert.deepEqual(yield* promotion.promote({ threadId, projectId: hostProjectId }), {
+        projectId: hostProjectId,
+      });
+      assert.equal((yield* shellOf(threadId))?.projectId, hostProjectId);
+      assert.deepEqual(yield* promotion.promote({ threadId, projectId: hostProjectId }), {
+        projectId: hostProjectId,
+      });
+    }),
+  );
+
   it.effect("moves a thread and its schedule and starts the next run in the destination", () =>
     Effect.gen(function* () {
       const workspace = yield* ThreadWorkspaceService.ThreadWorkspaceService;

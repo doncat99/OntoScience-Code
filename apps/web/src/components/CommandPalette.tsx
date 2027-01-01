@@ -50,7 +50,7 @@ import {
   AuthSourceControlWriteScope,
   AuthFilesystemReadScope,
 } from "@t3tools/contracts/auth";
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { ProjectId, type EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedProjectRef } from "@t3tools/contracts/environment";
 import type { FilesystemBrowseResult } from "@t3tools/contracts/filesystem";
 import { type DesktopWslState, PRIMARY_LOCAL_ENVIRONMENT_ID } from "@t3tools/contracts/ipc";
@@ -144,6 +144,7 @@ import { useWorkflowEnvironmentIds } from "./workflows/useWorkflowEnvironmentIds
 import { useStartTriage } from "../hooks/useStartTriage";
 import { pickTriageEnvironment } from "@t3tools/client-runtime/state/triage-target";
 import { useNewProject } from "../hooks/useNewProject";
+import { readWorkbenchHost } from "../workbenchHost";
 import { useSetEnvironmentPinned } from "../hooks/useEnvironmentPin";
 import { useOrderWhileOpen } from "../hooks/useOrderWhileOpen";
 import { reportProjectFailure, useProjectPin } from "../hooks/useProjectGroupUpdate";
@@ -2446,20 +2447,45 @@ function OpenCommandPaletteDialog(props: {
     }
     using projectOpen = captureProjectOpen();
     onProjectOpen(projectOpen.claim);
-    const projectId = newProjectId();
-    const createResult = await createProject({
-      environmentId: input.environmentId,
-      input: {
-        projectId,
-        title: inferProjectTitleFromPath(cwd),
-        workspaceRoot: cwd,
-        createWorkspaceRootIfMissing: true,
-        defaultModelSelection: null,
-      },
-    });
-    if (createResult._tag === "Failure") {
-      if (!isAtomCommandInterrupted(createResult)) {
-        const error = squashAtomCommandFailure(createResult);
+    const host = readWorkbenchHost();
+    let projectRef: ScopedProjectRef;
+    let created: Project;
+    if (host) {
+      if (!host.projects) {
+        toastManager.add(
+          stackedThreadToast({
+            type: "error",
+            title: gt`Failed to add project`,
+            description: gt`The host Project service is unavailable.`,
+          }),
+        );
+        return;
+      }
+      try {
+        const imported = await host.projects.importWorkspace({
+          workspaceRoot: cwd,
+          title: inferProjectTitleFromPath(cwd),
+          signal: host.signal,
+        });
+        projectRef = scopeProjectRef(input.environmentId, ProjectId.make(imported.projectId));
+        const synced = await waitForProject(projectRef, 3_000);
+        const navigationResult = await settlePromise(() =>
+          openSyncedProject(projectRef, synced, projectOpen),
+        );
+        if (navigationResult._tag === "Failure") {
+          const error = squashAtomCommandFailure(navigationResult);
+          toastManager.add(
+            stackedThreadToast({
+              type: "error",
+              title: gt`Failed to add project`,
+              description: thrownErrorMessage(error, messages) ?? gt`An error occurred.`,
+            }),
+          );
+          return;
+        }
+        closeProjectView();
+        return;
+      } catch (error) {
         toastManager.add(
           stackedThreadToast({
             type: "error",
@@ -2467,16 +2493,39 @@ function OpenCommandPaletteDialog(props: {
             description: thrownErrorMessage(error, messages) ?? gt`An error occurred.`,
           }),
         );
+        return;
       }
-      return;
+    } else {
+      const projectId = newProjectId();
+      const createResult = await createProject({
+        environmentId: input.environmentId,
+        input: {
+          projectId,
+          title: inferProjectTitleFromPath(cwd),
+          workspaceRoot: cwd,
+          createWorkspaceRootIfMissing: true,
+          defaultModelSelection: null,
+        },
+      });
+      if (createResult._tag === "Failure") {
+        if (!isAtomCommandInterrupted(createResult)) {
+          const error = squashAtomCommandFailure(createResult);
+          toastManager.add(
+            stackedThreadToast({
+              type: "error",
+              title: gt`Failed to add project`,
+              description: thrownErrorMessage(error, messages) ?? gt`An error occurred.`,
+            }),
+          );
+        }
+        return;
+      }
+      projectRef = scopeProjectRef(input.environmentId, projectId);
+      created = createResult.value;
     }
 
     const navigationResult = await settlePromise(() =>
-      openAddedProject(
-        scopeProjectRef(input.environmentId, projectId),
-        createResult.value,
-        projectOpen,
-      ),
+      openAddedProject(projectRef, created, projectOpen),
     );
     if (navigationResult._tag === "Failure") {
       const error = squashAtomCommandFailure(navigationResult);

@@ -128,6 +128,29 @@ export interface OntoScienceWorkbenchPreferences {
   readonly confirmTerminalClose?: boolean;
 }
 
+export interface HostProject {
+  readonly projectId: string;
+  readonly title: string;
+  readonly workspaceRoot: string;
+}
+
+/** Project mutations delegate to the embedding app's canonical Project owner. */
+export interface WorkbenchProjectHost {
+  createNamedProject(input: {
+    readonly title: string;
+    readonly signal?: AbortSignal;
+  }): Promise<HostProject>;
+  importWorkspace(input: {
+    readonly workspaceRoot: string;
+    readonly title?: string;
+    readonly signal?: AbortSignal;
+  }): Promise<HostProject>;
+  /** Refresh T3's project index from the host's canonical Project catalog. */
+  refreshCatalog?(input?: { readonly signal?: AbortSignal }): Promise<void>;
+  subscribeCatalog?(listener: () => void): () => void;
+  onCatalogRefreshError?(error: unknown): void;
+}
+
 export interface WorkbenchHostOptions {
   readonly workspaceId: string;
   readonly signal: AbortSignal;
@@ -148,6 +171,7 @@ export interface WorkbenchHostOptions {
   /** Project app-owned preferences into this embedded workbench without persisting a second copy. */
   readonly readOntoSciencePreferences?: () => OntoScienceWorkbenchPreferences;
   readonly subscribeOntoSciencePreferences?: (listener: () => void) => () => void;
+  readonly projects?: WorkbenchProjectHost;
   /** Read and update the independent Codex credential source in provider settings. */
   readonly isOntoScienceProviderForCodexEnabled?: () => boolean;
   readonly setOntoScienceProviderForCodexEnabled?: (enabled: boolean) => Promise<void>;

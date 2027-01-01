@@ -4,6 +4,7 @@ import {
   inferProjectTitleFromPath,
 } from "@t3tools/client-runtime/state/projects";
 import { useAtomValue } from "@effect/atom-react";
+import { ProjectId } from "@t3tools/contracts/baseSchemas";
 import type { DesktopAppActivationRequest } from "@t3tools/contracts/desktopAppActivation";
 import { useMessages, msg } from "gt-react";
 
@@ -18,6 +19,7 @@ import { useEnvironmentShellHasSnapshot } from "../state/shell";
 import { useAtomCommand } from "../state/use-atom-command";
 import { useOrchestrationCommand } from "../state/use-orchestration-command";
 import { reportProjectFailure } from "./useProjectGroupUpdate";
+import { readWorkbenchHost } from "../workbenchHost";
 import { useNewThreadHandler } from "./useHandleNewThread";
 
 /**
@@ -60,6 +62,18 @@ export function useOpenLocalWorkspace() {
           workspaceRoot,
         ) ?? null,
       createProject: async (environmentId, workspaceRoot) => {
+        const host = readWorkbenchHost();
+        if (host) {
+          if (!host.projects) {
+            throw new Error("The host Project service is unavailable.");
+          }
+          const project = await host.projects.importWorkspace({
+            workspaceRoot,
+            title: inferProjectTitleFromPath(workspaceRoot),
+            signal: host.signal,
+          });
+          return ProjectId.make(project.projectId);
+        }
         const projectId = newProjectId();
         const result = await createProject({
           environmentId,

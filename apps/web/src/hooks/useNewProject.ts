@@ -8,7 +8,7 @@ import {
   squashAtomCommandFailure,
 } from "@t3tools/client-runtime/state/runtime";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/shell";
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { ProjectId, type EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedProjectRef } from "@t3tools/contracts/environment";
 import { type M, msg, useMessages } from "gt-react";
 
@@ -18,6 +18,7 @@ import { projectEnvironment } from "~/state/projects";
 import { sourceControlEnvironment } from "~/state/sourceControl";
 import { useAtomCommand } from "~/state/use-atom-command";
 import { suggestAppAccessForRemote } from "../components/sourceControlAppAccessToast";
+import { readWorkbenchHost } from "../workbenchHost";
 
 function errorMessage(error: unknown, m: M): string {
   return error instanceof Error && error.message.trim().length > 0
@@ -79,24 +80,59 @@ export function useNewProject() {
     },
     openProject: (projectRef: ScopedProjectRef, project: EnvironmentProject) => Promise<void>,
   ): Promise<boolean> => {
-    const result = await createNew({
-      environmentId: input.environmentId,
-      input: { name: input.name },
-    });
-    if (result._tag === "Failure") {
-      if (!isAtomCommandInterrupted(result)) {
+    const host = readWorkbenchHost();
+    let created: { projectId: ProjectId; workspaceRoot: string; commitError?: string };
+    if (host) {
+      if (!host.projects) {
         toastManager.add(
           stackedThreadToast({
             type: "error",
             title: m(msg("Could not create the project")),
-            description: errorMessage(squashAtomCommandFailure(result), m),
+            description: m(msg("The host Project service is unavailable.")),
           }),
         );
+        return false;
       }
-      return false;
+      try {
+        const project = await host.projects.createNamedProject({
+          title: input.name,
+          signal: host.signal,
+        });
+        created = {
+          projectId: ProjectId.make(project.projectId),
+          workspaceRoot: project.workspaceRoot,
+        };
+      } catch (error) {
+        toastManager.add(
+          stackedThreadToast({
+            type: "error",
+            title: m(msg("Could not create the project")),
+            description: errorMessage(error, m),
+          }),
+        );
+        return false;
+      }
+    } else {
+      const result = await createNew({
+        environmentId: input.environmentId,
+        input: { name: input.name },
+      });
+      if (result._tag === "Failure") {
+        if (!isAtomCommandInterrupted(result)) {
+          toastManager.add(
+            stackedThreadToast({
+              type: "error",
+              title: m(msg("Could not create the project")),
+              description: errorMessage(squashAtomCommandFailure(result), m),
+            }),
+          );
+        }
+        return false;
+      }
+      created = result.value;
     }
 
-    const { projectId, workspaceRoot, commitError } = result.value;
+    const { projectId, workspaceRoot, commitError } = created;
     toastManager.add(
       stackedThreadToast(
         commitError === undefined
