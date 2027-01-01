@@ -73,7 +73,12 @@ export type T3Runtime = {
       readonly projectId: string;
       readonly title: string;
       readonly workspaceRoot: string;
+      readonly deletedAt?: string | null;
     }>,
+    options?: { signal?: AbortSignal; deadlineMs?: number },
+  ): Promise<ReadonlyArray<string>>;
+  deleteProject(
+    projectId: string,
     options?: { signal?: AbortSignal; deadlineMs?: number },
   ): Promise<void>;
   call(
@@ -729,7 +734,12 @@ export async function startT3Runtime(input: {
         "Host Project catalog exceeds its registration limit.",
       );
     }
-    const canonical = [] as Array<{ projectId: string; title: string; workspaceRoot: string }>;
+    const canonical = [] as Array<{
+      projectId: string;
+      title: string;
+      workspaceRoot: string;
+      deletedAt: string | null;
+    }>;
     const ids = new Set<string>();
     const roots = new Set<string>();
     for (const project of projects) {
@@ -755,14 +765,27 @@ export async function startT3Runtime(input: {
         projectId: project.projectId,
         title: project.title.trim(),
         workspaceRoot: root,
+        deletedAt: project.deletedAt ?? null,
       });
     }
-    const saved = new Map<string, { id: string; workspaceRoot: string; title?: string }>();
+    const saved = new Map<
+      string,
+      { id: string; workspaceRoot: string; title?: string; deletedAt?: string | null }
+    >();
     let cursor = 0;
     for (;;) {
       options.signal?.throwIfAborted();
-      const page = (await call("t3_project_list", { cursor, limit: 100 }, options)) as {
-        projects: Array<{ id: string; workspaceRoot: string; title?: string }>;
+      const page = (await call(
+        "t3_project_list",
+        { cursor, limit: 100, includeDeleted: true },
+        options,
+      )) as {
+        projects: Array<{
+          id: string;
+          workspaceRoot: string;
+          title?: string;
+          deletedAt?: string | null;
+        }>;
         nextCursor: number | null;
       };
       if (!page || !Array.isArray(page.projects) || page.projects.length > 100)
@@ -799,6 +822,7 @@ export async function startT3Runtime(input: {
         await call("t3_project_update", { projectId: project.id, archived: true }, options);
       }
     }
+    const deletedByHost = new Set<string>();
     for (const project of canonical) {
       options.signal?.throwIfAborted();
       const byId = saved.get(project.projectId);
@@ -813,6 +837,17 @@ export async function startT3Runtime(input: {
           "T3_CALL_FAILED",
           "Host project workspace is already registered with a different identity.",
         );
+      if (project.deletedAt !== null) {
+        if (byId && !("deletedAt" in byId && byId.deletedAt)) {
+          await call("t3_project_delete", { projectId: project.projectId, force: true }, options);
+        }
+        deletedByHost.add(project.projectId);
+        continue;
+      }
+      if (byId && "deletedAt" in byId && byId.deletedAt) {
+        deletedByHost.add(project.projectId);
+        continue;
+      }
       if (!byId) {
         const created = (await call(
           "t3_project_create",
@@ -846,6 +881,12 @@ export async function startT3Runtime(input: {
       if (resolvedProjects.size > 128)
         resolvedProjects.delete(resolvedProjects.keys().next().value!);
     }
+    return [...deletedByHost];
+  };
+  const deleteProject: T3Runtime["deleteProject"] = async (projectId, options = {}) => {
+    if (!projectId.trim() || projectId !== projectId.trim())
+      throw new T3RuntimeError("T3_CALL_FAILED", "Canonical Project identity is invalid.");
+    await call("t3_project_delete", { projectId, force: true }, options);
   };
 
   const controller = new AbortController();
@@ -1414,6 +1455,7 @@ export async function startT3Runtime(input: {
             clientSession,
             registerProject,
             registerProjects,
+            deleteProject,
             call,
             rpc,
             run,

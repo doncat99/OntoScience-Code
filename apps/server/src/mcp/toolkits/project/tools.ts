@@ -99,6 +99,7 @@ const ProjectListTool = Tool.make("t3_project_list", {
     environmentId: OrchestratorMcpEnvironmentTarget,
     cursor: Schema.optional(NonNegativeInt),
     limit: Schema.optional(clampedPositiveInt(100)),
+    includeDeleted: Schema.optional(Schema.Boolean),
   }),
   success: Schema.Struct({
     projects: Schema.Array(ProjectListRow),
