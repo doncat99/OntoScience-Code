@@ -35,11 +35,13 @@ import { useSearchableSetting } from "./settingsSearch";
 
 /** This browser's level, or null until its settings load. */
 function useLocalTelemetryTier(): TelemetryTier | null {
-  return useSyncExternalStore(
+  const tier = useSyncExternalStore(
     telemetryFleet.subscribeLocalTier,
     telemetryFleet.localTier,
     () => null,
   );
+  // This build has no telemetry ingest endpoint, so the only user-selectable state is Off.
+  return tier === null ? null : "off";
 }
 
 /** Why a host keeps its level, in a few words. */

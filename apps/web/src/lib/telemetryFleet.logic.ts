@@ -27,7 +27,7 @@ import type * as AtomRegistry from "effect/reactivity/AtomRegistry";
 import type { EnvironmentPresentation } from "@t3tools/client-runtime/connection";
 import { type AtomCommand, runAtomCommand } from "@t3tools/client-runtime/state/runtime";
 
-export const TIERS = ["off", "minimal", "full"] as const satisfies ReadonlyArray<TelemetryTier>;
+export const TIERS = ["off"] as const satisfies ReadonlyArray<TelemetryTier>;
 
 export const TIER_LABELS = {
   off: msg({ context: "telemetry level" })`Off`,
