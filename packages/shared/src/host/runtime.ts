@@ -808,9 +808,6 @@ export async function startT3Runtime(input: {
         "T3 project catalog exceeds its registration limit.",
       );
     }
-    const savedByRoot = new Map(
-      [...saved.values()].map((project) => [project.workspaceRoot, project]),
-    );
     const canonicalIds = new Set(canonical.map((project) => project.projectId));
     for (const project of saved.values()) {
       options.signal?.throwIfAborted();
@@ -820,8 +817,12 @@ export async function startT3Runtime(input: {
       // picker exposes only the host's canonical project objects.
       if (project.id.startsWith("mcp:") && !canonicalIds.has(project.id)) {
         await call("t3_project_update", { projectId: project.id, archived: true }, options);
+        saved.delete(project.id);
       }
     }
+    const savedByRoot = new Map(
+      [...saved.values()].map((project) => [project.workspaceRoot, project]),
+    );
     const deletedByHost = new Set<string>();
     for (const project of canonical) {
       options.signal?.throwIfAborted();

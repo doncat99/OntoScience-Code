@@ -142,7 +142,7 @@ if (args.includes('host-call')) {
     const project = await NodeFSP.readFile(NodePath.join(base, 'project.json'), 'utf8').then(JSON.parse).catch(() => null);
     result = params.cursor === 100
       ? { projects: project ? [{ id: project.projectId ?? 'project-a', workspaceRoot: project.workspaceRoot, title: project.title }] : [], nextCursor: null }
-      : { projects: [{ id: 'unrelated', workspaceRoot: NodePath.join(base, 'missing-root') }, { id: 'mcp:legacy-conversation', workspaceRoot: NodePath.join(base, 'legacy-conversation'), title: 'Default Project' }], nextCursor: 100 };
+      : { projects: [{ id: 'unrelated', workspaceRoot: NodePath.join(base, 'missing-root') }, { id: 'mcp:legacy-conversation', workspaceRoot: root, title: 'Default Project' }], nextCursor: 100 };
   }
   if (tool === 't3_project_read') { const saved = JSON.parse(await NodeFSP.readFile(NodePath.join(base, 'project.json'), 'utf8')); result = { id: saved.projectId ?? 'project-a', workspaceRoot: saved.workspaceRoot }; }
   if (tool === 't3_project_create') { await NodeFSP.writeFile(NodePath.join(base, 'project.json'), JSON.stringify(params)); result = { id: params.projectId ?? 'project-a', workspaceRoot: params.workspaceRoot }; }
