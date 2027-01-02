@@ -21,7 +21,7 @@ import * as Atom from "effect/reactivity/Atom";
 
 import { environmentCatalog } from "../connection/catalog";
 import { connectionAtomRuntime } from "../connection/runtime";
-import { appAtomRegistry } from "../rpc/atomRegistry";
+import { appAtomRegistry, subscribeAtomChanges } from "../rpc/atomRegistry";
 import { primaryEnvironmentIdAtom } from "./primaryEnvironment";
 import { isHostedStaticApp } from "../hostedPairing";
 import { isLocalEnvironmentDisabled } from "../localEnvironment";
@@ -30,11 +30,30 @@ export const shellEnvironment = createShellEnvironmentAtoms(connectionAtomRuntim
 export const environmentShell = createEnvironmentShellAtoms(connectionAtomRuntime);
 export const environmentSnapshotAtom = createEnvironmentSnapshotAtom(environmentShell.stateAtom);
 
+let pendingEnvironmentShellReload = false;
+
+function reloadPrimaryEnvironmentShell(): void {
+  const environmentId = appAtomRegistry.get(primaryEnvironmentIdAtom);
+  if (environmentId === null) {
+    pendingEnvironmentShellReload = true;
+    return;
+  }
+  pendingEnvironmentShellReload = false;
+  appAtomRegistry.set(environmentShell.reload, environmentId);
+}
+
+// Project registration can complete before the primary environment has been
+// discovered. Keep the reload request until the canonical shell owner exists;
+// a one-shot read at mutation time silently loses the update.
+subscribeAtomChanges(primaryEnvironmentIdAtom, (environmentId) => {
+  if (environmentId !== null && pendingEnvironmentShellReload) {
+    reloadPrimaryEnvironmentShell();
+  }
+});
+
 /** Ask the canonical shell owner to reread its authoritative project snapshot. */
 export function requestEnvironmentShellReload(): void {
-  const environmentId = appAtomRegistry.get(primaryEnvironmentIdAtom);
-  if (environmentId === null) return;
-  appAtomRegistry.set(environmentShell.reload, environmentId);
+  reloadPrimaryEnvironmentShell();
 }
 
 const NO_SHELL_STATUS_ATOM = Atom.make<EnvironmentShellStatus | null>(null).pipe(

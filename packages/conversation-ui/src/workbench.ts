@@ -47,9 +47,9 @@ export async function createNativeWorkbench(options: NativeWorkbenchOptions) {
   };
   const stopProjectSubscription = options.projects?.subscribeCatalog?.(() => {
     if (options.signal.aborted) return;
-    void refreshCatalog().catch((error: unknown) =>
-      options.projects?.onCatalogRefreshError?.(error),
-    );
+    void refreshCatalog()
+      .then(() => requestEnvironmentShellReload())
+      .catch((error: unknown) => options.projects?.onCatalogRefreshError?.(error));
   });
   try {
     await refreshCatalog();
