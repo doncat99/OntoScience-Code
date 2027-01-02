@@ -105,5 +105,46 @@ it.layer(ProjectStore.layer.pipe(Layer.provideMerge(SqlitePersistence.layerMemor
           assert.strictEqual(yield* owner("C:\\Work\\Repo"), "case-drive");
         }),
     );
+
+    it.effect("does not let archived projects reserve an active workspace root", () =>
+      Effect.gen(function* () {
+        const projects = yield* ProjectStore.ProjectStoreV2;
+        const at = "2026-03-24T00:00:00.000Z";
+        const root = "/tmp/archived-workspace";
+        const projectId = ProjectId.make("mcp:legacy-project");
+        const event = {
+          aggregateKind: "project",
+          aggregateId: projectId,
+          occurredAt: at,
+          commandId: null,
+          causationEventId: null,
+          correlationId: null,
+          metadata: {},
+        } as const;
+        yield* projects.apply({
+          ...event,
+          sequence: 1,
+          eventId: EventId.make("event-archived-created"),
+          type: "project.created",
+          payload: {
+            projectId,
+            title: "Legacy",
+            workspaceRoot: root,
+            defaultModelSelection: null,
+            scripts: [],
+            createdAt: at,
+            updatedAt: at,
+          },
+        });
+        yield* projects.apply({
+          ...event,
+          sequence: 2,
+          eventId: EventId.make("event-archived-marked"),
+          type: "project.meta-updated",
+          payload: { projectId, archivedAt: at, updatedAt: at },
+        });
+        assert.isTrue(Option.isNone(yield* projects.findActiveByWorkspaceRoot(root)));
+      }),
+    );
   },
 );

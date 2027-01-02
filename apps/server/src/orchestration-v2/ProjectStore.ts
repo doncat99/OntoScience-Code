@@ -121,6 +121,7 @@ export const make = Effect.gen(function* () {
       workspaceRoot: Schema.optional(Schema.String),
       workspaceRoots: Schema.optional(Schema.Array(Schema.String)),
       includeDeleted: Schema.Boolean,
+      includeArchived: Schema.optional(Schema.Boolean),
     }),
     Result: ProjectDbRow,
     execute: (request) => sql`
@@ -144,6 +145,7 @@ export const make = Effect.gen(function* () {
       FROM projection_projects
       WHERE ${sql.and([
         ...(request.includeDeleted ? [] : [sql`deleted_at IS NULL`]),
+        ...(request.includeArchived === false ? [sql`archived_at IS NULL`] : []),
         ...(request.projectId === undefined ? [] : [sql`project_id = ${request.projectId}`]),
         ...(request.projectIds === undefined ? [] : [sql.in("project_id", request.projectIds)]),
         ...(request.workspaceRoot === undefined
@@ -244,12 +246,12 @@ export const make = Effect.gen(function* () {
   const findActiveByWorkspaceRoot: ProjectStoreV2["Service"]["findActiveByWorkspaceRoot"] = (
     workspaceRoot,
   ) =>
-    selectRows({ workspaceRoot, includeDeleted: false }).pipe(
+    selectRows({ workspaceRoot, includeDeleted: false, includeArchived: false }).pipe(
       Effect.flatMap(([exact]) =>
         exact !== undefined || !isWindowsAbsolutePath(workspaceRoot)
           ? Effect.succeed(exact)
           : // Windows paths are case-insensitive: another spelling of the folder is the same project.
-            selectRows({ includeDeleted: false }).pipe(
+            selectRows({ includeDeleted: false, includeArchived: false }).pipe(
               Effect.map((rows) =>
                 rows.find(
                   (row) =>
